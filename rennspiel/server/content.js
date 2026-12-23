@@ -23,3 +23,9 @@ for (const p of champ.presets) for (const [t, c] of p.rounds) if (!tracks[t]?.cl
 
 const loaded = {};
 export const track = id => loaded[id] ||= new Track(JSON.parse(fs.readFileSync(path.join(ROOT, 'tracks', id + '.json'), 'utf8')));
+
+// Kleine Umrisse und Eckdaten für die Menüs
+export const outline = Object.fromEntries(Object.keys(tracks).map(id => {
+  const t = track(id), st = Math.max(1, Math.floor(t.n / 260)), pts = []; for (let i = 0; i < t.n; i += st) pts.push([Math.round(t.x[i]), Math.round(t.z[i])]);
+  return [id, { len: Math.round(t.length), climb: Math.round(Math.max(...t.y) - Math.min(...t.y)), pts }];
+}));

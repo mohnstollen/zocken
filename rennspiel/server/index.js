@@ -42,7 +42,7 @@ const col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
 function saveProfile(id, p) {
   const all = store.data.profiles, name = str(p.name, 18);
   let o = all[id];
-  if (!o) { if (!name || Object.keys(all).length >= 100) return null; id = crypto.randomBytes(6).toString('hex'); o = all[id] = { id, name, color: '#e8b210', color2: '#16181d', number: 1 + Math.floor(Math.random() * 98), cars: {}, setup: {}, prefs: {}, stats: { races: 0, wins: 0, podiums: 0, titles: 0, km: 0 }, created: new Date().toISOString() }; }
+  if (!o) { if (!name || Object.keys(all).length >= 100) return null; id = crypto.randomBytes(6).toString('hex'); o = all[id] = { id, name, color: START[Object.keys(all).length % START.length], color2: '#16181d', number: 1 + Math.floor(Math.random() * 98), cars: {}, setup: {}, prefs: {}, stats: { races: 0, wins: 0, podiums: 0, titles: 0, km: 0 }, created: new Date().toISOString() }; }
   if (name) o.name = name; if (col(p.color)) o.color = p.color; if (col(p.color2)) o.color2 = p.color2;
   if (Number.isInteger(p.number)) o.number = Math.min(99, Math.max(1, p.number));
   for (const [k, v] of Object.entries(p.cars || {})) if (Object.hasOwn(C.classes, k) && C.vehicle[v]?.class === k) o.cars[k] = v;
@@ -52,6 +52,7 @@ function saveProfile(id, p) {
 }
 
 // ---------- Vermittlung ----------
+const START = ['#e8b210', '#1f6fd6', '#d2232a', '#1f9d55', '#e8661a', '#8b3fd1', '#17a2a2', '#e6e6e0']; // Farben neuer Profile
 const lobby = () => ({ t: 'lobby', rooms: [...rooms.values()].map(r => r.info()), profiles: Object.values(store.data.profiles).map(p => ({ id: p.id, name: p.name, color: p.color, color2: p.color2, number: p.number, stats: p.stats })), saves: Object.values(store.data.championships).map(c => ({ id: c.id, name: c.name, idx: c.idx, n: c.rounds.length, done: c.done, updated: c.updated, champion: c.champion?.name, players: Object.values(c.entries).filter(e => e.key[0] === 'p').map(e => e.name) })).sort((a, b) => b.updated.localeCompare(a.updated)) });
 let pend = false;
 const hub = {
@@ -96,7 +97,7 @@ const ACT = {
 function connect(ws) {
   const c = { ws, profile: null, room: null, ready: false, raw(s) { if (ws.readyState === 1) ws.send(s); }, send(o) { this.raw(JSON.stringify(o)); } };
   clients.add(c); ws.alive = true; ws.on('pong', () => { ws.alive = true; });
-  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, difficulty: DIFFICULTY }, records: store.data.records, now: performance.now() }); c.send(lobby());
+  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, outline: C.outline, difficulty: DIFFICULTY }, records: store.data.records, now: performance.now() }); c.send(lobby());
   ws.on('message', d => {
     let m; try { m = JSON.parse(d); } catch { return; }
     try { if (Array.isArray(m)) { if (m[0] === 's' && c.room) c.room.input(c, m); } else if (m && Object.hasOwn(ACT, m.t)) ACT[m.t](c, m); }

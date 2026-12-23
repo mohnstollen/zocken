@@ -1,0 +1,95 @@
+# Ring Frei!
+
+Autorennspiel fürs Heimnetz. Der Server läuft auf einem Raspberry Pi 4, gespielt wird im Browser auf PC, Tablet oder Handy. Zum Spielen ist kein Internet nötig.
+
+- **7 Strecken** nach echten Kartendaten: Nürburgring GP, Grüne Hölle, Le Mans, Spa, Monaco, Norisring, Sachsenring
+- **20 Autos in 6 Klassen**; jede Strecke lässt nur passende Klassen zu
+- **Training** (mit Rekord-Geist), **Rennen** und **Meisterschaft** (Punkte, jederzeit fortsetzbar)
+- KI-Gegner füllen das Feld auf mindestens 8 Autos auf
+- Tag, Abend, Nacht und Regen
+- Kameras: Fahrer, Haube, nah, fern, Helikopter, TV
+
+## Installation auf dem Raspberry Pi
+
+Nötig sind Raspberry Pi OS Bookworm oder neuer und einmalig Internet.
+
+```bash
+git clone https://github.com/mohnstollen/zocken.git
+```
+
+```bash
+cd zocken/rennspiel && ./install.sh
+```
+
+Das Skript installiert Node.js (falls nötig) und die Pakete und richtet den Dienst `ringfrei` ein, der beim Booten startet. Danach im Browser `http://<name-des-pi>.local:8080` öffnen.
+
+```bash
+journalctl -u ringfrei -f
+```
+
+zeigt das Protokoll. Nach einem `git pull` das Skript einfach noch einmal aufrufen.
+
+Ohne Dienst, auch auf dem PC zum Ausprobieren:
+
+```bash
+npm ci && npm start
+```
+
+Der Pi berechnet nur KI, Regeln und Spielstände. Die Grafik rechnet das Gerät, auf dem gespielt wird. Ruckelt es, unter *Optionen → Grafik* „Niedrig“ wählen.
+
+## Steuerung
+
+| Aktion | Tastatur | Gamepad |
+|---|---|---|
+| Lenken, Gas, Bremse | Pfeiltasten oder WASD | Stick, RT, LT |
+| Handbremse | Leertaste | B |
+| Kamera / Blick zurück | C / V | Y / – |
+| Zurück auf die Strecke | R | Back |
+| Schalten (bei manuell) | E, Q | RB, LB |
+| Ideallinie / HUD / Menü | L / H / Esc | – / – / Start |
+
+Auf Touchgeräten erscheinen Knöpfe. Die Fahrhilfen lassen sich in den Optionen in drei Stufen einstellen.
+
+**Gamepad wird nicht erkannt?** Manche Browser geben Gamepads nur über HTTPS frei. Dann `https://<name-des-pi>.local:8443` öffnen und die Warnung zum selbst erstellten Zertifikat bestätigen.
+
+## Einstellen
+
+Alles liegt in `config/`. Nach Änderungen den Server neu starten (`sudo systemctl restart ringfrei`).
+
+| Datei | Inhalt |
+|---|---|
+| `server.json` | Ports, Mindest-, Höchst- und Standardzahl der Autos, Zahl der Räume |
+| `vehicles.json` | Autos: Masse (kg), Leistung (kW), Höchsttempo, Grip `mu`, Abtrieb `aero`, Antrieb, Farben, Klang |
+| `classes.json` | Fahrzeugklassen |
+| `tracks.json` | erlaubte Klassen und Rundenzahlen (kurz/normal/lang) je Strecke |
+| `championships.json` | Punkte und Meisterschaften |
+
+Neues Auto: einen Eintrag in `vehicles.json` kopieren, `id` und Werte ändern. Im Spiel lassen sich in der Garage Auto, Farben, Startnummer, Abtrieb, Übersetzung und Fahrwerk wählen.
+
+## Spielstände
+
+Profile, Bestzeiten, Geister und Meisterschaften liegen auf dem Server in `data/` (nicht in Git). Zum Sichern genügt es, diesen Ordner zu kopieren. Profile haben kein Passwort; der Server gehört deshalb nur ins Heimnetz, nicht ins Internet.
+
+## Neue Strecke
+
+Die fertigen Strecken liegen in `tracks/`. Für eine weitere (Internet nötig):
+
+1. In `tools/areas.mjs` Kartenausschnitt und Strecke eintragen (Vorlage: `spa`).
+2. `node tools/fetch-osm.mjs <cache-ordner> <gegend>` lädt die Daten.
+3. `node tools/bake.mjs <cache-ordner> <strecke>` erzeugt `tracks/<strecke>.json`.
+4. In `config/tracks.json` Name, Klassen und Runden ergänzen.
+
+## Aufbau
+
+- `shared/` – Physik, Strecke und KI, von Server und Browser gemeinsam genutzt
+- `server/` – Webserver, Räume, Rennregeln, Speicher
+- `client/` – Darstellung (three.js), Ton, Eingabe, Menüs
+- `test/` – `npm test`
+
+Das eigene Auto wird im Browser berechnet, damit es verzögerungsfrei reagiert. Der Server vertraut den Positionen der Mitspieler; Schummelschutz gibt es nicht.
+
+## Quellen
+
+Strecken, Gebäude und Landnutzung: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, ODbL. Die Dateien in `tracks/` sind davon abgeleitet und stehen ebenfalls unter der ODbL. Höhendaten: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/AWS). 3D: [three.js](https://threejs.org) (MIT). Schrift: Barlow Condensed (OFL).
+
+Die Autos sind an echte angelehnt, aber erfunden. Mit Herstellern oder Streckenbetreibern besteht keine Verbindung.

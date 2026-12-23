@@ -1,0 +1,7 @@
+# zocken
+
+Unsere Computerspiele – lokal, ohne Cloud. Jedes Spiel liegt in einem eigenen Ordner mit eigener Anleitung.
+
+| Spiel | Beschreibung |
+|---|---|
+| [Ring Frei!](rennspiel/README.md) | Multiplayer-Autorennen auf sieben berühmten Strecken, Server auf dem Raspberry Pi 4 |
