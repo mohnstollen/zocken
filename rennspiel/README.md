@@ -21,7 +21,7 @@ git clone https://github.com/mohnstollen/zocken.git
 cd zocken/rennspiel && ./install.sh
 ```
 
-Das Skript installiert Node.js (falls nötig) und die Pakete und richtet den Dienst `ringfrei` ein, der beim Booten startet. Danach im Browser `http://<name-des-pi>.local:8090` öffnen. Ist der Port belegt, in `config/server.json` einen anderen eintragen und das Skript erneut starten.
+Das Skript installiert Node.js (falls nötig) und die Pakete und richtet den Dienst `ringfrei` ein, der beim Booten startet. Danach im Browser `http://<name-des-pi>.local:8470` öffnen. Ist der Port schon vergeben, nimmt das Skript den nächsten freien und zeigt am Ende die richtige Adresse an.
 
 ```bash
 journalctl -u ringfrei -f
@@ -50,7 +50,7 @@ Der Pi berechnet nur KI, Regeln und Spielstände. Die Grafik rechnet das Gerät,
 
 Auf Touchgeräten erscheinen Knöpfe. Die Fahrhilfen lassen sich in den Optionen in drei Stufen einstellen.
 
-**Gamepad wird nicht erkannt?** Manche Browser geben Gamepads nur über HTTPS frei. Dann `https://<name-des-pi>.local:8443` öffnen und die Warnung zum selbst erstellten Zertifikat bestätigen.
+**Gamepad wird nicht erkannt?** Manche Browser geben Gamepads nur über HTTPS frei. Dann `https://<name-des-pi>.local:8473` öffnen (oder die Adresse, die das Skript anzeigt) und die Warnung zum selbst erstellten Zertifikat bestätigen.
 
 ## Einstellen
 

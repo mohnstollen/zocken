@@ -1,6 +1,6 @@
 {
-  "port": 8090,
-  "httpsPort": 8443,
+  "port": 8470,
+  "httpsPort": 8473,
   "minCars": 8,
   "maxCars": 20,
   "defaultCars": 12,

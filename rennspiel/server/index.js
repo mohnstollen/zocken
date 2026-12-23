@@ -117,7 +117,7 @@ for (const s of servers) {
 }
 servers[0].on('listening', () => {
   const port = servers[0].address().port; console.log(`RING FREI! läuft auf Port ${port}`);
-  for (const l of Object.values(os.networkInterfaces())) for (const a of l) if (a.family === 'IPv4' && !a.internal) console.log(`  → http://${a.address}:${port}` + (servers[1] ? `   oder https://${a.address}:${C.server.httpsPort}` : ''));
+  for (const l of Object.values(os.networkInterfaces())) for (const a of l) if (a.family === 'IPv4' && !a.internal) console.log(`  → http://${a.address}:${port}` + (servers[1] ? `   oder https://${a.address}:${servers[1].address()?.port ?? C.server.httpsPort}` : ''));
   process.send?.({ port });
 });
 setInterval(() => { const t = performance.now(); for (const r of rooms.values()) try { r.tick(t); } catch (e) { console.error('Raum', r.id, e); r.race = null; r.phase = 'lobby'; r.push(); } }, 8);

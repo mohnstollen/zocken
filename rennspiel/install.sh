@@ -22,6 +22,15 @@ if [ ! -f data/tls/key.pem ] && command -v openssl >/dev/null; then
   chmod 600 data/tls/key.pem
 fi
 
+# Freie Ports suchen: ab dem Wert aus config/server.json, ein schon laufendes Ring Frei! zählt nicht
+sudo systemctl stop ringfrei.service 2>/dev/null || true
+free() { node -e '
+  const net = require("net"); let p = +process.argv[1];
+  const go = () => { const s = net.createServer(); s.on("error", () => { p++; go(); }); s.listen(p, () => s.close(() => console.log(p))); }; go();' "$1"; }
+conf() { node -p "JSON.parse(require('fs').readFileSync('config/server.json')).$1"; }
+port=$(free "$(conf port)"); tlsport=$(free "$(conf httpsPort)")
+[ "$tlsport" != "$port" ] || tlsport=$(free $((port + 1)))
+
 sudo tee /etc/systemd/system/ringfrei.service >/dev/null <<UNIT
 [Unit]
 Description=Ring Frei! Rennspiel-Server
@@ -32,7 +41,7 @@ Wants=network-online.target
 User=$(id -un)
 WorkingDirectory=$PWD
 ExecStart=$(command -v node) server/index.js
-Environment=NODE_ENV=production
+Environment=NODE_ENV=production PORT=$port HTTPS_PORT=$tlsport
 Restart=always
 RestartSec=3
 
@@ -42,11 +51,11 @@ UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable ringfrei.service
 sudo systemctl restart ringfrei.service
-port=$(node -p 'JSON.parse(require("fs").readFileSync("config/server.json")).port')
 sleep 2
 if ! curl -fsS -o /dev/null "http://localhost:$port/" || ! systemctl is-active --quiet ringfrei.service; then
   echo; echo "Der Server startet nicht. Letzte Meldungen:"; journalctl -u ringfrei -n 8 --no-pager || true
-  echo "Ist Port $port belegt? Dann in config/server.json einen anderen eintragen und ./install.sh erneut starten."; exit 1
+  exit 1
 fi
 echo; echo "Fertig. Im Browser öffnen:  http://$(hostname).local:$port"
 for ip in $(hostname -I 2>/dev/null); do case "$ip" in *:*) ;; *) echo "                oder         http://$ip:$port";; esac; done
+[ ! -f data/tls/key.pem ] || echo "Für Gamepads ggf.:  https://$(hostname).local:$tlsport"
