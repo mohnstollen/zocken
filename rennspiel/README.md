@@ -21,7 +21,7 @@ git clone https://github.com/mohnstollen/zocken.git
 cd zocken/rennspiel && ./install.sh
 ```
 
-Das Skript installiert Node.js (falls nötig) und die Pakete und richtet den Dienst `ringfrei` ein, der beim Booten startet. Danach im Browser `http://<name-des-pi>.local:8080` öffnen.
+Das Skript installiert Node.js (falls nötig) und die Pakete und richtet den Dienst `ringfrei` ein, der beim Booten startet. Danach im Browser `http://<name-des-pi>.local:8090` öffnen. Ist der Port belegt, in `config/server.json` einen anderen eintragen und das Skript erneut starten.
 
 ```bash
 journalctl -u ringfrei -f

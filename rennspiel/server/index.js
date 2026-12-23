@@ -111,7 +111,8 @@ const servers = [http.createServer(serve)], tls = path.join(DATA, 'tls');
 servers[0].listen(PORT);
 if (C.server.httpsPort && fs.existsSync(path.join(tls, 'key.pem'))) { const s = https.createServer({ key: fs.readFileSync(path.join(tls, 'key.pem')), cert: fs.readFileSync(path.join(tls, 'cert.pem')) }, serve); s.listen(+(process.env.HTTPS_PORT ?? C.server.httpsPort)); servers.push(s); }
 for (const s of servers) {
-  s.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${e.port} ist schon belegt (config/server.json ändern oder PORT=… setzen).` : e); process.exit(1); });
+  s.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${e.port} ist schon belegt (config/server.json ändern oder PORT=… setzen).` : e); if (s === servers[0]) process.exit(1); servers.splice(servers.indexOf(s), 1); // ohne HTTPS geht es trotzdem
+  });
   new WebSocketServer({ server: s, path: '/ws', maxPayload: 65536, perMessageDeflate: false }).on('connection', connect).on('error', () => {});
 }
 servers[0].on('listening', () => {

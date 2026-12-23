@@ -43,5 +43,10 @@ sudo systemctl daemon-reload
 sudo systemctl enable ringfrei.service
 sudo systemctl restart ringfrei.service
 port=$(node -p 'JSON.parse(require("fs").readFileSync("config/server.json")).port')
+sleep 2
+if ! curl -fsS -o /dev/null "http://localhost:$port/" || ! systemctl is-active --quiet ringfrei.service; then
+  echo; echo "Der Server startet nicht. Letzte Meldungen:"; journalctl -u ringfrei -n 8 --no-pager || true
+  echo "Ist Port $port belegt? Dann in config/server.json einen anderen eintragen und ./install.sh erneut starten."; exit 1
+fi
 echo; echo "Fertig. Im Browser öffnen:  http://$(hostname).local:$port"
 for ip in $(hostname -I 2>/dev/null); do case "$ip" in *:*) ;; *) echo "                oder         http://$ip:$port";; esac; done
