@@ -1,0 +1,9 @@
+{
+  "port": 8080,
+  "httpsPort": 8443,
+  "minCars": 8,
+  "maxCars": 20,
+  "defaultCars": 12,
+  "maxRooms": 4,
+  "defaultDifficulty": "mittel"
+}

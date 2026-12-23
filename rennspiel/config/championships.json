@@ -1,0 +1,12 @@
+{
+  "points": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+  "fastestLapPoint": 1,
+  "presets": [
+    { "id": "ikonen", "name": "Ikonen-Tour", "info": "Alle sieben Strecken, jeweils mit dem passenden Auto", "rounds": [["norisring", "dtm"], ["nuerburgring", "gt3"], ["monaco", "formel1"], ["sachsenring", "kompakt"], ["lemans", "hypercar"], ["spa", "formel1"], ["nordschleife", "gt3"]] },
+    { "id": "f1", "name": "Formel-1-Cup", "info": "Monaco, Spa, Nürburgring", "rounds": [["monaco", "formel1"], ["spa", "formel1"], ["nuerburgring", "formel1"]] },
+    { "id": "gt", "name": "GT-Masters", "info": "GT3 auf fünf Strecken", "rounds": [["norisring", "gt3"], ["sachsenring", "gt3"], ["spa", "gt3"], ["nuerburgring", "gt3"], ["nordschleife", "gt3"]] },
+    { "id": "dtm", "name": "Tourenwagen-Trophy", "info": "Tür an Tür mit V8", "rounds": [["norisring", "dtm"], ["sachsenring", "dtm"], ["nuerburgring", "dtm"]] },
+    { "id": "klassik", "name": "Historic Grand Prix", "info": "Wie 1967: Monaco, Spa, Grüne Hölle", "rounds": [["monaco", "klassik"], ["spa", "klassik"], ["nordschleife", "klassik"]] },
+    { "id": "kompakt", "name": "Kompakt-Cup", "info": "Kurze Rennen für zwischendurch", "rounds": [["sachsenring", "kompakt"], ["norisring", "kompakt"], ["nuerburgring", "kompakt"]] }
+  ]
+}

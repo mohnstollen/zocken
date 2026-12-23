@@ -1,0 +1,8 @@
+{
+  "formel1":  { "name": "Formel 1",        "info": "Hybrid-Turbo, brutaler Abtrieb, 1000 PS" },
+  "klassik":  { "name": "Formel Klassik",  "info": "Die Zigarren der 60er: viel Motor, kein Flügel" },
+  "hypercar": { "name": "Hypercar",        "info": "Langstrecken-Prototypen für die ganz langen Geraden" },
+  "gt3":      { "name": "GT3",             "info": "Seriennahe Sportwagen, dichtes Feld" },
+  "dtm":      { "name": "Tourenwagen",     "info": "Silhouetten-Tourenwagen mit V8-Donner" },
+  "kompakt":  { "name": "Kompakt-Cup",     "info": "Turbo-Kompakte mit Frontantrieb" }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ring-frei",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lokales Multiplayer-Autorennspiel für den Raspberry Pi",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.1.1",
+    "three": "0.170.0",
+    "ws": "8.18.0"
+  }
+}
