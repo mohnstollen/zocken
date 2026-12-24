@@ -9,18 +9,21 @@ import { audio, EngineSound } from './audio.js';
 import { Input } from './input.js';
 import { Particles, Skids, Rain, RaceLine } from './fx.js';
 import { Hud } from './hud.js';
+import { preload } from './sponsors.js';
+import { brakeZones } from '/shared/brake.js';
 
 export const CAMS = [['cockpit', 'Cockpit'], ['haube', 'Haube'], ['nah', 'Verfolger'], ['fern', 'Verfolger weit'], ['heli', 'Helikopter'], ['tv', 'TV-Kamera']];
 const tracks = new Map();
-export const loadTrack = id => { if (!tracks.has(id)) tracks.set(id, fetch(`/tracks/${id}.json`).then(r => { if (!r.ok) throw new Error('Strecke nicht ladbar'); return r.json(); }).then(d => new Track(d)).catch(e => { tracks.delete(id); throw e; })); return tracks.get(id); };
+export const loadTrack = (track, rev = 0) => { const id = track + '@' + rev; if (!tracks.has(id)) tracks.set(id, fetch(`/tracks/${track}.json${rev ? '?v=' + rev : ''}`).then(r => { if (!r.ok) throw new Error('Strecke nicht ladbar'); return r.json(); }).then(d => new Track(d)).catch(e => { tracks.delete(id); throw e; })); return tracks.get(id); };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Game {
   constructor(app, msg) { this.app = app; this.net = app.net; this.m = msg; this.cars = new Map(); this.order = []; this.alive = true; this.vis = { x: 0, z: 0, h: 0, y: 0 }; this.cam = new THREE.PerspectiveCamera(65, 1, 0.08, 9000); this.scene = new THREE.Scene(); this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.input = new Input(app.prefs); this.acc = 0; this.sent = 0; this.fr = 0; this.shake = 0; this.queue = []; this.slow = 0; }
   async init(progress) {
-    const m = this.m, app = this.app; this.meta = app.cfg.tracks[m.track]; progress('Strecke laden', 0); const tr = this.tr = await loadTrack(m.track);
+    const m = this.m, app = this.app; this.meta = app.cfg.tracks[m.track]; progress('Strecke laden', 0); const tr = this.tr = await loadTrack(m.track, this.meta.rev); await preload();
+    const mine = m.cars.find(c => c.id === m.me) || m.cars[0], zones = mine ? brakeZones(tr, makeSpec(app.cfg.vehicles.find(v => v.id === mine.vid), mine.setup), m.wet) : [];
     this.quality = app.prefs.quality; const Q = this.q = QUALITY[this.quality];
-    this.world = await new World(tr, this.meta, { quality: this.quality, wet: m.wet, time: m.time }).build(progress);
+    this.world = await new World(tr, this.meta, { quality: this.quality, wet: m.wet, time: m.time, zones, sponsors: app.cfg.sponsors }).build(progress);
     if (!this.alive) { this.world.dispose(); return; }
     this.scene.add(this.world.group); this.scene.fog = this.world.fog; this.scene.add(this.cam); const r = app.renderer; r.shadowMap.enabled = !!Q.shadow; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMappingExposure = m.time === 'nacht' ? 1.25 : 1.0; app.resize();
     const es = new THREE.Scene(), d = this.world.dome; es.add(d.clone()); const pm = new THREE.PMREMGenerator(r); this.env = pm.fromScene(es, 0, 1, 12000); pm.dispose(); this.scene.environment = this.env.texture; this.scene.environmentIntensity = m.time === 'nacht' ? 0.5 : 0.8;
@@ -34,7 +37,7 @@ export class Game {
     this.world.update(this.cam); this.ready = true; for (const q of this.queue) this.handle(q); this.queue = []; this.camSnap = true;
   }
   addCar(c) {
-    if (this.cars.has(c.id)) return; const v = this.app.cfg.vehicles.find(v => v.id === c.vid), model = makeCar(v, c.color, c.color2, c.number, { shadow: !!this.q.shadow }), spec = makeSpec(v, c.setup), s = c.st, p = { x: s[1], z: s[2], h: s[3], i: Math.max(0, this.tr.nearest(s[1], s[2], 200)), prog: s[12] };
+    if (this.cars.has(c.id)) return; const v = this.app.cfg.vehicles.find(v => v.id === c.vid), model = makeCar(v, c.color, c.color2, c.number, { shadow: !!this.q.shadow, ads: c.ads, hi: this.quality === 'niedrig' ? 1 : c.id === this.m.me ? 4 : 2 }), spec = makeSpec(v, c.setup), s = c.st, p = { x: s[1], z: s[2], h: s[3], i: Math.max(0, this.tr.nearest(s[1], s[2], 200)), prog: s[12] };
     const st = newCar(spec, p); st.vx = s[4]; st.vy = s[5]; st.gear = s[10]; sync(st, this.tr); const e = { ...c, v, model, spec, st, net: null, t: 0, ai: s[14], rpm: spec.v.idle, pitch: 0, roll: 0 }; model.group.rotation.order = 'YZX'; this.scene.add(model.group); this.cars.set(c.id, e);
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48; const g = cv.getContext('2d'); g.font = '700 32px "Barlow Condensed",sans-serif'; const w = Math.min(240, g.measureText(c.name).width + 26); g.fillStyle = c.pid ? 'rgba(255,212,0,.92)' : 'rgba(18,20,24,.72)'; g.fillRect(128 - w / 2, 4, w, 38); g.fillStyle = c.pid ? '#111' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.name, 128, 24, 230); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const sp = e.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, depthWrite: false, transparent: true, fog: false, sizeAttenuation: false })); sp.scale.set(0.16, 0.03, 1); this.scene.add(sp);
     if (this.world.night) { const mk = (col, x, y, s) => { for (const z of [-.6, .6]) { const q = new THREE.Sprite(new THREE.SpriteMaterial({ color: col, map: this.glow(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); q.position.set(x, y, z); q.scale.setScalar(s); model.group.add(q); if (x > 0) (e.heads ||= []).push(q); } }; mk('#fff0c8', v.len / 2 + .05, .55, 1.5); mk('#ff2010', -v.len / 2 - .05, .6, .8); }
@@ -96,7 +99,7 @@ export class Game {
     const left = (this.m.startAt - T) / 1000, lamps = left > 5.6 ? 0 : left > 0.6 ? Math.min(5, Math.floor(5.6 - left) + 1) : 5; if (this.m.mode !== 'training') { if (lamps !== this.lamps && !go) { if (lamps) audio.beep(440, 0.12); this.world.lights(lamps, false); this.hud.lamps(lamps, false); this.lamps = lamps; } if (go && this.lamps !== 'go') { if (this.lamps != null && T - this.m.startAt < 1500) audio.beep(880, 0.5); this.world.lights(5, true); this.hud.lamps(5, true, T - this.m.startAt > 2500); this.lamps = 'go'; } }
     this.models(dt, T); this.camera(dt, inp); this.effects(dt); this.sounds(dt); this.hud.update(dt, T);
     // Bild
-    const f = this.focus(); if (f && this.q.shadow) this.world.focus(f.st.x, f.st.y, f.st.z); this.world.update(this.cam);
+    const f = this.focus(); if (f && this.q.shadow) this.world.focus(f.st.x, f.st.y, f.st.z); this.world.signs = this.app.prefs.signs !== false; this.world.update(this.cam);
     const L = this.line.m; L.visible = !!(this.me && this.app.prefs.line && !this.finished); if (L.visible && this.fr % 2 === 0) this.line.update(tr, this.prof, this.cur.s, this.cur.vx);
     const cp = this.mode === 'cockpit' && this.me && !inp.back;
     if (this.mirror) { this.mirror.visible = cp && innerWidth > innerHeight; if (this.mirror.visible && this.fr % 2 === 0) { const g = this.me.model.group; this.mirror.visible = false; g.visible = false; const p = this.mcam.position.set(-0.6, 1.35, 0); g.localToWorld(p); this.mcam.quaternion.copy(g.quaternion).multiply(this.qb ||= new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.mrt); r.setClearColor(this.world.mood?.hor || '#c3d9ec'); r.render(this.scene, this.mcam); r.setRenderTarget(null); r.shadowMap.autoUpdate = sh; g.visible = true; this.mirror.visible = true; } }
@@ -147,6 +150,7 @@ export class Game {
         else if (wet && sp > 14 && !inside) { if (Math.random() < dt * 40) P.emit(X, e.y + .25, Z, ch * sp * .45, 1.2 + Math.random(), sh * sp * .45, [.74 * n, .78 * n, .82 * n], .6, .7, .24, 4.2); }
         else if (c.slip > .35 && !wet && !inside && Math.random() < dt * 50 * c.slip) P.emit(X, e.y + .15, Z, (Math.random() - .5) * 2, .6, (Math.random() - .5) * 2, [.82 * n, .82 * n, .84 * n], .5, .9, .28 * c.slip, 2.4);
         this.skids.mark(e.id * 2 + (s > 0 ? 1 : 0), X, e.y + 0.025, Z, -sh, ch, c.slip > .42 && !wet && c.off < .3 && sp > 5); }
+      if (e.v.sound.bank === 'zweitakt' && !inside && Math.random() < dt * (5 + 20 * (c.thr || 0))) P.emit(e.x - ch * e.v.len * .5 - sh * .42, e.y + .28, e.z - sh * e.v.len * .5 + ch * .42, ch * sp * .5 + (Math.random() - .5), .5, sh * sp * .5 + (Math.random() - .5), [.66 * n, .72 * n, .84 * n], .35, .9, .2 + .16 * (c.thr || 0), 1.9); // blaue Zweitaktfahne
       if (e.v.body === 'formula' || e.v.sound.turbo > 0.7) { if (c.brk > 0.6 && sp > 50 && Math.random() < dt * 20 && !inside) P.emit(e.x - ch * e.v.len * .5, e.y + .35, e.z - sh * e.v.len * .5, ch * sp * .6, .3, sh * sp * .6, [1, .55, .15], .28, .12, .9, 0); } }
     P.update(dt); P.m.material.uniforms.h.value = this.app.renderer.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)); if (this.rain) { const f = this.focus()?.st; this.rain.update(dt, this.cam.position, f ? Math.cos(f.h) * f.vx : 0, f ? Math.sin(f.h) * f.vx : 0); }
   }

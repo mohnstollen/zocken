@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TRACKS, AREAS } from './areas.mjs';
+import { wrap, gaussClosed, resampleClosed, smoothClosed, frame, finder, barrier, racingLine, runLength } from '../shared/geo.js';
 
 const cache = process.argv[2], only = process.argv[3];
 const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tracks');
@@ -55,25 +56,6 @@ function loadArea(area) {
     for (const e of JSON.parse(fs.readFileSync(path.join(cache, f))).elements) el.set(e.type[0] + e.id, e);
   return el;
 }
-const wrap = (i, n) => ((i % n) + n) % n;
-function gaussClosed(arr, sigma) { // sigma in Samples
-  const R = Math.ceil(sigma * 3), k = []; let s = 0;
-  for (let i = -R; i <= R; i++) { const v = Math.exp(-i * i / (2 * sigma * sigma)); k.push(v); s += v; }
-  const n = arr.length;
-  return arr.map((_, i) => { let t = 0; for (let j = -R; j <= R; j++) t += arr[wrap(i + j, n)] * k[j + R]; return t / s; });
-}
-function resampleClosed(pts, step) {
-  const n = pts.length, cum = [0];
-  for (let i = 1; i <= n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i % n][0] - pts[i - 1][0], pts[i % n][1] - pts[i - 1][1]));
-  const L = cum[n], N = Math.round(L / step), out = []; let j = 0;
-  for (let i = 0; i < N; i++) {
-    const t = i * L / N; while (cum[j + 1] < t) j++;
-    const u = (t - cum[j]) / (cum[j + 1] - cum[j] || 1), a = pts[j], b = pts[(j + 1) % n];
-    out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
-  }
-  return { pts: out, L };
-}
-
 // ---------- Rundkurs aus dem Wegenetz ----------
 function findLap(cfg, el, proj) {
   let ways;
@@ -147,15 +129,13 @@ function bake(id, cfg) {
   // Glätten: dichter Linienzug, Gauß mit Schrumpf-Korrektur
   let dense = resampleClosed(edges.map(e => nodeXY(e.a)), 1);
   const rawL = dense.L;
-  const sm = a => { const q = gaussClosed(a, cfg.smooth), r = gaussClosed(a.map((v, i) => v - q[i]), cfg.smooth); return q.map((v, i) => v + r[i]); };
-  const sx = sm(dense.pts.map(p => p[0])), sz = sm(dense.pts.map(p => p[1]));
+  const sx = smoothClosed(dense.pts.map(p => p[0]), cfg.smooth), sz = smoothClosed(dense.pts.map(p => p[1]), cfg.smooth);
   // am Startpunkt beginnen
   let i0 = 0, bd = 1e9; sx.forEach((x, i) => { const d = Math.hypot(x - S[0], sz[i] - S[1]); if (d < bd) { bd = d; i0 = i; } });
   let pts = sx.map((x, i) => [x, sz[i]]); pts = [...pts.slice(i0), ...pts.slice(0, i0)];
   const rs = resampleClosed(pts, cfg.ds); pts = rs.pts;
   const n = pts.length, L = rs.L, ds = L / n;
-  const tan = pts.map((_, i) => { const a = pts[wrap(i - 1, n)], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
-  const curv = gaussClosed(pts.map((_, i) => { const a = tan[wrap(i - 1, n)], b = tan[(i + 1) % n]; return Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]) / (2 * ds); }), 1.2);
+  const { tan, curv } = frame(pts, ds);
   console.log(`  Länge ${L.toFixed(0)} m (roh ${rawL.toFixed(0)}, real ${cfg.real}), ${n} Punkte, kleinster Radius ${(1 / Math.max(...curv.map(Math.abs))).toFixed(1)} m, Startabstand ${bd.toFixed(1)}`);
 
   // Höhen
@@ -168,29 +148,8 @@ function bake(id, cfg) {
   let maxG = 0; ys.forEach((y, i) => maxG = Math.max(maxG, Math.abs(ys[(i + 1) % n] - y) / ds));
   console.log(`  Höhe ${Math.min(...ys).toFixed(0)}–${Math.max(...ys).toFixed(0)} m, max. Steigung ${(maxG * 100).toFixed(1)} %`);
 
-  // räumlicher Index
-  const G = 25, hash = new Map();
-  pts.forEach((p, i) => { const k = Math.floor(p[0] / G) + ',' + Math.floor(p[1] / G); if (!hash.has(k)) hash.set(k, []); hash.get(k).push(i); });
-  const nearest = (x, z, R) => {
-    const c = Math.ceil(R / G), gx = Math.floor(x / G), gz = Math.floor(z / G); let b = -1, m = R * R;
-    for (let a = gx - c; a <= gx + c; a++) for (let q = gz - c; q <= gz + c; q++) for (const i of hash.get(a + ',' + q) || []) { const d = (pts[i][0] - x) ** 2 + (pts[i][1] - z) ** 2; if (d < m) { m = d; b = i; } }
-    return [b, Math.sqrt(m)];
-  };
-
-  // Barrieren: so weit nach außen, wie der eigene Punkt noch der nächste ist
-  const [r0, r1] = cfg.runoff;
-  const outside = side => gaussClosed(curv.map(c => Math.max(0, Math.min(1, (-c * side - 0.002) / 0.006))), 25 / ds); // side: +1 rechts
-  const mk = side => {
-    const o = outside(side);
-    let b = pts.map((p, i) => {
-      const want = cfg.half + r0 + (r1 - r0) * Math.min(1, o[i] * 1.6), nx = -tan[i][1] * side, nz = tan[i][0] * side; let d = cfg.half + 0.5;
-      while (d < want) { const t = d + 0.5, [, m] = nearest(p[0] + nx * t, p[1] + nz * t, t + 1); if (m < t - 0.35) break; d = t; }
-      return Math.min(d, want) - (d < want ? 0.6 : 0);
-    });
-    const R = Math.ceil(8 / ds); b = b.map((_, i) => { let m = 1e9; for (let j = -R; j <= R; j++) m = Math.min(m, b[wrap(i + j, n)]); return m; });
-    return { b: gaussClosed(b, 6 / ds).map((v, i) => Math.max(cfg.half + 0.4, Math.min(v, b[i] + 0.8))), s: o.map(v => v > 0.3 ? cfg.trap : (cfg.trap === 'a' ? 'a' : 'g')).join('') };
-  };
-  const Rr = mk(1), Lf = mk(-1);
+  const nearest = finder(pts), [r0] = cfg.runoff, geo = { pts, tan, curv, ds, half: cfg.half, runoff: cfg.runoff, trap: cfg.trap, nearest };
+  const Rr = barrier(1, geo), Lf = barrier(-1, geo);
 
   // Tunnel
   const tun = new Array(n).fill(0);
@@ -200,30 +159,7 @@ function bake(id, cfg) {
   }
   const tunnels = []; for (let i = 0; i < n; i++) if (tun[i] && !tun[wrap(i - 1, n)]) { let j = i; while (tun[(j + 1) % n] && j - i < n) j++; if ((j - i) * ds > 40) tunnels.push([i, j]); }
 
-  // Ideallinie nach K1999 (R. Coulom): Krümmung zwischen Nachbarn angleichen, grob nach fein
-  const lim = cfg.half - (r0 < 3 ? 1.9 : 1.4), off = new Float64Array(n), LP = Array.from({ length: n }, (_, i) => [...pts[i]]);
-  const setOff = (i, v) => { off[i] = Math.max(-lim, Math.min(lim, v)); LP[i][0] = pts[i][0] - tan[i][1] * off[i]; LP[i][1] = pts[i][1] + tan[i][0] * off[i]; };
-  const K = (a, x, z, b) => { const x1 = b[0] - x, z1 = b[1] - z, x2 = a[0] - x, z2 = a[1] - z, x3 = b[0] - a[0], z3 = b[1] - a[1], q = Math.sqrt((x1 * x1 + z1 * z1) * (x2 * x2 + z2 * z2) * (x3 * x3 + z3 * z3)); return q ? 2 * (x1 * z2 - x2 * z1) / q : 0; };
-  const adjust = (p, i, q, target) => {
-    const A = LP[p], B = LP[q], dx = B[0] - A[0], dz = B[1] - A[1], nx = -tan[i][1], nz = tan[i][0];
-    const den = dx * nz - dz * nx; if (Math.abs(den) < 1e-9) return;
-    const o0 = (dz * (pts[i][0] - A[0]) - dx * (pts[i][1] - A[1])) / den, h = 1e-3;
-    const dk = K(A, pts[i][0] + nx * (o0 + h), pts[i][1] + nz * (o0 + h), B);
-    if (Math.abs(dk) > 1e-12) setOff(i, o0 + h / dk * target);
-  };
-  const dist = (a, b) => Math.hypot(LP[a][0] - LP[b][0], LP[a][1] - LP[b][1]), w_ = i => wrap(i, n);
-  for (const st of [64, 32, 16, 8, 4, 2, 1]) {
-    const idx = []; for (let i = 0; i + st <= n; i += st) idx.push(i); const m = idx.length, at = j => idx[wrap(j, m)];
-    for (let it = 0; it < 140 * Math.sqrt(st); it++) for (let j = 0; j < m; j++) {
-      const pp = at(j - 2), p = at(j - 1), i = at(j), q = at(j + 1), qq = at(j + 2);
-      const k0 = K(LP[pp], ...LP[p], LP[i]), k1 = K(LP[i], ...LP[q], LP[qq]), l0 = dist(p, i), l1 = dist(i, q);
-      adjust(p, i, q, (l1 * k0 + l0 * k1) / (l0 + l1));
-    }
-    if (st > 1) for (let j = 0; j < m; j++) {
-      const p = at(j - 1), i = at(j), q = at(j + 1), qq = at(j + 2), k0 = K(LP[p], ...LP[i], LP[q]), k1 = K(LP[i], ...LP[q], LP[qq]), len = wrap(q - i, n);
-      for (let t = 1; t < len; t++) adjust(i, w_(i + t), q, k0 + (k1 - k0) * t / len);
-    }
-  }
+  const off = racingLine(pts, tan, cfg.half - (r0 < 3 ? 1.9 : 1.4));
 
   // Kurvennamen
   const corners = [];
@@ -272,7 +208,7 @@ function bake(id, cfg) {
     }
     if (sd > 0) ras[j * W + i] = LC.sea;
   }
-  let rle = ''; for (let i = 0; i < ras.length;) { let j = i; while (j < ras.length && ras[j] === ras[i]) j++; rle += String.fromCharCode(97 + ras[i]) + (j - i > 1 ? j - i : ''); i = j; }
+  const rle = runLength(ras);
 
   // Höhengitter
   const dc = 40, dw = Math.ceil(W * cell / dc) + 1, dh = Math.ceil(H * cell / dc) + 1, dem = [];

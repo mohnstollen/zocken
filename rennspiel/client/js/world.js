@@ -1,5 +1,7 @@
 // Baut aus den Streckendaten die 3D-Welt: Gelände, Fahrbahn, Barrieren, Wald, Häuser, Tribünen, Himmel.
 import * as THREE from 'three';
+import { drawSponsor } from './sponsors.js';
+import { activeSponsors } from '/shared/sponsors.js';
 
 export const QUALITY = {
   niedrig: { trees: 170, treeR: 150, sub: 4, view: 1100, shadow: 0, px: 1, clouds: false, mirror: false },
@@ -39,23 +41,22 @@ export function canvasTex(w, h, draw, opt = {}) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = opt.aniso ?? 8; if (opt.repeat !== false) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 const noiseFill = (g, w, h, base, amp, n, R, sz = 2) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const v = R() < 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${R() * amp})`; g.fillRect(R() * w, R() * h, 1 + R() * sz, 1 + R() * sz); } };
-const ADS = [['ZOCKEN', '#ffd400', '#15171b'], ['PI-REIFEN', '#c4122e', '#fff'], ['HIMBEER OIL', '#7a1f4b', '#ffd9ea'], ['Bratwurst Ecke', '#fff', '#b3261e'], ['LAN PARTY', '#0b3d91', '#fff'], ['KABELSALAT', '#1d7a46', '#fff'], ['Ω OHM', '#111', '#ffd400'], ['RING FREI!', '#fff', '#111']];
 
 export class World {
   constructor(track, meta, opt) {
-    this.tr = track; this.meta = meta; this.q = QUALITY[opt.quality]; this.wet = opt.wet; this.time = opt.time; this.group = new THREE.Group(); this.R = rng(track.n * 7 + 13);
+    this.tr = track; this.meta = meta; this.q = QUALITY[opt.quality]; this.wet = opt.wet; this.time = opt.time; this.ads = activeSponsors(opt.sponsors); this.zones = opt.zones || []; this.style = track.data.style || (track.id === 'monaco' ? 'stadt' : track.id === 'norisring' ? 'mauer' : ''); this.group = new THREE.Group(); this.R = rng(track.n * 7 + 13);
     this.mood = { ...MOOD[opt.time] }; if (opt.wet) { const m = this.mood; m.sunI *= 0.3; m.hemi *= 1.15; const g = opt.time === 'nacht' ? '#0c111b' : opt.time === 'abend' ? '#7d7580' : '#98a4ad'; m.fog = g; m.hor = g; m.top = opt.time === 'nacht' ? '#05070c' : '#66727d'; }
     this.view = this.q.view * (opt.wet ? 0.55 : 1) * (opt.time === 'nacht' ? 0.7 : 1); if (opt.wet) this.view = Math.max(this.view, 700);
     this.chunks = []; this.night = opt.time === 'nacht';
   }
   // Schrittweise, damit der Ladebalken lebt
   async build(progress) {
-    const steps = [['Gelände', () => { this.prepLand(); this.terrain(); }], ['Asphalt', () => { this.road(); this.barriers(); }], ['Gebäude', () => { this.buildings(); this.stands(); }], ['Bäume', () => this.trees()], ['Himmel', () => { this.sky(); this.extras(); }]];
+    const steps = [['Gelände', () => { this.prepLand(); this.terrain(); }], ['Asphalt', () => { this.road(); this.barriers(); }], ['Gebäude', () => { this.buildings(); this.stands(); }], ['Bäume', () => this.trees()], ['Himmel', () => { this.sky(); this.extras(); this.brakeSigns(); }]];
     for (let k = 0; k < steps.length; k++) { progress?.(steps[k][0], k / steps.length); await new Promise(r => setTimeout(r, 0)); steps[k][1](); }
     progress?.('Motoren warmlaufen lassen', 1); return this;
   }
   add(mesh, cast = false, recv = true, far = 1) { mesh.castShadow = cast; mesh.receiveShadow = recv; mesh.matrixAutoUpdate = false; mesh.updateMatrix(); this.group.add(mesh); if (mesh.isInstancedMesh) mesh.computeBoundingSphere(); else mesh.geometry.computeBoundingSphere(); this.chunks.push({ mesh, c: (mesh.boundingSphere || mesh.geometry.boundingSphere).center, r: (mesh.boundingSphere || mesh.geometry.boundingSphere).radius, far }); return mesh; }
-  update(cam) { const p = cam.position; for (const k of this.chunks) k.mesh.visible = k.c.distanceTo(p) - k.r < this.view * k.far; this.dome.position.copy(p); }
+  update(cam) { const p = cam.position; for (const k of this.chunks) k.mesh.visible = (!k.sign || this.signs !== false) && k.c.distanceTo(p) - k.r < this.view * k.far; this.dome.position.copy(p); }
 
   // ---------- Landschaftsdaten ----------
   prepLand() {
@@ -166,11 +167,11 @@ export class World {
     }
   }
   barriers() {
-    const t = this.tr, n = t.n, R = this.R, wall = t.id === 'norisring', cityT = t.id === 'monaco' || wall, per = Math.round(260 / t.ds);
+    const t = this.tr, n = t.n, R = this.R, wall = this.style === 'mauer', cityT = this.style === 'stadt' || wall, ADS = this.ads, rows = Math.ceil(ADS.length / 2), per = Math.round(260 / t.ds);
     const steel = canvasTex(64, 128, (g, w, H) => { g.clearRect(0, 0, w, H); for (const y of [6, 48, 90]) { const G = g.createLinearGradient(0, y, 0, y + 32); G.addColorStop(0, '#e8ecef'); G.addColorStop(0.35, '#9aa1a7'); G.addColorStop(0.5, '#70777d'); G.addColorStop(0.65, '#aab1b6'); G.addColorStop(1, '#7d8489'); g.fillStyle = G; g.fillRect(0, y, w, 32); } g.fillStyle = '#5b6166'; g.fillRect(28, 0, 7, H); });
     const conc = canvasTex(256, 64, (g, w, H) => { noiseFill(g, w, H, '#b9b8b2', 0.1, 1500, R); g.fillStyle = '#8e8d88'; g.fillRect(0, 0, 3, H); g.fillStyle = '#d22'; g.fillRect(0, 0, w / 2, 9); g.fillStyle = '#fff'; g.fillRect(w / 2, 0, w / 2, 9); });
     const fence = canvasTex(64, 64, (g, w) => { g.clearRect(0, 0, w, w); g.strokeStyle = 'rgba(120,128,135,.85)'; g.lineWidth = 1.6; for (let i = 0; i <= 64; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); } g.fillStyle = '#5d646a'; g.fillRect(0, 0, 4, 64); });
-    const ads = canvasTex(1024, 512, g => { g.textAlign = 'center'; g.textBaseline = 'middle'; ADS.forEach(([s, b, f], i) => { const x = (i % 2) * 512, y = (i >> 1) * 128; g.fillStyle = b; g.fillRect(x, y, 512, 128); g.fillStyle = f; g.font = 'italic 800 104px "Barlow Condensed",sans-serif'; g.fillText(s, x + 256, y + 68, 480); }); }, { repeat: false });
+    const ads = canvasTex(1024, 128 * rows, g => ADS.forEach((s, i) => drawSponsor(g, s, (i % 2) * 512, (i >> 1) * 128, 512, 128)), { repeat: false });
     const bm = new THREE.MeshLambertMaterial({ map: wall ? conc : steel, side: THREE.DoubleSide, alphaTest: 0.5 }), fm = new THREE.MeshLambertMaterial({ map: fence, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide }), am = new THREE.MeshLambertMaterial({ map: ads, side: THREE.DoubleSide });
     this.adMat = am; const H = wall ? 1.05 : 1.0;
     const adAt = new Int8Array(n * 2).fill(-1), run = Math.round(9 / t.ds) || 1; // Werbebanden, bevorzugt außen in Kurven und an Start/Ziel
@@ -182,7 +183,7 @@ export class World {
         const uv = [[S0 * w, 0], [S1 * w, 0], [S1 * w, 1], [S0 * w, 1]];
         g.face([P(i, 0.08, -0.05), P(j, 0.08, -0.05), P(j, 0.08, H), P(i, 0.08, H)], uv);
         if (cityT || Math.min(i, n - i) * t.ds < 260) f.face([P(i, 0.35, H - 0.1), P(j, 0.35, H - 0.1), P(j, 0.35, 3.4), P(i, 0.35, 3.4)], [[S0, 0], [S1, 0], [S1, 1.4], [S0, 1.4]]);
-        const ad = adAt[i * 2 + sd]; if (ad >= 0) { const u0 = (ad % 2) / 2, v1 = 1 - (ad >> 1) / 4, z = i % run, ua = u0 + (sd ? run - z : z) / run / 2, ub = u0 + (sd ? run - z - 1 : z + 1) / run / 2; a.face([P(i, 0, 0.1), P(j, 0, 0.1), P(j, 0, 1.12), P(i, 0, 1.12)], [[ua, v1 - 0.25], [ub, v1 - 0.25], [ub, v1], [ua, v1]]); }
+        const ad = adAt[i * 2 + sd]; if (ad >= 0) { const u0 = (ad % 2) / 2, v1 = 1 - (ad >> 1) / rows, z = i % run, ua = u0 + (sd ? run - z : z) / run / 2, ub = u0 + (sd ? run - z - 1 : z + 1) / run / 2; a.face([P(i, 0, 0.1), P(j, 0, 0.1), P(j, 0, 1.12), P(i, 0, 1.12)], [[ua, v1 - 1 / rows], [ub, v1 - 1 / rows], [ub, v1], [ua, v1]]); }
       }
       this.add(new THREE.Mesh(g.build(), bm), false, true, 0.6); if (f.i.length) this.add(new THREE.Mesh(f.build(), fm), false, false, 0.45); if (a.i.length) this.add(new THREE.Mesh(a.build(), am), false, true, 0.7);
     }
@@ -191,7 +192,7 @@ export class World {
   // ---------- Häuser und Tribünen ----------
   crowd() { return this._crowd ||= canvasTex(256, 128, (g, w, H) => { g.fillStyle = '#7b8087'; g.fillRect(0, 0, w, H); const R = this.R; for (let y = 4; y < H; y += 16) for (let x = 3; x < w; x += 8) if (R() < 0.86) { g.fillStyle = `hsl(${R() * 360},${30 + R() * 60}%,${35 + R() * 40}%)`; g.fillRect(x, y + 5, 6, 9); g.fillStyle = ['#e8b98f', '#c98d62', '#7a4b2d', '#f0c9a4'][Math.floor(R() * 4)]; g.fillRect(x + 1, y, 4, 5); } }); }
   buildings() {
-    const R = this.R, city = this.tr.id === 'monaco', win = canvasTex(128, 128, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = '#4b5a68'; g.fillRect(x * 32 + 8, y * 32 + 7, 15, 18); g.fillStyle = '#8fa6b8'; g.fillRect(x * 32 + 8, y * 32 + 7, 15, 5); if (city) { g.fillStyle = '#d8d3c8'; g.fillRect(x * 32 + 4, y * 32 + 25, 23, 3); } } });
+    const R = this.R, city = this.style === 'stadt', win = canvasTex(128, 128, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = '#4b5a68'; g.fillRect(x * 32 + 8, y * 32 + 7, 15, 18); g.fillStyle = '#8fa6b8'; g.fillRect(x * 32 + 8, y * 32 + 7, 15, 5); if (city) { g.fillStyle = '#d8d3c8'; g.fillRect(x * 32 + 4, y * 32 + 25, 23, 3); } } });
     const lit = canvasTex(128, 128, (g, w) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, w); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (R() < 0.55) { g.fillStyle = R() < 0.7 ? '#ffd28a' : '#cfe2ff'; g.fillRect(x * 32 + 8, y * 32 + 7, 15, 18); } });
     const wm = new THREE.MeshLambertMaterial({ map: win, vertexColors: true, ...(this.night || this.time === 'abend' ? { emissive: '#ffffff', emissiveMap: lit, emissiveIntensity: this.night ? 0.9 : 0.35 } : {}) }), rm = new THREE.MeshLambertMaterial({ vertexColors: true }), cm = new THREE.MeshLambertMaterial({ map: this.crowd() });
     const wallC = (city ? ['#efe2c8', '#f3d9b5', '#e9c9a4', '#f6eee0', '#e2b999', '#ddd6cb', '#f2c9a8'] : ['#e9e4da', '#d9d2c4', '#f2efe8', '#cfc6b5', '#c9ccd0', '#e4d6bd']).map(C3), ind = ['#aab2b8', '#c3c8cc', '#8b98a5', '#d5d2ca'].map(C3), roofC = (city ? ['#b9694a', '#c57a55', '#a9a49a', '#8f8d88'] : ['#8a3f2f', '#6e4a3f', '#54585e', '#9b4b36']).map(C3);
@@ -292,6 +293,15 @@ export class World {
     // Riesenrad an der Eifelstrecke, Fahnen an Start/Ziel
     const fl = ['#e6194b', '#ffd400', '#1b62c5', '#1d7a46', '#ffffff'].map(C3); for (let k = 0; k < 14; k++) for (const s of [-1, 1]) { const S = -160 + k * 26; t.at(S, s * ((s > 0 ? t.br : t.bl)[t.at(S, 0, {}).i] + 2), E); const n = this.near(E.x, E.z); if (!n || n.d < n.b + 1 || !this.free(E.x, E.z, 0.5)) continue; g.box(E.x, E.y + 4, E.z, 0.12, 9, 0.12, C3('#c9ced2')); const q = [[E.x, E.y + 6.6, E.z], [E.x + E.tx * 2.4, E.y + 6.4, E.z + E.tz * 2.4], [E.x + E.tx * 2.4, E.y + 8, E.z + E.tz * 2.4], [E.x, E.y + 8.3, E.z]], c = fl[(k + (s > 0 ? 2 : 0)) % 5]; g.face(q, null, c); g.face(q.reverse(), null, c); }
     this.add(new THREE.Mesh(g.build(), new THREE.MeshLambertMaterial({ vertexColors: true })), true, true);
+  }
+  // Bremsschilder: Entfernung bis zum Einlenken (außen) und der Bremspunkt für dieses Auto (innen)
+  brakeSigns() {
+    const t = this.tr, E = {}, T = ['50', '100', '150', '200', '300', 'BREMSEN'], g = new Geo(), p = new Geo(), grey = C3('#4a4f55'), post = C3('#2a2d31');
+    const tex = canvasTex(768, 512, c => T.forEach((s, i) => { const x = (i % 3) * 256, y = (i / 3 | 0) * 256, b = i === 5; c.fillStyle = b ? '#d8232a' : '#fff'; c.fillRect(x, y, 256, 256); c.strokeStyle = b ? '#fff' : '#111'; c.lineWidth = 14; c.strokeRect(x + 12, y + 12, 232, 232); c.fillStyle = b ? '#fff' : '#111'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${b ? 112 : 158}px "Barlow Condensed",sans-serif`; b ? (c.fillText('BREM-', x + 128, y + 82, 214), c.fillText('SEN', x + 128, y + 182, 214)) : c.fillText(s, x + 128, y + 136, 216); if (!b) { c.fillStyle = '#d8232a'; c.fillRect(x + 19, y + 19, 218, 22); } }), { repeat: false });
+    const put = (s, sd, k, w) => { t.at(s, 0, E); const i = E.i; if (t.tunnels.some(([a, z]) => i >= a - 2 && i <= z + 2)) return; const b = sd > 0 ? t.br[i] : t.bl[i], o = sd * Math.min(b - 0.1, t.half + 3.4), X = (q, y, d = 0) => [E.x - E.tz * (o + q) + E.tx * d, E.y + y, E.z + E.tx * (o + q) + E.tz * d], u = (k % 3) / 3, v = 1 - (k / 3 | 0) / 2, y0 = 1.25, y1 = y0 + w; g.face([X(-w / 2, y0), X(w / 2, y0), X(w / 2, y1), X(-w / 2, y1)], [[u, v - 0.5], [u + 1 / 3, v - 0.5], [u + 1 / 3, v], [u, v]]); p.face([X(w / 2, y0, 0.04), X(-w / 2, y0, 0.04), X(-w / 2, y1, 0.04), X(w / 2, y1, 0.04)], null, grey); const f = X(0, y0 / 2, 0.08); p.box(f[0], f[1], f[2], 0.08, y0 + 0.3, 0.08, post, E.h); };
+    this.zones.forEach((z, i) => { const L = t.length, prev = this.zones[(i + this.zones.length - 1) % this.zones.length], room = this.zones.length > 1 ? (z.corner - prev.corner + L) % L : L, len = (z.corner - z.brake + L) % L; [50, 100, 150, 200, 300].forEach((d, k) => { if (d <= Math.max(50, len + 60) && d < room - 25) put(z.corner - d, -z.side, k, 1.15); }); put(z.brake, z.side, 5, 1.35); });
+    if (!g.i.length) return; const n0 = this.chunks.length;
+    this.add(new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ map: tex, color: this.night ? '#b8b8b8' : this.time === 'abend' ? '#d8cfc8' : '#e8e8e8' })), false, false); this.add(new THREE.Mesh(p.build(), new THREE.MeshLambertMaterial({ vertexColors: true })), false, true); for (const k of this.chunks.slice(n0)) k.sign = true;
   }
   lights(n, go) { this.lamps.forEach((l, i) => l.material.color.set(go ? '#1dff4a' : i < n ? '#ff1a0a' : '#240303')); }
   dispose() { this.group.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k in m) m[k]?.isTexture && m[k].dispose(); m.dispose(); } o.isInstancedMesh && o.dispose(); }); this.sun.shadow?.map?.dispose(); }

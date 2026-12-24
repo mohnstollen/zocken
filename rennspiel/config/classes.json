@@ -4,5 +4,6 @@
   "hypercar": { "name": "Hypercar",        "info": "Langstrecken-Prototypen für die ganz langen Geraden" },
   "gt3":      { "name": "GT3",             "info": "Seriennahe Sportwagen, dichtes Feld" },
   "dtm":      { "name": "Tourenwagen",     "info": "Silhouetten-Tourenwagen mit V8-Donner" },
-  "kompakt":  { "name": "Kompakt-Cup",     "info": "Turbo-Kompakte mit Frontantrieb" }
+  "kompakt":  { "name": "Kompakt-Cup",     "info": "Turbo-Kompakte mit Frontantrieb" },
+  "trabant":  { "name": "Trabant P601",    "info": "Pappe am Limit: 48 PS, zwei Zylinder, viel Rauch", "laps": 0.6 }
 }

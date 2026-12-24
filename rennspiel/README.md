@@ -3,8 +3,12 @@
 Autorennspiel fürs Heimnetz. Der Server läuft auf einem Raspberry Pi 4, gespielt wird im Browser auf PC, Tablet oder Handy. Zum Spielen ist kein Internet nötig.
 
 - **7 Strecken** nach echten Kartendaten: Nürburgring GP, Grüne Hölle, Le Mans, Spa, Monaco, Norisring, Sachsenring
-- **20 Autos in 6 Klassen**; jede Strecke lässt nur passende Klassen zu
+- **24 Autos in 7 Klassen**; jede Strecke lässt nur passende Klassen zu
 - **Training** (mit Rekord-Geist), **Rennen** und **Meisterschaft** (Punkte, jederzeit fortsetzbar)
+- **Trabant P601 Cup**: Meisterschaft mit Zweitaktern auf Sachsenring, Norisring, Nürburgring und Grüner Hölle
+- **Strecken-Editor**: eigene Strecken im Browser bauen und mit allen im Netz fahren
+- **Eigene Sponsoren** auf Banden und Autos, mit Schriftzug oder Logo
+- **Bremsschilder** vor den Kurven
 - KI-Gegner füllen das Feld auf mindestens 8 Autos auf
 - Tag, Abend, Nacht und Regen
 - Kameras: Fahrer, Haube, nah, fern, Helikopter, TV
@@ -52,6 +56,20 @@ Auf Touchgeräten erscheinen Knöpfe. Die Fahrhilfen lassen sich in den Optionen
 
 **Gamepad wird nicht erkannt?** Manche Browser geben Gamepads nur über HTTPS frei. Dann `https://<name-des-pi>.local:8473` öffnen (oder die Adresse, die das Skript anzeigt) und die Warnung zum selbst erstellten Zertifikat bestätigen.
 
+## Strecken-Editor
+
+*Startseite → Strecken-Editor → Neue Strecke bauen.* Eine Vorlage oder „Zufall“ wählen und die Punkte ziehen. Auf die Strecke tippen setzt einen neuen Punkt, `Entf` löscht den gewählten, `Strg+Z` macht rückgängig. Der grüne Punkt ist Start und Ziel. Höhen lassen sich im Profil unter der Karte ziehen. Dazu kommen Breite, Auslauf, Landschaft und die erlaubten Klassen. Rot eingekreiste Stellen sind so nicht fahrbar.
+
+„Probefahrt“ speichert und startet sofort ein Training. Gespeicherte Strecken sehen alle Spieler, für Training und Rennen. Ändern und löschen kann sie nur das Profil, das sie gebaut hat; andere können sie als Vorlage nehmen. Ändert sich der Verlauf, werden die Bestzeiten dieser Strecke gelöscht.
+
+## Sponsoren
+
+*Startseite → Sponsoren.* Name und Farben eingeben oder ein Logo hochladen (am besten Querformat 4:1). „Nur eigene“ zeigt an Banden und KI-Autos ausschließlich eure Sponsoren. Die Liste gilt für alle Spieler. Werbung fürs eigene Auto wählt jeder in der *Garage* für Seite, Haube und Heck.
+
+## Bremsschilder
+
+Die weißen Schilder am Außenrand zeigen die Meter bis zur Kurve. Das rote Schild „BREMSEN“ steht am berechneten Bremspunkt für das eigene Auto und das Wetter. Abschalten: *Optionen → Bremsschilder*.
+
 ## Einstellen
 
 Alles liegt in `config/`. Nach Änderungen den Server neu starten (`sudo systemctl restart ringfrei`).
@@ -68,11 +86,11 @@ Neues Auto: einen Eintrag in `vehicles.json` kopieren, `id` und Werte ändern. I
 
 ## Spielstände
 
-Profile, Bestzeiten, Geister und Meisterschaften liegen auf dem Server in `data/` (nicht in Git). Zum Sichern genügt es, diesen Ordner zu kopieren. Profile haben kein Passwort; der Server gehört deshalb nur ins Heimnetz, nicht ins Internet.
+Profile, Bestzeiten, Geister, Meisterschaften, eigene Strecken und Sponsoren liegen auf dem Server in `data/` (nicht in Git). Zum Sichern genügt es, diesen Ordner zu kopieren. Profile haben kein Passwort; der Server gehört deshalb nur ins Heimnetz, nicht ins Internet.
 
-## Neue Strecke
+## Neue Strecke nach echten Kartendaten
 
-Die fertigen Strecken liegen in `tracks/`. Für eine weitere (Internet nötig):
+Für Fantasiestrecken gibt es den Editor. Die fertigen Strecken liegen in `tracks/`. Für eine weitere (Internet nötig):
 
 1. In `tools/areas.mjs` Kartenausschnitt und Strecke eintragen (Vorlage: `spa`).
 2. `node tools/fetch-osm.mjs <cache-ordner> <gegend>` lädt die Daten.
@@ -92,4 +110,4 @@ Das eigene Auto wird im Browser berechnet, damit es verzögerungsfrei reagiert. 
 
 Strecken, Gebäude und Landnutzung: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, ODbL. Die Dateien in `tracks/` sind davon abgeleitet und stehen ebenfalls unter der ODbL. Höhendaten: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/AWS). 3D: [three.js](https://threejs.org) (MIT). Schrift: Barlow Condensed (OFL).
 
-Die Autos sind an echte angelehnt, aber erfunden. Mit Herstellern oder Streckenbetreibern besteht keine Verbindung.
+Die Autos sind an echte angelehnt, aber erfunden; nur der Trabant heißt wie sein Vorbild, ist hier aber eine stärkere Rennversion. Die mitgelieferten Sponsoren sind ausgedacht. Mit Herstellern oder Streckenbetreibern besteht keine Verbindung.

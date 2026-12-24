@@ -21,7 +21,7 @@ function engineBuffer(s) {
   const sr = ctx.sampleRate, cycle = 120 / REF, CY = 16, n = Math.round(sr * cycle * CY), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
   // Zündabstände: gleichmäßig, außer Crossplane-V8 (Blubbern) und enge V-Motoren je Bank
   const fire = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < s.cyl; i++) { let t = i / s.cyl, a = 1; if (s.bank === 'cross') { t += [0, 0.035, 0, -0.035, 0, 0.035, -0.035, 0][i % 8] * 0.55; a = [1, 0.62, 0.95, 0.7, 1, 0.6, 0.72, 0.9][i % 8]; } else if (s.bank === 'boxer') a = i % 2 ? 0.82 : 1; else if (s.bank === 'v') a = i % 2 ? 0.88 : 1; fire.push([t, a * (1 + (rnd() - 0.5) * 0.12)]); }
+  for (let i = 0; i < s.cyl; i++) { let t = i / s.cyl, a = 1; if (s.bank === 'cross') { t += [0, 0.035, 0, -0.035, 0, 0.035, -0.035, 0][i % 8] * 0.55; a = [1, 0.62, 0.95, 0.7, 1, 0.6, 0.72, 0.9][i % 8]; } else if (s.bank === 'zweitakt') { t += [0, 0.03, -0.012, 0.022][i % 4]; a = [1, 0.62, 0.9, 0.5][i % 4]; } else if (s.bank === 'boxer') a = i % 2 ? 0.82 : 1; else if (s.bank === 'v') a = i % 2 ? 0.88 : 1; fire.push([t, a * (1 + (rnd() - 0.5) * 0.12)]); }
   const T = 1 / (REF / 120 * s.cyl), f1 = 1.15 / T * (s.tone || 1), dec = 5.2 / T;
   for (let c = 0; c < CY; c++) for (const [t, a] of fire) {
     const t0 = (c + t + (rnd() - 0.5) * 0.012 * (0.3 + s.rough)) * cycle, amp = a * (1 + (rnd() - 0.5) * 0.45 * s.rough), i0 = Math.round(t0 * sr), len = Math.round(T * 3.2 * sr);

@@ -2,6 +2,7 @@
 import { makeSpec, newCar, step, sync, collide, draftFrom, placeAt, DT } from '../shared/physics.js';
 import { drive, newBrain, DIFFICULTY } from '../shared/ai.js';
 import * as C from './content.js';
+import { activeSponsors, SLOTS } from '../shared/sponsors.js';
 
 const now = () => performance.now();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -50,15 +51,15 @@ export class Room {
     const s = this.s, pick = (k, ok) => { if (k in p && ok(p[k])) s[k] = p[k]; };
     if (this.champ && this.phase !== 'lobby') p = Object.fromEntries(Object.entries(p).filter(([k]) => ['difficulty', 'time', 'wet', 'cars', 'collisions', 'grid'].includes(k)));
     pick('mode', v => ['training', 'rennen', 'meisterschaft'].includes(v));
-    pick('track', v => v in C.tracks); pick('class', v => v in C.classes);
-    pick('length', v => ['kurz', 'normal', 'lang', 'frei'].includes(v)); pick('difficulty', v => v in DIFFICULTY);
+    pick('track', v => Object.hasOwn(C.tracks, v)); pick('class', v => Object.hasOwn(C.classes, v));
+    pick('length', v => ['kurz', 'normal', 'lang', 'frei'].includes(v)); pick('difficulty', v => Object.hasOwn(DIFFICULTY, v));
     pick('time', v => ['tag', 'abend', 'nacht'].includes(v)); pick('preset', v => C.champ.presets.some(x => x.id === v)); pick('grid', v => ['zufall', 'vorne', 'hinten'].includes(v));
     for (const k of ['wet', 'collisions']) if (k in p) s[k] = !!p[k];
     if (Number.isFinite(p.cars)) s.cars = clamp(Math.round(p.cars), C.server.minCars, C.server.maxCars);
     if (p.mode && p.mode !== 'meisterschaft') this.champ = null;
     // Klasse muss zur Strecke passen
     if (!C.tracks[s.track].classes.includes(s.class)) s.class = C.tracks[s.track].classes[0];
-    if (s.length === 'frei') { if (Number.isFinite(p.laps)) s.laps = clamp(Math.round(p.laps), 1, 50); } else s.laps = C.tracks[s.track].laps[s.length];
+    if (s.length === 'frei') { if (Number.isFinite(p.laps)) s.laps = clamp(Math.round(p.laps), 1, 50); } else s.laps = C.lapsFor(s.track, s.class, s.length);
     for (const c of this.clients) c.ready = false;
     this.push();
   }
@@ -70,7 +71,7 @@ export class Room {
     this.applyRound(); this.saveChamp();
   }
   loadChampionship(ch) { this.champ = structuredClone(ch); this.s.mode = 'meisterschaft'; this.s.preset = ch.preset; Object.assign(this.s, ch.settings); this.results = null; this.applyRound(); this.phase = 'standings'; this.push(); }
-  applyRound() { const r = this.round; if (!r) return; this.s.track = r.track; this.s.class = r.class; this.s.length = this.champ.settings.length; this.s.laps = C.tracks[r.track].laps[this.s.length]; }
+  applyRound() { const r = this.round; if (!r) return; this.s.track = r.track; this.s.class = r.class; this.s.length = this.champ.settings.length; this.s.laps = C.lapsFor(r.track, r.class, this.s.length); }
   saveChamp() { const d = this.hub.store.data.championships; this.champ.updated = new Date().toISOString(); d[this.champ.id] = structuredClone(this.champ); this.hub.store.save('championships', 200); this.hub.lobbyChanged(); }
   entry(key, name, color) { return this.champ.entries[key] ||= { key, name, color, points: 0, wins: 0, results: [] }; }
 
@@ -82,8 +83,8 @@ export class Room {
     const total = training ? humans.length : Math.min(C.server.maxCars, Math.max(s.cars, C.server.minCars, humans.length));
     const R = this.race = { mode: s.mode, tr, track: s.track, class: s.class, laps: training ? 0 : s.laps, wet: s.wet, cars: [], startAt: now() + (training ? 2500 : 9000), acc: now(), nextSnap: 0, nextTiming: 0, leaderDone: 0, endAt: 0, collisions: s.collisions && !training, seq: 0, best: Infinity };
     this.tick0 = now();
-    const pool = C.byClass[s.class], names = this.champ ? AI_NAMES : shuffle([...AI_NAMES]), ai = [];
-    for (let k = 0; k < total - humans.length; k++) { const v = pool[k % pool.length], j = AI_NAMES.indexOf(names[k]); ai.push(this.makeEntry({ key: 'a:' + names[k], name: names[k], number: 11 + j * 4, v, color: k < pool.length ? v.color : PAINT[j], color2: k < pool.length ? v.color2 : PAINT[(j * 7 + 5) % PAINT.length] })); }
+    const pool = C.byClass[s.class], spons = activeSponsors(this.hub.store.data.sponsors), names = this.champ ? AI_NAMES : shuffle([...AI_NAMES]), ai = [];
+    for (let k = 0; k < total - humans.length; k++) { const v = pool[k % pool.length], j = AI_NAMES.indexOf(names[k]); ai.push(this.makeEntry({ ads: Object.fromEntries(Object.keys(SLOTS).map((q, i) => [q, spons[(k * 3 + i + (names[k].length % 5)) % spons.length].id])), key: 'a:' + names[k], name: names[k], number: 11 + j * 4, v, color: k < pool.length ? v.color : PAINT[j], color2: k < pool.length ? v.color2 : PAINT[(j * 7 + 5) % PAINT.length] })); }
     const hu = shuffle(humans.map(p => this.humanEntry(p)));
     let order = s.grid === 'vorne' ? [...hu, ...ai] : s.grid === 'hinten' ? [...ai, ...hu] : shuffle([...ai, ...hu]);
     if (this.champ && this.champ.idx > 0) { const pt = e => this.champ.entries[e.key]?.points || 0; order.sort((a, b) => pt(a) - pt(b)); } // umgekehrte Meisterschaftsreihenfolge
@@ -93,12 +94,12 @@ export class Room {
     this.push();
   }
   makeEntry(o) { return { id: this.race.seq++, pid: null, ctrl: 'ai', spec: makeSpec(o.v, o.setup), brain: newBrain(), inp: {}, lap: 0, lapT: null, last: null, best: null, total: null, fin: 0, valid: true, trace: null, ...o, vid: o.v.id }; }
-  humanEntry(p) { const v = this.carFor(p); return this.makeEntry({ key: 'p:' + p.id, pid: p.id, ctrl: 'human', name: p.name, number: p.number, v, setup: p.setup?.[v.id], color: p.color || v.color, color2: p.color2 || v.color2, seen: now() + 15000, trace: [] }); }
+  humanEntry(p) { const v = this.carFor(p); return this.makeEntry({ key: 'p:' + p.id, pid: p.id, ctrl: 'human', name: p.name, number: p.number, v, setup: p.setup?.[v.id], color: p.color || v.color, color2: p.color2 || v.color2, ads: p.ads || {}, seen: now() + 15000, trace: [] }); }
   addTrainee(p) {
     const R = this.race, e = this.humanEntry(p), g = R.tr.grid(R.cars.length); e.car = newCar(e.spec, g); sync(e.car, R.tr); e.car.prog = g.prog; e.lastProg = g.prog; e.grid = R.cars.length + 1;
     R.cars.push(e); this.cast({ t: 'joined', car: this.pub(e) }); return e;
   }
-  pub(e) { return { id: e.id, pid: e.pid, name: e.name, number: e.number, vid: e.vid, color: e.color, color2: e.color2, grid: e.grid, setup: e.setup || {}, st: this.snap(e) }; }
+  pub(e) { return { id: e.id, pid: e.pid, name: e.name, number: e.number, vid: e.vid, color: e.color, color2: e.color2, ads: e.ads || {}, grid: e.grid, setup: e.setup || {}, st: this.snap(e) }; }
   sendRace(c, e) {
     const R = this.race; if (e && !e.fin) { e.ctrl = 'human'; e.seen = now() + 15000; }
     c.send({ t: 'race', mode: R.mode, track: R.track, class: R.class, laps: R.laps, wet: R.wet, time: this.s.time, collisions: R.collisions, startAt: R.startAt, now: now(), me: e && !e.fin ? e.id : null, cars: R.cars.map(x => this.pub(x)), ghost: R.mode === 'training' ? this.hub.store.ghost(this.recKey()) : null });

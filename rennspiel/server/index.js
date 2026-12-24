@@ -11,18 +11,22 @@ import * as C from './content.js';
 import { Store } from './store.js';
 import { Room } from './room.js';
 import { DIFFICULTY } from '../shared/ai.js';
+import { Workshop, Problem } from './workshop.js';
+import { BUILTIN, SLOTS } from '../shared/sponsors.js';
 
 const DATA = process.env.DATA_DIR || path.join(C.ROOT, 'data'), PORT = +(process.env.PORT ?? C.server.port);
 const store = new Store(DATA), clients = new Set(), rooms = new Map();
+const shop = new Workshop(store, id => [...rooms.values()].some(r => r.phase !== 'lobby' && (r.s.track === id || r.results?.track === id || r.race?.track === id)));
+await shop.load();
 
 // ---------- Dateien ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const MOUNT = [['/shared/', 'shared'], ['/tracks/', 'tracks'], ['/lib/three/', 'node_modules/three/build'], ['/lib/font/', 'node_modules/@fontsource/barlow-condensed/files'], ['/', 'client']], cache = new Map();
 function serve(req, res) {
   let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (p === '/') p = '/index.html';
-  const [pre, dir] = MOUNT.find(([m]) => p.startsWith(m)), base = path.join(C.ROOT, dir), f = path.join(base, p.slice(pre.length));
+  const own = /^\/(tracks\/eigen-[0-9a-f]+\.json|sponsors\/s[0-9a-f]+\.(png|jpg|webp))$/.test(p), [pre, dir] = own ? ['/', ''] : MOUNT.find(([m]) => p.startsWith(m)), base = own ? path.resolve(DATA) : path.join(C.ROOT, dir), f = path.join(base, p.slice(pre.length));
   if (!f.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; }
@@ -42,11 +46,12 @@ const col = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null;
 function saveProfile(id, p) {
   const all = store.data.profiles, name = str(p.name, 18);
   let o = all[id];
-  if (!o) { if (!name || Object.keys(all).length >= 100) return null; id = crypto.randomBytes(6).toString('hex'); o = all[id] = { id, name, color: START[Object.keys(all).length % START.length], color2: '#16181d', number: 1 + Math.floor(Math.random() * 98), cars: {}, setup: {}, prefs: {}, stats: { races: 0, wins: 0, podiums: 0, titles: 0, km: 0 }, created: new Date().toISOString() }; }
+  if (!o) { if (!name || Object.keys(all).length >= 100) return null; id = crypto.randomBytes(6).toString('hex'); o = all[id] = { id, name, color: START[Object.keys(all).length % START.length], color2: '#16181d', number: 1 + Math.floor(Math.random() * 98), cars: {}, setup: {}, ads: {}, prefs: {}, stats: { races: 0, wins: 0, podiums: 0, titles: 0, km: 0 }, created: new Date().toISOString() }; }
   if (name) o.name = name; if (col(p.color)) o.color = p.color; if (col(p.color2)) o.color2 = p.color2;
   if (Number.isInteger(p.number)) o.number = Math.min(99, Math.max(1, p.number));
   for (const [k, v] of Object.entries(p.cars || {})) if (Object.hasOwn(C.classes, k) && C.vehicle[v]?.class === k) o.cars[k] = v;
   for (const [k, v] of Object.entries(p.setup || {})) if (Object.hasOwn(C.vehicle, k) && v) o.setup[k] = Object.fromEntries(['aero', 'gear', 'chassis'].map(q => [q, Math.max(-2, Math.min(2, Math.round(+v[q]) || 0))]));
+  if (p.ads && typeof p.ads === 'object') { o.ads ||= {}; for (const k of Object.keys(SLOTS)) if (k in p.ads) o.ads[k] = [...BUILTIN, ...shop.sponsors().list].some(s => s.id === p.ads[k]) ? p.ads[k] : ''; }
   if (p.prefs && JSON.stringify(p.prefs).length < 2000) o.prefs = p.prefs;
   store.save('profiles'); return o;
 }
@@ -59,9 +64,14 @@ const hub = {
   store,
   lobbyChanged() { if (pend) return; pend = true; setTimeout(() => { pend = false; const m = JSON.stringify(lobby()); for (const c of clients) c.raw(m); }, 60); },
   recordsChanged() { const m = JSON.stringify({ t: 'records', records: store.data.records }); for (const c of clients) c.raw(m); },
+  tracksChanged() { const m = JSON.stringify({ t: 'tracks', tracks: C.tracks, outline: C.outline }); for (const c of clients) c.raw(m); },
+  sponsorsChanged() { const m = JSON.stringify({ t: 'sponsors', sponsors: shop.sponsors() }); for (const c of clients) c.raw(m); },
   closeRoom(r) { rooms.delete(r.id); hub.lobbyChanged(); },
 };
+// Räume in der Lobby: geänderte Strecke neu prüfen, gelöschte ersetzen
+const fixRooms = id => { for (const r of rooms.values()) if (r.phase === 'lobby' && r.s.track === id) r.settings({ track: Object.hasOwn(C.tracks, id) ? id : Object.keys(C.tracks)[0] }); };
 const tell = (c, msg) => c.send({ t: 'toast', msg });
+const attempt = async (c, fn) => { try { return await fn(); } catch (e) { if (!(e instanceof Problem)) console.error(e); tell(c, e instanceof Problem ? e.message : 'Das hat nicht geklappt.'); c.send({ t: 'workshopError' }); } };
 const isHost = c => c.room && c.room.host === c;
 const ACT = {
   ping: (c, m) => c.send({ t: 'pong', c: m.c, s: performance.now() }),
@@ -92,12 +102,19 @@ const ACT = {
   abort(c) { if (isHost(c)) c.room.abort(); },
   back(c) { if (isHost(c)) c.room.back(); },
   resume(c) { const R = c.room?.race; if (R) c.room.sendRace(c, R.cars.find(e => e.pid === c.profile.id)); },
+  // Werkstatt
+  loadTrack(c, m) { if (c.profile && Object.hasOwn(store.data.tracks, m.id)) { const t = store.data.tracks[m.id]; c.send({ t: 'trackSpec', id: m.id, spec: t.spec, mine: shop.mayEdit(c.profile, t), by: t.by }); } },
+  saveTrack(c, m) { if (!c.profile || c.saving) return; c.saving = true; attempt(c, async () => { const id = await shop.saveTrack(c.profile, m); fixRooms(id); hub.tracksChanged(); hub.recordsChanged(); c.send({ t: 'trackSaved', id }); }).finally(() => { c.saving = false; }); },
+  delTrack(c, m) { if (c.profile) attempt(c, () => { shop.deleteTrack(c.profile, m.id); fixRooms(m.id); hub.tracksChanged(); hub.recordsChanged(); }); },
+  saveSponsor(c, m) { if (c.profile) attempt(c, () => { const id = shop.saveSponsor(m); hub.sponsorsChanged(); c.send({ t: 'sponsorSaved', id }); }); },
+  delSponsor(c, m) { if (c.profile) { shop.deleteSponsor(m.id); hub.sponsorsChanged(); } },
+  sponsorMode(c, m) { if (c.profile) { shop.sponsorMode(m.v); hub.sponsorsChanged(); } },
   delSave(c, m) { if (Object.hasOwn(store.data.championships, m.id)) { delete store.data.championships[m.id]; store.save('championships', 200); hub.lobbyChanged(); } },
 };
 function connect(ws) {
   const c = { ws, profile: null, room: null, ready: false, raw(s) { if (ws.readyState === 1) ws.send(s); }, send(o) { this.raw(JSON.stringify(o)); } };
   clients.add(c); ws.alive = true; ws.on('pong', () => { ws.alive = true; });
-  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, outline: C.outline, difficulty: DIFFICULTY }, records: store.data.records, now: performance.now() }); c.send(lobby());
+  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, outline: C.outline, difficulty: DIFFICULTY, sponsors: shop.sponsors() }, records: store.data.records, now: performance.now() }); c.send(lobby());
   ws.on('message', d => {
     let m; try { m = JSON.parse(d); } catch { return; }
     try { if (Array.isArray(m)) { if (m[0] === 's' && c.room) c.room.input(c, m); } else if (m && Object.hasOwn(ACT, m.t)) ACT[m.t](c, m); }
@@ -113,7 +130,7 @@ if (C.server.httpsPort && fs.existsSync(path.join(tls, 'key.pem'))) { const s = 
 for (const s of servers) {
   s.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${e.port} ist schon belegt (config/server.json ändern oder PORT=… setzen).` : e); if (s === servers[0]) process.exit(1); servers.splice(servers.indexOf(s), 1); // ohne HTTPS geht es trotzdem
   });
-  new WebSocketServer({ server: s, path: '/ws', maxPayload: 65536, perMessageDeflate: false }).on('connection', connect).on('error', () => {});
+  new WebSocketServer({ server: s, path: '/ws', maxPayload: 262144, perMessageDeflate: false }).on('connection', connect).on('error', () => {});
 }
 servers[0].on('listening', () => {
   const port = servers[0].address().port; console.log(`RING FREI! läuft auf Port ${port}`);

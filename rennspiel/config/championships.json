@@ -7,6 +7,7 @@
     { "id": "gt", "name": "GT-Masters", "info": "GT3 auf fünf Strecken", "rounds": [["norisring", "gt3"], ["sachsenring", "gt3"], ["spa", "gt3"], ["nuerburgring", "gt3"], ["nordschleife", "gt3"]] },
     { "id": "dtm", "name": "Tourenwagen-Trophy", "info": "Tür an Tür mit V8", "rounds": [["norisring", "dtm"], ["sachsenring", "dtm"], ["nuerburgring", "dtm"]] },
     { "id": "klassik", "name": "Historic Grand Prix", "info": "Wie 1967: Monaco, Spa, Grüne Hölle", "rounds": [["monaco", "klassik"], ["spa", "klassik"], ["nordschleife", "klassik"]] },
-    { "id": "kompakt", "name": "Kompakt-Cup", "info": "Kurze Rennen für zwischendurch", "rounds": [["sachsenring", "kompakt"], ["norisring", "kompakt"], ["nuerburgring", "kompakt"]] }
+    { "id": "kompakt", "name": "Kompakt-Cup", "info": "Kurze Rennen für zwischendurch", "rounds": [["sachsenring", "kompakt"], ["norisring", "kompakt"], ["nuerburgring", "kompakt"]] },
+    { "id": "trabant", "name": "Trabant P601 Cup", "info": "Zweitakt-Duell vom Sachsenring bis in die Grüne Hölle", "rounds": [["sachsenring", "trabant"], ["norisring", "trabant"], ["nuerburgring", "trabant"], ["nordschleife", "trabant"]] }
   ]
 }

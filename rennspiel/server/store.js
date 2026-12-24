@@ -5,7 +5,7 @@ import path from 'node:path';
 export class Store {
   constructor(dir) {
     this.dir = dir; fs.mkdirSync(path.join(dir, 'ghosts'), { recursive: true });
-    this.data = { profiles: {}, championships: {}, records: {} }; this.timers = {};
+    this.data = { profiles: {}, championships: {}, records: {}, tracks: {}, sponsors: {} }; this.timers = {};
     for (const k in this.data) this.data[k] = this.read(k + '.json') || {};
   }
   read(name) {
@@ -34,6 +34,9 @@ export class Store {
     if (old >= 0) { if (l[old].time <= e.time) return 0; l.splice(old, 1); }
     l.push(e); l.sort((a, b) => a.time - b.time); l.length = Math.min(l.length, 10);
     const pos = l.indexOf(e) + 1; if (pos) this.save('records'); return pos;
+  }
+  dropRecords(track) { // Streckenverlauf geändert oder Strecke gelöscht: alte Zeiten gelten nicht mehr
+    for (const k of Object.keys(this.data.records)) if (k.startsWith(track + '|')) { delete this.data.records[k]; for (const x of ['', '.bak']) fs.rmSync(path.join(this.dir, 'ghosts', k.replace(/[^\w-]/g, '_') + '.json' + x), { force: true }); } this.save('records');
   }
   saveGhost(key, g) { try { this.write(path.join('ghosts', key.replace(/[^\w-]/g, '_') + '.json'), g); } catch (e) { console.error('Ghost:', e.message); } }
   ghost(key) { return this.read(path.join('ghosts', key.replace(/[^\w-]/g, '_') + '.json')); }

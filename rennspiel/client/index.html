@@ -22,6 +22,10 @@
 </div>
 <div id="touch"><div class="steer"><button data-t="l" aria-label="Links">◀</button><button data-t="r" aria-label="Rechts">▶</button></div><div class="top"><button data-t="KeyC">Kamera</button><button data-t="KeyR">Reset</button><button data-t="Escape">Menü</button></div><div class="pedals"><button data-t="b">Bremse</button><button data-t="t">Gas</button></div></div>
 <main id="ui"></main>
+<div id="editor" hidden>
+  <div class="edTop"><h1>Strecken-<span>Editor</span></h1><span id="edBusy" role="status"></span><div class="sp"></div><button class="btn" id="edUndo" data-e="undo" aria-label="Rückgängig">↶</button><button class="btn" id="edRedo" data-e="redo" aria-label="Wiederholen">↷</button><button class="btn" data-e="close">Schließen</button><button class="btn" data-e="save">Speichern</button><button class="btn go" data-e="save:1">Probefahrt</button></div>
+  <div class="edMain"><div class="edView"><canvas id="edMap"></canvas><div class="edZoom"><button class="btn" data-e="in" aria-label="Vergrößern">+</button><button class="btn" data-e="out" aria-label="Verkleinern">−</button><button class="btn" data-e="fit">Alles</button></div><canvas id="edProfile"></canvas></div><aside id="edSide"></aside></div>
+</div>
 <div id="modal" hidden></div>
 <div id="load" hidden><div class="kerb"></div><h2></h2><p></p><div class="bar"><i></i></div></div>
 <div id="toast" role="status"></div>

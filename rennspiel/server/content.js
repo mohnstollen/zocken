@@ -25,7 +25,14 @@ const loaded = {};
 export const track = id => loaded[id] ||= new Track(JSON.parse(fs.readFileSync(path.join(ROOT, 'tracks', id + '.json'), 'utf8')));
 
 // Kleine Umrisse und Eckdaten für die Menüs
-export const outline = Object.fromEntries(Object.keys(tracks).map(id => {
+const sketch = id => {
   const t = track(id), st = Math.max(1, Math.floor(t.n / 260)), pts = []; for (let i = 0; i < t.n; i += st) pts.push([Math.round(t.x[i]), Math.round(t.z[i])]);
-  return [id, { len: Math.round(t.length), climb: Math.round(Math.max(...t.y) - Math.min(...t.y)), pts }];
-}));
+  return { len: Math.round(t.length), climb: Math.round(Math.max(...t.y) - Math.min(...t.y)), pts };
+};
+export const outline = Object.fromEntries(Object.keys(tracks).map(id => [id, sketch(id)]));
+
+// Selbst gebaute Strecken kommen zur Laufzeit dazu
+export function addTrack(id, meta, data) { loaded[id] = new Track(data); tracks[id] = meta; outline[id] = sketch(id); }
+export function removeTrack(id) { delete loaded[id]; delete tracks[id]; delete outline[id]; }
+// Rundenzahl: je Strecke vorgegeben, langsame Klassen fahren weniger
+export const lapsFor = (t, cls, len) => Math.max(1, Math.round(tracks[t].laps[len] * (classes[cls].laps || 1)));
