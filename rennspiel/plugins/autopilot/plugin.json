@@ -1,0 +1,10 @@
+{
+  "name": "Autopilot",
+  "version": "1.0",
+  "author": "Ring Frei!",
+  "info": "Taste O übergibt das Steuer an den Computer. Kräftig lenken oder bremsen holt es zurück. Autopilot-Runden zählen nicht als Bestzeit.",
+  "settings": [
+    { "id": "stil", "name": "Fahrstil", "options": { "ruhig": "Ruhig", "flott": "Flott", "schnell": "Schnell" }, "default": "flott" },
+    { "id": "wo", "name": "Erlaubt", "options": { "alles": "Immer", "training": "Nur im Training" }, "default": "alles" }
+  ]
+}

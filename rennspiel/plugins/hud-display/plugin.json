@@ -1,0 +1,12 @@
+{
+  "name": "HUD-Display",
+  "version": "1.0",
+  "author": "Ring Frei!",
+  "info": "Zusätzliche Anzeigen: Head-up-Display auf der Frontscheibe mit Bremshinweis, Pedale, G-Kräfte und Abstände zum Vorder- und Hintermann.",
+  "settings": [
+    { "id": "scheibe", "name": "Frontscheibe", "default": true },
+    { "id": "pedale", "name": "Pedale", "default": true },
+    { "id": "gkraft", "name": "G-Kräfte", "default": true },
+    { "id": "abstand", "name": "Abstände", "default": true }
+  ]
+}

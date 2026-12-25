@@ -5,7 +5,7 @@ import path from 'node:path';
 export class Store {
   constructor(dir) {
     this.dir = dir; fs.mkdirSync(path.join(dir, 'ghosts'), { recursive: true });
-    this.data = { profiles: {}, championships: {}, records: {}, tracks: {}, sponsors: {} }; this.timers = {};
+    this.data = { profiles: {}, championships: {}, records: {}, tracks: {}, sponsors: {}, plugins: {} }; this.timers = {};
     for (const k in this.data) this.data[k] = this.read(k + '.json') || {};
   }
   read(name) {

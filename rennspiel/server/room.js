@@ -115,6 +115,7 @@ export class Room {
     const dt = Math.min(5, (t - (e.lastT || t - 33)) / 1000); if (Math.abs(m[13] - k.prog) > 130 * dt + 40) return; // Sprünge verwerfen
     [k.x, k.z, k.h, k.vx, k.vy, k.r, k.steer, k.thr, k.brk, k.gear, k.rpm] = m.slice(2, 13); k.off = m[14]; e.seen = now();
     const i = R.tr.nearest(k.x, k.z, 80); if (i >= 0) { k.i = Math.abs(((i - k.i + R.tr.n * 1.5) % R.tr.n) - R.tr.n / 2) < 60 ? k.i : i; sync(k, R.tr); }
+    if (m[15] === 1) { e.auto = true; e.valid = false; } // Autopilot: Runde zählt nicht für Bestzeiten
     k.prog = m[13]; this.progress(e, t); e.lastT = t;
   }
   progress(e, t) {
@@ -125,7 +126,7 @@ export class Room {
     if (e.lapT == null && R.mode !== 'training') { if (t >= R.startAt) { e.lapT = R.startAt; } }
     else if (p >= line && p0 < p) {
       const f = clamp((line - p0) / (p - p0), 0, 1), tc = t0 + (t - t0) * f;
-      if (e.lapT != null) this.lapDone(e, tc); else e.valid = true;
+      if (e.lapT != null) this.lapDone(e, tc); else { e.valid = true; e.auto = false; }
       e.lapT = tc; if (e.trace) e.trace = [[Math.round(tc), r2(e.car.x), r2(e.car.z), r3(e.car.h)]];
     }
     e.lastProg = p;
@@ -140,7 +141,7 @@ export class Room {
       if (rec) this.hub.recordsChanged();
       const pr = this.hub.store.data.profiles[e.pid]; if (pr) { pr.stats.km += R.tr.length / 1000; this.hub.store.save('profiles', 8000); }
     }
-    this.cast({ t: 'lap', id: e.id, lap: e.lap, time: r3(time), valid: e.valid, pb, fast, rec }); e.valid = true;
+    this.cast({ t: 'lap', id: e.id, lap: e.lap, time: r3(time), valid: e.valid, auto: !!e.auto, pb, fast, rec }); e.valid = true; e.auto = false;
     if (R.laps && (e.lap >= R.laps || R.leaderDone)) {
       e.fin = ++R.finSeq || (R.finSeq = 1); e.total = (tc - R.startAt) / 1000; if (!R.leaderDone) R.leaderDone = tc;
       e.ctrl = 'ai'; this.cast({ t: 'finish', id: e.id, pos: this.order().indexOf(e) + 1, total: r3(e.total) });
@@ -155,7 +156,7 @@ export class Room {
     const R = this.race; if (!R) return;
     let n = 0; while (R.acc + DT * 1000 <= t && n++ < 12) { R.acc += DT * 1000; this.sim(R.acc); if (!this.race) return; } if (n >= 12) R.acc = t;
     if (t >= R.nextSnap) { R.nextSnap = t + 32; const m = JSON.stringify(['w', Math.round(R.acc * 10) / 10, R.cars.map(e => this.snap(e))]); for (const c of this.clients) if (c.ws.bufferedAmount < 60000) c.raw(m); }
-    if (t >= R.nextTiming) { R.nextTiming = t + 400; const o = this.order(); this.cast({ t: 'timing', rows: o.map(e => [e.id, e.lap, r2(e.car.prog), e.last && r3(e.last), e.best && r3(e.best), e.fin, e.total && r3(e.total), e.lapT == null ? null : Math.round(e.lapT), e.valid ? 1 : 0]) }); }
+    if (t >= R.nextTiming) { R.nextTiming = t + 400; const o = this.order(); this.cast({ t: 'timing', rows: o.map(e => [e.id, e.lap, r2(e.car.prog), e.last && r3(e.last), e.best && r3(e.best), e.fin, e.total && r3(e.total), e.lapT == null ? null : Math.round(e.lapT), e.auto ? 2 : e.valid ? 1 : 0]) }); }
   }
   sim(t) {
     const R = this.race, tr = R.tr, list = R.cars.map(e => e.car), D = DIFFICULTY[this.s.difficulty], go = t >= R.startAt;

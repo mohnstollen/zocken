@@ -12,12 +12,14 @@ import { Store } from './store.js';
 import { Room } from './room.js';
 import { DIFFICULTY } from '../shared/ai.js';
 import { Workshop, Problem } from './workshop.js';
+import { Plugins } from './plugins.js';
 import { BUILTIN, SLOTS } from '../shared/sponsors.js';
 
 const DATA = process.env.DATA_DIR || path.join(C.ROOT, 'data'), PORT = +(process.env.PORT ?? C.server.port);
 const store = new Store(DATA), clients = new Set(), rooms = new Map();
 const shop = new Workshop(store, id => [...rooms.values()].some(r => r.phase !== 'lobby' && (r.s.track === id || r.results?.track === id || r.race?.track === id)));
 await shop.load();
+const plugins = new Plugins(store, path.join(C.ROOT, 'plugins'));
 
 // ---------- Dateien ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
@@ -26,7 +28,7 @@ function serve(req, res) {
   let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   if (p === '/') p = '/index.html';
-  const own = /^\/(tracks\/eigen-[0-9a-f]+\.json|sponsors\/s[0-9a-f]+\.(png|jpg|webp))$/.test(p), [pre, dir] = own ? ['/', ''] : MOUNT.find(([m]) => p.startsWith(m)), base = own ? path.resolve(DATA) : path.join(C.ROOT, dir), f = path.join(base, p.slice(pre.length));
+  const own = /^\/(tracks\/eigen-[0-9a-f]+\.json|sponsors\/s[0-9a-f]+\.(png|jpg|webp))$/.test(p), [pre, dir] = own ? ['/', ''] : MOUNT.find(([m]) => p.startsWith(m)), plug = plugins.file(p), base = plug ? plug[0] : own ? path.resolve(DATA) : path.join(C.ROOT, dir), f = path.join(base, plug ? plug[1] : p.slice(pre.length));
   if (!f.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; }
@@ -66,6 +68,7 @@ const hub = {
   recordsChanged() { const m = JSON.stringify({ t: 'records', records: store.data.records }); for (const c of clients) c.raw(m); },
   tracksChanged() { const m = JSON.stringify({ t: 'tracks', tracks: C.tracks, outline: C.outline }); for (const c of clients) c.raw(m); },
   sponsorsChanged() { const m = JSON.stringify({ t: 'sponsors', sponsors: shop.sponsors() }); for (const c of clients) c.raw(m); },
+  pluginsChanged() { const m = JSON.stringify({ t: 'plugins', plugins: plugins.list() }); for (const c of clients) c.raw(m); },
   closeRoom(r) { rooms.delete(r.id); hub.lobbyChanged(); },
 };
 // Räume in der Lobby: geänderte Strecke neu prüfen, gelöschte ersetzen
@@ -109,12 +112,20 @@ const ACT = {
   saveSponsor(c, m) { if (c.profile) attempt(c, () => { const id = shop.saveSponsor(m); hub.sponsorsChanged(); c.send({ t: 'sponsorSaved', id }); }); },
   delSponsor(c, m) { if (c.profile) { shop.deleteSponsor(m.id); hub.sponsorsChanged(); } },
   sponsorMode(c, m) { if (c.profile) { shop.sponsorMode(m.v); hub.sponsorsChanged(); } },
+  // Plugins
+  plugins(c) { if (c.profile) { plugins.scan(); hub.pluginsChanged(); } },
+  pluginOn(c, m) { if (c.profile && plugins.toggle(m.id, !!m.v)) hub.pluginsChanged(); },
+  pluginSet(c, m) { if (c.profile && plugins.set(m.id, m.k, m.v)) hub.pluginsChanged(); },
+  plugin(c, m) { // Nachricht eines Plugins an die anderen im Raum
+    if (!c.room || !plugins.on(m.id) || m.data === undefined) return; const t = performance.now(); if (t > (c.plugT || 0) + 1000) { c.plugT = t; c.plugN = 0; } if (++c.plugN > 30) return;
+    const s = JSON.stringify({ t: 'plugin', id: m.id, from: c.profile.id, name: c.profile.name, data: m.data }); if (s.length < 4096) for (const o of c.room.clients) if (o !== c) o.raw(s);
+  },
   delSave(c, m) { if (Object.hasOwn(store.data.championships, m.id)) { delete store.data.championships[m.id]; store.save('championships', 200); hub.lobbyChanged(); } },
 };
 function connect(ws) {
   const c = { ws, profile: null, room: null, ready: false, raw(s) { if (ws.readyState === 1) ws.send(s); }, send(o) { this.raw(JSON.stringify(o)); } };
   clients.add(c); ws.alive = true; ws.on('pong', () => { ws.alive = true; });
-  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, outline: C.outline, difficulty: DIFFICULTY, sponsors: shop.sponsors() }, records: store.data.records, now: performance.now() }); c.send(lobby());
+  c.send({ t: 'welcome', cfg: { classes: C.classes, vehicles: C.vehicles, tracks: C.tracks, champ: C.champ, server: C.server, outline: C.outline, difficulty: DIFFICULTY, sponsors: shop.sponsors(), plugins: plugins.list() }, records: store.data.records, now: performance.now() }); c.send(lobby());
   ws.on('message', d => {
     let m; try { m = JSON.parse(d); } catch { return; }
     try { if (Array.isArray(m)) { if (m[0] === 's' && c.room) c.room.input(c, m); } else if (m && Object.hasOwn(ACT, m.t)) ACT[m.t](c, m); }

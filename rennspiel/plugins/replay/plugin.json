@@ -1,0 +1,9 @@
+{
+  "name": "Replay",
+  "version": "1.0",
+  "author": "Ring Frei!",
+  "info": "Zeichnet jedes Rennen und Training auf. Danach mit allen Kameras, Zeitlupe und Vorspulen ansehen. Die letzten Aufnahmen bleiben in diesem Browser gespeichert.",
+  "settings": [
+    { "id": "anzahl", "name": "Aufnahmen", "default": 5, "min": 1, "max": 15, "step": 1 }
+  ]
+}

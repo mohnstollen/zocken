@@ -9,6 +9,7 @@ Autorennspiel fürs Heimnetz. Der Server läuft auf einem Raspberry Pi 4, gespie
 - **Strecken-Editor**: eigene Strecken im Browser bauen und mit allen im Netz fahren
 - **Eigene Sponsoren** auf Banden und Autos, mit Schriftzug oder Logo
 - **Bremsschilder** vor den Kurven
+- **Plugins**: Autopilot, Replay und HUD-Display zum Einschalten, eigene lassen sich installieren
 - KI-Gegner füllen das Feld auf mindestens 8 Autos auf
 - Tag, Abend, Nacht und Regen
 - Kameras: Fahrer, Haube, nah, fern, Helikopter, TV
@@ -70,6 +71,16 @@ Auf Touchgeräten erscheinen Knöpfe. Die Fahrhilfen lassen sich in den Optionen
 
 Die weißen Schilder am Außenrand zeigen die Meter bis zur Kurve. Das rote Schild „BREMSEN“ steht am berechneten Bremspunkt für das eigene Auto und das Wetter. Abschalten: *Optionen → Bremsschilder*.
 
+## Plugins
+
+*Startseite → Plugins.* Anfangs ist alles aus. Was jemand einschaltet, gilt sofort für alle Mitspieler.
+
+- **Autopilot**: Taste `O` (am Handy ein Knopf) übergibt das Steuer, kräftig lenken oder bremsen holt es zurück. Solche Runden zählen nicht als Bestzeit, Platzierung und Punkte schon. Wer das nicht will, stellt „Erlaubt“ auf „Nur im Training“.
+- **Replay**: nach dem Rennen „Replay ansehen“, später *Startseite → Replays*. Alle Kameras außer dem Cockpit, Zeitlupe, Spulen. Die Aufnahmen liegen im jeweiligen Browser.
+- **HUD-Display**: Tempo und Bremshinweis auf der Frontscheibe (Kamera Cockpit oder Haube), dazu Pedale, G-Kräfte und Abstände.
+
+Eigene Plugins kommen als Ordner nach `data/plugins/`. Anleitung mit Beispiel: [plugins/README.md](plugins/README.md).
+
 ## Einstellen
 
 Alles liegt in `config/`. Nach Änderungen den Server neu starten (`sudo systemctl restart ringfrei`).
@@ -86,7 +97,7 @@ Neues Auto: einen Eintrag in `vehicles.json` kopieren, `id` und Werte ändern. I
 
 ## Spielstände
 
-Profile, Bestzeiten, Geister, Meisterschaften, eigene Strecken und Sponsoren liegen auf dem Server in `data/` (nicht in Git). Zum Sichern genügt es, diesen Ordner zu kopieren. Profile haben kein Passwort; der Server gehört deshalb nur ins Heimnetz, nicht ins Internet.
+Profile, Bestzeiten, Geister, Meisterschaften, eigene Strecken, Sponsoren und eigene Plugins liegen auf dem Server in `data/` (nicht in Git). Zum Sichern genügt es, diesen Ordner zu kopieren. Profile haben kein Passwort; der Server gehört deshalb nur ins Heimnetz, nicht ins Internet.
 
 ## Neue Strecke nach echten Kartendaten
 
@@ -102,6 +113,7 @@ Für Fantasiestrecken gibt es den Editor. Die fertigen Strecken liegen in `track
 - `shared/` – Physik, Strecke und KI, von Server und Browser gemeinsam genutzt
 - `server/` – Webserver, Räume, Rennregeln, Speicher
 - `client/` – Darstellung (three.js), Ton, Eingabe, Menüs
+- `plugins/` – mitgelieferte Plugins und Anleitung
 - `test/` – `npm test`
 
 Das eigene Auto wird im Browser berechnet, damit es verzögerungsfrei reagiert. Der Server vertraut den Positionen der Mitspieler; Schummelschutz gibt es nicht.

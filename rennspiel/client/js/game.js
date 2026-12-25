@@ -18,7 +18,8 @@ export const loadTrack = (track, rev = 0) => { const id = track + '@' + rev; if 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Game {
-  constructor(app, msg) { this.app = app; this.net = app.net; this.m = msg; this.cars = new Map(); this.order = []; this.alive = true; this.vis = { x: 0, z: 0, h: 0, y: 0 }; this.cam = new THREE.PerspectiveCamera(65, 1, 0.08, 9000); this.scene = new THREE.Scene(); this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.input = new Input(app.prefs); this.acc = 0; this.sent = 0; this.fr = 0; this.shake = 0; this.queue = []; this.slow = 0; }
+  constructor(app, msg, replay = null) { this.app = app; this.replay = replay; this.net = replay?.net || app.net; // replay: { net:{time}, rate, tick(game, dt), close() }
+    this.m = msg; this.cars = new Map(); this.order = []; this.alive = true; this.vis = { x: 0, z: 0, h: 0, y: 0 }; this.cam = new THREE.PerspectiveCamera(65, 1, 0.08, 9000); this.scene = new THREE.Scene(); this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.input = new Input(app.prefs); this.acc = 0; this.sent = 0; this.fr = 0; this.shake = 0; this.queue = []; this.slow = 0; }
   async init(progress) {
     const m = this.m, app = this.app; this.meta = app.cfg.tracks[m.track]; progress('Strecke laden', 0); const tr = this.tr = await loadTrack(m.track, this.meta.rev); await preload();
     const mine = m.cars.find(c => c.id === m.me) || m.cars[0], zones = mine ? brakeZones(tr, makeSpec(app.cfg.vehicles.find(v => v.id === mine.vid), mine.setup), m.wet) : [];
@@ -56,8 +57,9 @@ export class Game {
     if (m.t === 'race') { // Wiedereinstieg in laufendes Rennen: Position vom Server übernehmen
       this.m = { ...this.m, startAt: m.startAt }; for (const c of m.cars) this.addCar(c); const c = m.cars.find(c => c.id === m.me); if (c) { const e = this.cars.get(c.id), s = c.st, i = this.tr.nearest(s[1], s[2], 200); Object.assign(e.st, { x: s[1], z: s[2], h: s[3], vx: s[4], vy: s[5], r: 0, i: i < 0 ? e.st.i : i }); sync(e.st, this.tr); e.st.prog = s[12]; if (this.me !== e) this.setMe(c.id); this.prev = { ...e.st }; }
     }
-    if (m.t === 'timing') { this.order = m.rows; const r = this.me && m.rows.find(r => r[0] === this.me.id); if (r) { if (r[7] !== this.lapStart) this.newLap(r[7]); this.lapStart = r[7]; } }
-    if (m.t === 'lap') { this.lastLap = m; this.hud.lap(m); }
+    if (m.t === 'timing') { this.order = m.rows; this.app.plugins.emit('timing', m.rows, this); const r = this.me && m.rows.find(r => r[0] === this.me.id); if (r) { if (r[7] !== this.lapStart) this.newLap(r[7]); this.lapStart = r[7]; } }
+    if (m.t === 'lap') { this.lastLap = m; this.hud.lap(m); this.app.plugins.emit('lap', m, this); }
+    if (m.t === 'finish') this.app.plugins.emit('finish', m, this);
     if (m.t === 'finish' && this.me?.id === m.id) { this.hud.flash(m.pos === 1 ? 'SIEG!' : `Platz ${m.pos}`, 'Zieleinlauf', 6); const e = this.me; this.setMe(null); this.focusId = e.id; e.net = null; this.finished = true; audio.beep(880, 0.5); }
   }
   removeCar(id) { const e = this.cars.get(id); if (!e) return; e.sound?.stop(); e.model.group.removeFromParent(); e.tag.removeFromParent(); e.model.dispose(); this.cars.delete(id); }
@@ -67,9 +69,9 @@ export class Game {
 
   // ---------- Schleife ----------
   frame(now) {
-    if (!this.ready || !this.alive) return; const dt = Math.min(0.25, (now - (this.last || now)) / 1000); this.last = now; this.fr++; const T = this.net.time(), go = T >= this.m.startAt, r = this.app.renderer, tr = this.tr;
-    const inp = this.input.read(dt, this.me ? this.me.st.vx : 0), opt = { wet: this.m.wet, assist: this.app.prefs.assist };
-    if (this.input.hit('KeyC')) this.nextCam(); if (this.input.hit('Tab') && !this.me) this.nextFocus(); if (this.input.hit('Escape', 'KeyP')) this.app.ui.pause(); if (this.input.hit('KeyL')) { this.app.setPref('line', !this.app.prefs.line); } if (this.input.hit('KeyH')) document.body.classList.toggle('nohud');
+    if (!this.ready || !this.alive) return; let dt = Math.min(0.25, (now - (this.last || now)) / 1000); this.last = now; if (this.replay) { this.replay.tick(this, dt); dt *= this.replay.rate; } this.fr++; const T = this.net.time(), go = T >= this.m.startAt, r = this.app.renderer, tr = this.tr;
+    const inp = this.input.read(dt, this.me ? this.me.st.vx : 0), opt = { wet: this.m.wet, assist: this.app.prefs.assist }, plug = this.app.plugins; this.raw = { steer: inp.steer, thr: inp.thr, brk: inp.brk }; plug.pressed(this); if (!this.alive) return;
+    if (this.input.hit('KeyC')) this.nextCam(); if (this.input.hit('Tab') && !this.me) this.nextFocus(); if (this.input.hit('Escape', 'KeyP')) { if (this.replay) { this.replay.close(); return; } this.app.ui.pause(); } if (this.input.hit('KeyL')) { this.app.setPref('line', !this.app.prefs.line); } if (this.input.hit('KeyH')) document.body.classList.toggle('nohud');
     // andere Autos
     for (const e of this.cars.values()) {
       if (e === this.me || !e.net) continue; const s = e.net, c = e.st, a = clamp((T - e.t) / 1000, 0, 0.35), h1 = s[3] + s[6] * a, hm = s[3] + s[6] * a * 0.5, vx = s[4], vy = s[5];
@@ -80,24 +82,24 @@ export class Game {
     }
     // eigenes Auto
     if (this.me) {
-      const c = this.cur; if (this.input.hit('KeyR') && go) { placeAt(c, tr, c.s, tr.at(c.s, 0, {}).line); this.prev = { ...c }; this.hud.flash('Zurück auf die Strecke', '', 1.2); }
+      const c = this.cur; if (this.input.hit('KeyR') && go) this.reset();
       if (!go) { c.rpm += ((this.me.v.idle + inp.thr * (this.me.v.redline * 0.8 - this.me.v.idle)) - c.rpm) * Math.min(1, dt * 7); c.thr = inp.thr; c.brk = 1; this.acc = 0; }
       else {
-        this.acc += dt; let n = 0; const list = [...this.cars.values()].filter(e => e !== this.me).map(e => e.st).filter(o => Math.abs(o.x - c.x) + Math.abs(o.z - c.z) < 90);
+        this.acc += dt; let n = 0; const ctl = { dt: DT, auto: false }, list = [...this.cars.values()].filter(e => e !== this.me).map(e => e.st).filter(o => Math.abs(o.x - c.x) + Math.abs(o.z - c.z) < 90);
         while (this.acc >= DT && n++ < 34) {
-          this.acc -= DT; this.prev = { x: c.x, z: c.z, h: c.h, y: c.y }; c.draft = 0; for (const o of list) c.draft = Math.max(c.draft, draftFrom(c, o)); step(c, inp, tr, DT, opt); inp.up = inp.down = false;
+          this.acc -= DT; this.prev = { x: c.x, z: c.z, h: c.h, y: c.y }; c.draft = 0; for (const o of list) c.draft = Math.max(c.draft, draftFrom(c, o)); ctl.inp = inp; ctl.opt = opt; plug.emit('input', ctl, this); if (ctl.auto) this.auto = 1; step(c, inp, tr, DT, opt); inp.up = inp.down = false;
           if (c.hit > 1.2) { audio.crash(c.hit); this.shake = Math.min(1, this.shake + c.hit * 0.06); this.sparks(c, c.hit); }
           if (this.m.collisions) for (const o of list) { const v = collide(c, o); if (v > 1) { audio.crash(v * 0.8); this.shake = Math.min(1, this.shake + v * 0.05); this.sparks(c, v); } }
           if (this.lapStart != null && this.trace) { const i = c.i; if (!this.trace[i]) this.trace[i] = Math.max(0.001, (T - this.lapStart) / 1000); }
         }
         if (n >= 34) this.acc = 0;
       }
-      if (now - this.sent > 31) { this.sent = now; const q = v => Math.round(v * 1000) / 1000; this.net.send(['s', T, q(c.x), q(c.z), q(c.h), q(c.vx), q(c.vy), q(c.r), q(c.steer), q(c.thr), q(c.brk), c.gear, Math.round(c.rpm), q(c.prog), q(c.off)]); }
+      if (now - this.sent > 31) { this.sent = now; const q = v => Math.round(v * 1000) / 1000; this.net.send(['s', T, q(c.x), q(c.z), q(c.h), q(c.vx), q(c.vy), q(c.r), q(c.steer), q(c.thr), q(c.brk), c.gear, Math.round(c.rpm), q(c.prog), q(c.off), this.auto || 0]); this.auto = 0; }
       const cosT = Math.cos(c.h) * c.tx + Math.sin(c.h) * c.tz; this.wrong = c.vx > 5 && cosT < -0.3 ? (this.wrong || 0) + dt : 0;
     }
     // Startampel
     const left = (this.m.startAt - T) / 1000, lamps = left > 5.6 ? 0 : left > 0.6 ? Math.min(5, Math.floor(5.6 - left) + 1) : 5; if (this.m.mode !== 'training') { if (lamps !== this.lamps && !go) { if (lamps) audio.beep(440, 0.12); this.world.lights(lamps, false); this.hud.lamps(lamps, false); this.lamps = lamps; } if (go && this.lamps !== 'go') { if (this.lamps != null && T - this.m.startAt < 1500) audio.beep(880, 0.5); this.world.lights(5, true); this.hud.lamps(5, true, T - this.m.startAt > 2500); this.lamps = 'go'; } }
-    this.models(dt, T); this.camera(dt, inp); this.effects(dt); this.sounds(dt); this.hud.update(dt, T);
+    this.models(dt, T); this.camera(dt, inp); this.effects(dt); this.sounds(dt); this.hud.update(dt, T); plug.emit('frame', this, dt, T); if (!this.alive) return;
     // Bild
     const f = this.focus(); if (f && this.q.shadow) this.world.focus(f.st.x, f.st.y, f.st.z); this.world.signs = this.app.prefs.signs !== false; this.world.update(this.cam);
     const L = this.line.m; L.visible = !!(this.me && this.app.prefs.line && !this.finished); if (L.visible && this.fr % 2 === 0) this.line.update(tr, this.prof, this.cur.s, this.cur.vx);
@@ -105,6 +107,7 @@ export class Game {
     if (this.mirror) { this.mirror.visible = cp && innerWidth > innerHeight; if (this.mirror.visible && this.fr % 2 === 0) { const g = this.me.model.group; this.mirror.visible = false; g.visible = false; const p = this.mcam.position.set(-0.6, 1.35, 0); g.localToWorld(p); this.mcam.quaternion.copy(g.quaternion).multiply(this.qb ||= new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.mrt); r.setClearColor(this.world.mood?.hor || '#c3d9ec'); r.render(this.scene, this.mcam); r.setRenderTarget(null); r.shadowMap.autoUpdate = sh; g.visible = true; this.mirror.visible = true; } }
     r.render(this.scene, this.cam);
   }
+  reset() { const c = this.cur; placeAt(c, this.tr, c.s, this.tr.at(c.s, 0, {}).line); this.prev = { ...c }; this.hud.flash('Zurück auf die Strecke', '', 1.2); }
   focus() { return this.me || this.cars.get(this.focusId) || this.cars.values().next().value; }
   nextFocus() { const l = this.order.map(r => r[0]).filter(i => this.cars.has(i)); if (l.length) this.focusId = l[(l.indexOf(this.focusId) + 1) % l.length]; this.camSnap = true; }
   nextCam() { const i = CAMS.findIndex(c => c[0] === this.app.prefs.cam); this.app.setPref('cam', CAMS[(i + 1) % CAMS.length][0]); this.camSnap = true; this.hud.flash('', CAMS.find(c => c[0] === this.app.prefs.cam)[1], 1); }
@@ -155,7 +158,7 @@ export class Game {
     P.update(dt); P.m.material.uniforms.h.value = this.app.renderer.domElement.height / (2 * Math.tan(this.cam.fov * Math.PI / 360)); if (this.rain) { const f = this.focus()?.st; this.rain.update(dt, this.cam.position, f ? Math.cos(f.h) * f.vx : 0, f ? Math.sin(f.h) * f.vx : 0); }
   }
   sounds(dt) {
-    if (!audio.ready || this.fr % 2) return; const f = this.focus(), cp = this.cam.position, right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.cam.quaternion), list = [...this.cars.values()].map(e => ({ e, d: Math.hypot(e.x - cp.x, e.z - cp.z, e.y - cp.y) })).sort((a, b) => a.d - b.d); let n = 0;
+    if (!audio.ready || this.fr % 2) return; if (this.replay && !this.replay.rate) { for (const e of this.cars.values()) { e.sound?.stop(); e.sound = null; } return; } const f = this.focus(), cp = this.cam.position, right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.cam.quaternion), list = [...this.cars.values()].map(e => ({ e, d: Math.hypot(e.x - cp.x, e.z - cp.z, e.y - cp.y) })).sort((a, b) => a.d - b.d); let n = 0;
     for (const { e, d } of list) {
       const own = e === f && this.mode !== 'tv' && this.mode !== 'heli', on = own || (d < 170 && n < 6); if (!on) { if (e.sound) { e.sound.stop(); e.sound = null; } continue; } if (!own) n++;
       if (e.sound && e.sound.own !== own) { e.sound.stop(); e.sound = null; } e.sound ||= new EngineSound(e.v, own); const c = e.st;

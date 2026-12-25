@@ -28,7 +28,7 @@ class Bot {
   tick(k) {
     const c = this.car; if (!c || !this.on) return;
     if (T >= this.start) { if (drive(c, this.b, this.tr, [], this.pace, this.opt.wet, DT, this.inp)) { this.b = newBrain(() => 0.5); } step(c, this.inp, this.tr, DT, this.opt); }
-    if (k % 2 === 0) this.room.input(this, ['s', T, c.x, c.z, c.h, c.vx, c.vy, c.r, c.steer, c.thr, c.brk, c.gear, c.rpm, c.prog, c.off]);
+    if (k % 2 === 0) this.room.input(this, ['s', T, c.x, c.z, c.h, c.vx, c.vy, c.r, c.steer, c.thr, c.brk, c.gear, c.rpm, c.prog, c.off, this.auto?.(c) ? 1 : 0]);
   }
 }
 const run = (room, bots, sec, until, hook) => { for (let k = 0; k < sec * 60; k++) { T += 1000 / 60; for (const b of bots) b.tick(k); room.tick(T); hook?.(k); if (until()) return true; } return false; };
@@ -83,4 +83,10 @@ test('volles Feld: 20 KI-Autos kommen auf jeder Strecke gut durch', () => {
     const ms = Number(process.hrtime.bigint() - t0) / 1e6; console.log(`${track}/${cls}: harte Einschläge ${inc}, Stillstand ${(stuck / 60).toFixed(1)} Autosekunden, ${(ms / sim).toFixed(3)} ms je Tick`);
     assert.ok(stuck / 60 < 60, 'kein Dauerstau');
   }
+});
+
+test('Runden mit Autopilot zählen nicht als Bestzeit, die nächste eigene wieder', () => {
+  const hub = mkHub(), room = new Room(1, hub), a = new Bot(profile(hub, 'aa', 'Anna'), 1); a.auto = c => c.prog > 300 && c.prog < 400; room.join(a); room.settings({ mode: 'training', track: 'norisring', class: 'dtm' }); room.start();
+  const laps = () => a.log.filter(m => m.t === 'lap'); assert.ok(run(room, [a], 300, () => laps().length >= 2)); const [x, y] = laps();
+  assert.deepEqual([x.auto, x.valid, x.rec], [true, false, 0]); assert.deepEqual([y.auto, y.valid, y.rec], [false, true, 1]); assert.equal(hub.store.data.records['norisring|dtm'].length, 1);
 });
