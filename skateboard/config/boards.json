@@ -1,0 +1,6 @@
+[
+  { "id": "allround", "name": "Allrounder", "text": "Kann alles ordentlich", "speed": 1.0, "grip": 1.0, "agility": 1.0, "rough": 1.0, "length": 0.84 },
+  { "id": "longboard", "name": "Longboard", "text": "Schnell, aber träge", "speed": 1.08, "grip": 0.97, "agility": 0.75, "rough": 1.0, "length": 1.05 },
+  { "id": "slalom", "name": "Slalom", "text": "Wendig, gut in engen Kurven", "speed": 0.95, "grip": 1.07, "agility": 1.35, "rough": 0.9, "length": 0.74 },
+  { "id": "cruiser", "name": "Cruiser", "text": "Dicke Rollen für Kies und Wiese", "speed": 0.98, "grip": 1.0, "agility": 1.0, "rough": 2.0, "length": 0.8 }
+]

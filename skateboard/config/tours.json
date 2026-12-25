@@ -1,0 +1,7 @@
+{
+  "points": [15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 1],
+  "tours": [
+    { "id": "klein", "name": "Kleine Tour", "tracks": ["weinberge", "inselstrasse", "alpenpass"] },
+    { "id": "gross", "name": "Große Tour", "tracks": ["weinberge", "herbstwald", "inselstrasse", "canyon", "altstadt", "alpenpass"] }
+  ]
+}

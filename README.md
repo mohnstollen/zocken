@@ -5,3 +5,4 @@ Unsere Computerspiele – lokal, ohne Cloud. Jedes Spiel liegt in einem eigenen 
 | Spiel | Beschreibung |
 |---|---|
 | [Ring Frei!](rennspiel/README.md) | Multiplayer-Autorennen auf sieben berühmten und selbst gebauten Strecken, Server auf dem Raspberry Pi 4 |
+| [Kurvenkratzer](skateboard/README.md) | Multiplayer-Skateboardabfahrten auf kurvigen Strecken, Server auf dem Raspberry Pi 4 |

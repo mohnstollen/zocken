@@ -1,0 +1,91 @@
+// Webserver + WebSocket-Spielserver. Läuft komplett lokal, ohne Internet.
+import http from 'node:http';
+import https from 'node:https';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import crypto from 'node:crypto';
+import { WebSocketServer } from 'ws';
+import * as C from './content.js';
+import { Store } from './store.js';
+import { Room } from './room.js';
+import { DIFFICULTY } from '../shared/ai.js';
+
+const DATA = process.env.DATA_DIR || path.join(C.ROOT, 'data'), PORT = +(process.env.PORT ?? C.server.port);
+const store = new Store(DATA), clients = new Set(), rooms = new Map();
+
+// ---------- Dateien ----------
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const MOUNT = [['/shared/', 'shared'], ['/lib/three/', 'node_modules/three/build'], ['/lib/bungee/', 'node_modules/@fontsource/bungee/files'], ['/lib/rubik/', 'node_modules/@fontsource/rubik/files'], ['/', 'client']], cache = new Map();
+function send(req, res, body, type, tag) {
+  const h = { 'content-type': type, etag: tag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding' };
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, h).end(); return; }
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['content-encoding'] = 'gzip'; let z = cache.get(tag); if (!z) { z = zlib.gzipSync(body, { level: 6 }); if (cache.size > 200) cache.clear(); cache.set(tag, z); } body = z; }
+  h['content-length'] = Buffer.byteLength(body); res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : body);
+}
+function serve(req, res) {
+  let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
+  const tr = /^\/tracks\/([\w-]+)\.json$/.exec(p); if (tr) { if (!C.validTrack(tr[1])) { res.writeHead(404).end(); return; } const j = C.track(tr[1]).json; send(req, res, j, MIME['.json'], `"t-${crypto.createHash('sha1').update(j).digest('hex').slice(0, 16)}"`); return; }
+  if (p === '/') p = '/index.html'; const [pre, dir] = MOUNT.find(([m]) => p.startsWith(m)), base = path.join(C.ROOT, dir), f = path.join(base, p.slice(pre.length));
+  if (!f.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
+  fs.readFile(f, (err, body) => { if (err) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; } send(req, res, body, MIME[path.extname(f)] || 'application/octet-stream', `"${crypto.createHash('sha1').update(f).update(body).digest('hex').slice(0, 20)}"`); });
+}
+
+// ---------- Profile ----------
+const COLORS = ['#ff5a3c', '#2fb8a6', '#ffc928', '#4a7dff', '#c34bd6', '#8fce3c'];
+const str = (v, n) => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n) : '', col = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+function saveProfile(id, p) {
+  const all = store.data.profiles, name = str(p.name, 16); let o = id && all[id];
+  if (!o) { const n = Object.keys(all).length; if (!name || n >= 100) return null; id = crypto.randomBytes(6).toString('hex'); o = all[id] = { id, name, shirt: COLORS[n % COLORS.length], helmet: '#f2f2ee', board: C.boards[0].id, stats: { rides: 0, wins: 0, km: 0, tricks: 0 }, created: new Date().toISOString() }; }
+  if (name) o.name = name; for (const k of ['shirt', 'helmet']) if (col(p[k])) o[k] = p[k]; if (C.boards.some(b => b.id === p.board)) o.board = p.board;
+  store.save('profiles'); return o;
+}
+
+// ---------- Vermittlung ----------
+const lobby = () => ({ t: 'lobby', rooms: [...rooms.values()].map(r => r.info()), profiles: Object.values(store.data.profiles) });
+const all = o => { const m = JSON.stringify(o); for (const c of clients) c.raw(m); };
+let pend = false;
+const hub = { store, lobbyChanged() { if (pend) return; pend = true; setTimeout(() => { pend = false; all(lobby()); }, 60); }, recordsChanged() { all({ t: 'records', records: store.data.records }); }, closeRoom(r) { rooms.delete(r.id); hub.lobbyChanged(); } };
+const tell = (c, msg) => c.send({ t: 'toast', msg }), isHost = c => c.room?.host === c;
+const ACT = {
+  ping: (c, m) => c.send({ t: 'pong', c: m.c, s: performance.now() }),
+  login(c, m) {
+    const p = typeof m.id === 'string' && Object.hasOwn(store.data.profiles, m.id) ? store.data.profiles[m.id] : null; if (!p) return;
+    for (const o of clients) if (o !== c && o.profile?.id === p.id) { o.send({ t: 'kicked' }); o.room?.leave(o); o.profile = null; }
+    c.room?.leave(c); c.profile = p; c.send({ t: 'profile', profile: p });
+  },
+  profile(c, m) { if (!m.profile || typeof m.profile !== 'object' || m.create && c.room) return; const p = saveProfile(m.create ? null : c.profile?.id, m.profile); if (!p) return tell(c, 'Bitte einen Namen eingeben.'); c.profile = p; c.send({ t: 'profile', profile: p }); c.room?.push(); hub.lobbyChanged(); },
+  logout(c) { c.room?.leave(c); c.profile = null; },
+  delProfile(c) { const id = c.profile?.id; if (!id) return; c.room?.leave(c); c.profile = null; delete store.data.profiles[id]; store.save('profiles'); c.send({ t: 'kicked', deleted: true }); hub.lobbyChanged(); },
+  create(c, m) { if (!c.profile) return; if (!c.room && rooms.size >= C.server.maxRooms) return tell(c, 'Alle Räume sind belegt. Tritt einem bestehenden bei.'); c.room?.leave(c); let id = 1; while (rooms.has(id)) id++; const r = new Room(id, hub); rooms.set(id, r); r.join(c); if (m.settings && typeof m.settings === 'object') r.settings(m.settings); },
+  join(c, m) { const r = rooms.get(m.id); if (!c.profile) return; if (!r) return tell(c, 'Den Raum gibt es nicht mehr.'); if (r.clients.size >= C.server.maxRiders) return tell(c, 'Der Raum ist voll.'); c.room?.leave(c); r.join(c); },
+  leave(c) { c.room?.leave(c); },
+  settings(c, m) { if (isHost(c) && m.patch && typeof m.patch === 'object') c.room.settings(m.patch); },
+  ready(c, m) { if (c.room) { c.ready = !!m.v; c.room.push(); } },
+  start(c) { if (isHost(c)) c.room.start(); },
+  abort(c) { if (isHost(c)) c.room.abort(); },
+  restart(c, m) { c.room?.restart(c, m); },
+};
+function connect(ws) {
+  const c = { ws, profile: null, room: null, ready: false, raw(s) { if (ws.readyState === 1) ws.send(s); }, send(o) { this.raw(JSON.stringify(o)); } }; clients.add(c); ws.alive = true; ws.on('pong', () => { ws.alive = true; });
+  c.send({ t: 'welcome', cfg: { boards: C.boards, tracks: C.tracks, tours: C.tours, difficulty: DIFFICULTY, server: C.server }, records: store.data.records }); c.send(lobby());
+  ws.on('message', d => { let m; try { m = JSON.parse(d); } catch { return; } try { if (Array.isArray(m)) { if (m[0] === 's' && c.room) c.room.input(c, m); } else if (m && Object.hasOwn(ACT, m.t)) ACT[m.t](c, m); } catch (e) { console.error('Fehler bei Nachricht', m?.t, e); } });
+  ws.on('close', () => { clients.delete(c); c.room?.leave(c); }); ws.on('error', () => {});
+}
+
+// ---------- Start ----------
+const servers = [http.createServer(serve)], tls = path.join(DATA, 'tls'); servers[0].listen(PORT);
+if (C.server.httpsPort && fs.existsSync(path.join(tls, 'key.pem'))) { const s = https.createServer({ key: fs.readFileSync(path.join(tls, 'key.pem')), cert: fs.readFileSync(path.join(tls, 'cert.pem')) }, serve); s.listen(+(process.env.HTTPS_PORT ?? C.server.httpsPort)); servers.push(s); }
+for (const s of [...servers]) {
+  s.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${e.port} ist schon belegt (config/server.json ändern oder PORT=… setzen).` : e); if (s === servers[0]) process.exit(1); servers.splice(servers.indexOf(s), 1); }); // ohne HTTPS geht es trotzdem
+  new WebSocketServer({ server: s, path: '/ws', maxPayload: 16384, perMessageDeflate: false }).on('connection', connect).on('error', () => {});
+}
+servers[0].on('listening', () => {
+  const port = servers[0].address().port; console.log(`KURVENKRATZER läuft auf Port ${port}`);
+  for (const l of Object.values(os.networkInterfaces())) for (const a of l) if (a.family === 'IPv4' && !a.internal) console.log(`  → http://${a.address}:${port}`); process.send?.({ port });
+});
+setInterval(() => { const t = performance.now(); for (const r of rooms.values()) try { r.tick(t); } catch (e) { console.error('Raum', r.id, e); r.abort(); } }, 8);
+setInterval(() => { for (const c of clients) { if (!c.ws.alive) { c.ws.terminate(); continue; } c.ws.alive = false; c.ws.ping(); } }, 10000);
+const stop = () => { store.flushAll(); process.exit(0); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);
