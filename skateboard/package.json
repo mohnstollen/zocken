@@ -1,0 +1,20 @@
+{
+  "name": "kurvenkratzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lokales Multiplayer-Skateboardspiel für den Raspberry Pi",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/bungee": "^5.1.1",
+    "@fontsource/rubik": "^5.1.1",
+    "three": "0.170.0",
+    "ws": "8.18.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "port": 8480,
+  "httpsPort": 8483,
+  "minRiders": 1,
+  "maxRiders": 12,
+  "defaultRiders": 8,
+  "maxRooms": 4,
+  "secondsAfterFirst": 75
+}
