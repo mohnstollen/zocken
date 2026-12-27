@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ring Frei! – Mods</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<style>
+  html,body{overflow:auto;height:auto}
+  main{max-width:640px;margin:0 auto;padding:20px;display:grid;gap:12px}
+  #drop{border:2px dashed var(--line);padding:28px;text-align:center}#drop.over{border-color:var(--flag)}
+  .mod{display:flex;gap:8px;align-items:center;background:var(--tar2);padding:10px}.mod span{flex:1}.mod small{display:block;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mods</h1>
+  <p>Mods gelten nur für dich, in diesem Browser. Eine Mod darf alles, was das Spiel darf. Lade nur Dateien hoch, denen du vertraust.</p>
+  <label id="drop">.js-Datei hierher ziehen oder auswählen<br><input id="file" type="file" accept=".js,.mjs" multiple></label>
+  <p id="msg" role="status"></p>
+  <div id="list"></div>
+  <p>Fertig? Schließe diesen Tab. Im offenen Spiel gelten die Änderungen sofort.</p>
+</main>
+<script type="module">
+  import { loadMods, saveMods, addMod } from '/js/mods.js';
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text }, props);
+  function store(list) {
+    let ok = true;
+    try { saveMods(list); } catch { ok = false; $('msg').textContent = 'Speichern geht nicht (Speicher voll oder privater Modus).'; }
+    draw(); return ok;
+  }
+  function draw() {
+    const list = loadMods();
+    $('list').replaceChildren(...(list.length ? list.map(m => {
+      const row = el('div', '', { className: 'mod' }), text = el('span', m.name);
+      text.append(el('small', m.info));
+      row.append(text,
+        el('button', m.on ? 'An' : 'Aus', { className: m.on ? 'btn go' : 'btn', onclick: () => store(loadMods().map(x => x.id === m.id ? { ...x, on: !x.on } : x)) }),
+        el('button', 'Entfernen', { className: 'btn', onclick: () => store(loadMods().filter(x => x.id !== m.id)) }));
+      return row;
+    }) : [el('p', 'Noch keine Mods.')]));
+  }
+  async function upload(files) {
+    for (const f of files) try {
+      if (!store(addMod(loadMods(), f.name, await f.text()))) return;
+      $('msg').textContent = `„${f.name}“ ist installiert.`;
+    } catch (e) { $('msg').textContent = `${f.name}: ${e.message}`; }
+  }
+  $('file').onchange = e => { upload([...e.target.files]).then(() => { e.target.value = ''; }); };
+  $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+  $('drop').ondragleave = () => $('drop').classList.remove('over');
+  $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); upload([...e.dataTransfer.files]); };
+  addEventListener('storage', draw);
+  draw();
+</script>
+</body>
+</html>

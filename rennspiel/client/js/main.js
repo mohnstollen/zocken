@@ -57,3 +57,4 @@ class App {
   leave() { this.net.send({ t: 'leave' }); this.endGame(); this.room = null; this.ui.view = null; this.ui.render(); }
 }
 window.app = new App();
+addEventListener('storage', e => { if (e.key === 'ringfrei.mods' && window.app.cfg) window.app.plugins.sync(); });
