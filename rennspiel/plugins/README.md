@@ -75,3 +75,9 @@ Nach einer Änderung im Spiel *Neu einlesen*. Fehler stehen in der Browser-Konso
 | `settings` | `werte` | Einstellung geändert |
 
 Belegte Tasten: Pfeile, WASD, Leertaste, C, V, R, E, Q, L, H, P, Esc, Tab, Umschalt, Strg; mit den mitgelieferten Plugins auch O.
+
+## Mods (nur für dich)
+
+Eine Mod ist eine einzelne `.js`-Datei mit derselben Schnittstelle wie ein Plugin (`export default function (api)`). Du lädst sie im Spiel unter *Startseite → Mods* (`/mods.html`) hoch. Sie bleibt in deinem Browser, der Server und die Mitspieler bekommen sie nicht.
+
+Unterschiede zu Plugins: keine `plugin.json` und keine Einstellungen, `api.send` tut nichts, `import` anderer Dateien geht nicht (`api.THREE` steht bereit). Die erste Kommentarzeile ist die Beschreibung. Stört eine Mod die Seite, öffne das Spiel mit `?ohnemods`. Beispiel: `mods-beispiele/tempo-gross.js`.
