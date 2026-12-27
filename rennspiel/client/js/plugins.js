@@ -22,7 +22,7 @@ export class PluginHost {
     finally { if (p.local) URL.revokeObjectURL(url); }
   }
   stop(id) { const r = this.run.get(id); if (!r) return; this.run.delete(id); for (const f of r.off.reverse()) try { f(); } catch (e) { console.error(e); } }
-  broken(r, e) { console.error(`Plugin ${r.name}:`, e); if (this.run.get(r.id) !== r) return; this.stop(r.id); r.dead = true; this.run.set(r.id, { ...r, ev: {}, keys: [], actions: [], off: [] }); this.app.ui.toast(`${r.id.startsWith('mod-') ? 'Mod' : 'Plugin'} „${r.name}“ hat einen Fehler und pausiert: ${e.message}`); }
+  broken(r, e) { console.error(`Plugin ${r.name}:`, e); if (this.run.get(r.id) !== r) return; this.stop(r.id); r.dead = true; this.run.set(r.id, { ...r, ev: {}, keys: [], actions: [], off: [] }); this.app.ui.toast(`${r.id.startsWith('mod_') ? 'Mod' : 'Plugin'} „${r.name}“ hat einen Fehler und pausiert: ${e.message}`); }
   call(r, n, ...a) { for (const f of r.ev[n] || []) try { f(...a); } catch (e) { this.broken(r, e); return; } }
   emit(n, ...a) { for (const r of this.run.values()) if (r.ev[n]) this.call(r, n, ...a); }
   message(m) { const r = this.run.get(m.id); if (r) this.call(r, 'message', m.data, { id: m.from, name: m.name }); }
