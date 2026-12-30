@@ -1,0 +1,57 @@
+{
+  "research": {
+    "werkzeug":  { "name": "Gutes Werkzeug", "branch": "Bauen", "cost": 600, "text": "Gebäude kosten 5 % weniger", "fx": { "build": 5 } },
+    "plaene":    { "name": "Baupläne", "branch": "Bauen", "cost": 7000, "needs": "werkzeug", "text": "Ausbauten kosten 10 % weniger", "fx": { "upgrade": 10 } },
+    "fertigbau": { "name": "Fertigbau", "branch": "Bauen", "cost": 90000, "needs": "plaene", "text": "Gebäude kosten noch einmal 10 % weniger", "fx": { "build": 10 } },
+    "gaerten":   { "name": "Gartenkunst", "branch": "Natur", "cost": 500, "text": "Parks und Deko kosten 15 % weniger", "fx": { "green": 15 } },
+    "kurzewege": { "name": "Kurze Wege", "branch": "Natur", "cost": 8000, "needs": "gaerten", "text": "Parks wirken ein Feld weiter", "fx": { "greenRadius": 1 } },
+    "gruenstadt":{ "name": "Grüne Stadt", "branch": "Natur", "cost": 110000, "needs": "kurzewege", "text": "5 % mehr Zufriedenheit überall", "fx": { "sat": 5 } },
+    "buch":      { "name": "Haushaltsbuch", "branch": "Wirtschaft", "cost": 800, "text": "5 % mehr Steuern", "fx": { "tax": 5 } },
+    "handel":    { "name": "Fernhandel", "branch": "Wirtschaft", "cost": 10000, "needs": "buch", "text": "Betriebe bringen 10 % mehr ein", "fx": { "trade": 10 } },
+    "messe":     { "name": "Stadtmesse", "branch": "Wirtschaft", "cost": 150000, "needs": "handel", "text": "10 % mehr von allem", "fx": { "tax": 10, "trade": 10 } },
+    "nachbarn":  { "name": "Nachbarschaftshilfe", "branch": "Miteinander", "cost": 400, "text": "Helfen bringt doppelt so viele Münzen", "fx": { "help": 100 } },
+    "feste":     { "name": "Festkomitee", "branch": "Miteinander", "cost": 6000, "needs": "nachbarn", "text": "Der Festbonus hält doppelt so lange", "fx": { "event": 100 } },
+    "wir":       { "name": "Wir-Gefühl", "branch": "Miteinander", "cost": 80000, "needs": "feste", "text": "Der Miteinander-Bonus steigt um 5 %", "fx": { "coop": 5 } }
+  },
+  "tasks": [
+    { "metric": "baum", "text": "Pflanzt gemeinsam {n} Bäume oder Büsche", "n": 8, "rank": 1 },
+    { "metric": "wohnen", "text": "Baut gemeinsam {n} Wohngebäude", "n": 5, "rank": 1 },
+    { "metric": "hilfe", "text": "Helft {n} Mal: Tippt auf Sprechblasen über den Häusern", "n": 6, "rank": 1 },
+    { "metric": "weg", "text": "Legt gemeinsam {n} Felder Weg an", "n": 15, "rank": 1 },
+    { "metric": "parks", "text": "Legt gemeinsam {n} Parks an", "n": 3, "rank": 2 },
+    { "metric": "ausbau", "text": "Baut {n} Gebäude aus", "n": 4, "rank": 2 },
+    { "metric": "versorgung", "text": "Eröffnet {n} Läden", "n": 2, "rank": 2 },
+    { "metric": "deko", "text": "Verschönert die Stadt mit {n} Dekorationen", "n": 8, "rank": 2 },
+    { "metric": "stadtleben", "text": "Errichtet {n} Gebäude fürs Stadtleben", "n": 2, "rank": 3 },
+    { "metric": "arbeit", "text": "Schafft Arbeit mit {n} Betrieben", "n": 3, "rank": 3 }
+  ],
+  "taskGems": 4,
+  "events": {
+    "stadtfest": { "name": "Stadtfest", "text": "Alle feiern. 25 % mehr Münzen, solange die Musik spielt.", "goal": "Tippt auf {n} Luftballons", "metric": "ballon", "n": 10, "seconds": 300, "rank": 1, "gems": 5, "fx": { "tax": 25, "trade": 25 } },
+    "pflanzaktion": { "name": "Baum-Pflanzaktion", "text": "Bäume und Büsche sind gratis, solange die Aktion läuft.", "goal": "Pflanzt {n} Bäume oder Büsche", "metric": "baum", "n": 12, "seconds": 300, "rank": 1, "gems": 5, "fx": { "freeTrees": 1 } },
+    "markttag": { "name": "Markttag", "text": "Läden und Betriebe bringen das Doppelte ein.", "goal": "Helft {n} Mal an den Ständen: Tippt auf Sprechblasen", "metric": "hilfe", "n": 8, "seconds": 300, "rank": 2, "gems": 5, "fx": { "trade": 100 } },
+    "lichterfest": { "name": "Lichterfest", "text": "Es wird Abend, überall gehen Lichter an. 15 % mehr Zufriedenheit.", "goal": "Stellt {n} Laternen oder Lagerfeuer auf", "metric": "licht", "n": 5, "seconds": 300, "rank": 2, "gems": 6, "fx": { "sat": 15 } }
+  },
+  "eventPauseSeconds": 420,
+  "achievements": {
+    "weg":       { "name": "Der erste Weg", "text": "Lege 10 Felder Weg an", "metric": "weg", "n": 10, "gems": 1 },
+    "haus5":     { "name": "Nachbarschaft", "text": "Baue 5 Wohngebäude", "metric": "wohnen", "n": 5, "gems": 1 },
+    "haus50":    { "name": "Ganz schön viele Klingeln", "text": "Baue 50 Wohngebäude", "metric": "wohnen", "n": 50, "gems": 5 },
+    "baum25":    { "name": "Grüner Daumen", "text": "Pflanze 25 Bäume oder Büsche", "metric": "baum", "n": 25, "gems": 2 },
+    "baum100":   { "name": "Förster:in", "text": "Pflanze 100 Bäume oder Büsche", "metric": "baum", "n": 100, "gems": 5 },
+    "park10":    { "name": "Parkverliebt", "text": "Lege 10 Parks an", "metric": "parks", "n": 10, "gems": 3 },
+    "ausbau20":  { "name": "Höher, schöner, besser", "text": "Baue 20 Gebäude aus", "metric": "ausbau", "n": 20, "gems": 3 },
+    "hilfe25":   { "name": "Hilfsbereit", "text": "Hilf 25 Mal", "metric": "hilfe", "n": 25, "gems": 2 },
+    "hilfe150":  { "name": "Gute Seele", "text": "Hilf 150 Mal", "metric": "hilfe", "n": 150, "gems": 6 },
+    "auftrag10": { "name": "Verlässlich", "text": "Erledige 10 Aufträge", "metric": "auftrag", "n": 10, "gems": 2 },
+    "auftrag50": { "name": "Auf euch ist Verlass", "text": "Erledige 50 Aufträge", "metric": "auftrag", "n": 50, "gems": 6 },
+    "koop5":     { "name": "Eingespieltes Team", "text": "Schafft 5 Koop-Aufgaben", "metric": "koop", "n": 5, "gems": 4 },
+    "fest3":     { "name": "Festlaune", "text": "Schafft 3 Event-Ziele", "metric": "event", "n": 3, "gems": 4 },
+    "idee3":     { "name": "Gemeinsam gebaut", "text": "Setzt 3 Ideen voneinander um", "metric": "idee", "n": 3, "gems": 4 },
+    "geschenk3": { "name": "Schenken macht Freude", "text": "Macht 3 Geschenke", "metric": "geschenk", "n": 3, "gems": 3 },
+    "herz10":    { "name": "Mit Herz", "text": "Verteilt 10 Herzen an Gebäude", "metric": "herz", "n": 10, "gems": 2 },
+    "dorf":      { "name": "Ein Dorf entsteht", "text": "Erreiche den Rang Dorf", "metric": "rang", "n": 2, "gems": 2 },
+    "stadt":     { "name": "Stadtrechte", "text": "Erreiche den Rang Stadt", "metric": "rang", "n": 4, "gems": 5 },
+    "haupt":     { "name": "Hauptstadt!", "text": "Erreiche den Rang Hauptstadt", "metric": "rang", "n": 6, "gems": 20 }
+  }
+}

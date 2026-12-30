@@ -1,0 +1,34 @@
+{
+  "startCoins": 600,
+  "startGems": 5,
+  "levelFactor": [1, 1.5, 2],
+  "upgradeCost": [0.9, 1.3],
+  "refund": 0.5,
+  "undoSeconds": 90,
+  "workerShare": 0.6,
+  "ways": {
+    "path": { "name": "Feldweg", "rank": 1, "cost": 3, "text": "Reicht für Hütten, Häuser und Parks." },
+    "road": { "name": "Straße", "rank": 2, "cost": 10, "text": "Mit Gehweg. Für alles ab der Kleinstadt nötig." },
+    "walk": { "name": "Fußweg", "rank": 2, "cost": 6, "text": "Gepflastert, für Plätze und Parks." },
+    "water": { "name": "Wasser", "rank": 1, "cost": 25, "text": "Für Teiche, Seen und Häfen. Wege darüber werden zu Brücken." }
+  },
+  "bridgeFactor": 4,
+  "needs": {
+    "gruen": { "name": "Natur", "rank": 1, "weight": 30 },
+    "versorgung": { "name": "Versorgung", "rank": 2, "weight": 20 },
+    "freizeit": { "name": "Freizeit", "rank": 3, "weight": 13 },
+    "bildung": { "name": "Bildung", "rank": 3, "weight": 13 },
+    "gesundheit": { "name": "Gesundheit", "rank": 3, "weight": 13 },
+    "verkehr": { "name": "Nahverkehr", "rank": 4, "weight": 11 }
+  },
+  "coop": { "perPlayer": 5, "perRole": 2, "max": 45 },
+  "away": { "maxHours": 3, "share": 0.2 },
+  "bubbles": { "max": 4, "seconds": 22, "fair": 7 },
+  "roles": {
+    "buergermeister": { "name": "Bürgermeister:in", "text": "5 % mehr Steuern, solange du da bist", "tax": 5 },
+    "architekt": { "name": "Architekt:in", "text": "Gebäude kosten dich 10 % weniger", "build": 10 },
+    "gaertner": { "name": "Gärtner:in", "text": "Parks und Deko kosten dich 20 % weniger", "green": 20 },
+    "planer": { "name": "Planer:in", "text": "Wege kosten dich die Hälfte, Ausbauten 10 % weniger", "ways": 50, "upgrade": 10 }
+  },
+  "gifts": [100, 1000, 10000]
+}
