@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#cfe6f5"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Städtebau</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/lib/tomorrow/tomorrow-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"/lib/three/three.module.min.js"}}</script>
+</head>
+<body class="menu">
+<div id="sky" aria-hidden="true"></div>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<main id="menu"></main>
+<div id="hud" hidden>
+  <div id="purse"></div>
+  <div id="people"></div>
+  <button id="rank" data-a="rang"></button>
+  <nav id="tools" aria-label="Werkzeuge"></nav>
+  <section id="orders" aria-label="Aufträge"></section>
+  <div id="side">
+    <section id="players" aria-label="Spieler:innen"></section>
+    <section id="chat" aria-label="Chat"><div id="log" aria-live="polite"></div><form id="say"><input id="msg" maxlength="160" autocomplete="off" placeholder="Nachricht schreiben" aria-label="Nachricht schreiben"><button type="button" class="mini" data-a="emote:herz" aria-label="Herz zeigen"></button><button type="button" class="mini" data-a="emote:lachen" aria-label="Lachen zeigen"></button></form></section>
+  </div>
+  <div id="cam"></div>
+  <section id="tray" aria-label="Auswahl"></section>
+  <div id="visit" hidden></div>
+</div>
+<div id="hint" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<div id="fun" aria-hidden="true"></div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

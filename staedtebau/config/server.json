@@ -1,0 +1,6 @@
+{
+  "port": 8490,
+  "maxPlayers": 8,
+  "maxWorlds": 20,
+  "saveSeconds": 45
+}

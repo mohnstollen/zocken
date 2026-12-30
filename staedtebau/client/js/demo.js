@@ -1,0 +1,22 @@
+// Feste Städte: die Titelansicht wie auf der Konzeptzeichnung und kleine Bilder für die sechs Ränge
+import { N, at } from '../../shared/rules.js';
+export function demoCity() {
+  const g = new Array(N * N).fill(0), b = {}; let id = 1; const put = (t, x, y, r = 0, lv = 1) => { b[id++] = { t, x: x + 12, y: y + 12, r, lv }; }, way = (x, y, k = 2) => { g[at(x + 12, y + 12)] = k; };
+  for (let i = 4; i <= 12; i++) { way(i, 4); way(i, 12); way(4, i); way(12, i); } for (let i = 13; i <= 16; i++) way(12, i);
+  put('kirche', 1, 1, 0, 2); // hintere Ecke
+  [['wohnhaus', 11, 1], ['wohnhaus', 9, 2], ['haus', 7, 2], ['block', 5, 1]].forEach(([t, y, lv]) => put(t, 3, y, 1, lv)); [['buero', 5, 1], ['wohnhaus', 8, 2], ['wohnhaus', 10, 2], ['mfh', 12, 2]].forEach(([t, x, lv]) => put(t, x, 3, 0, lv));
+  put('teich', 9, 5); put('teich', 5, 9, 1); put('springbrunnen', 8, 8); put('feld', 11, 9); put('feld', 11, 10); put('feld', 10, 10); put('blumen', 5, 5); put('beet', 6, 7); put('beet', 10, 8, 1); put('park', 6, 5); put('park', 7, 10); put('bank', 8, 6); put('bank', 9, 11, 2); put('platz', 5, 7); put('busch', 11, 5); put('busch', 11, 11); put('baum', 7, 6); put('baum', 10, 7); put('blumen', 11, 7); put('blumen', 8, 11); put('laterne', 7, 9);
+  for (const [x, y] of [[8, 5], [8, 7], [8, 9], [8, 10], [9, 8], [7, 8], [6, 8], [5, 8], [7, 7], [9, 9], [9, 7], [9, 10], [10, 9]]) way(x, y, 3);
+  const T = [['tanne', 0, 0], ['tanne', 1, 0], ['tanne', 0, 1], ['tanne', 3, 0], ['tanne', 4, 0], ['tanne', 0, 3], ['tanne', 0, 4], ['tanne', 1, 4], ['baum', 0, 6], ['tanne', 1, 6], ['tanne', 0, 8], ['baum', 1, 9], ['tanne', 0, 10], ['tanne', 1, 12], ['tanne', 0, 13], ['tanne', 2, 14], ['baum', 1, 15], ['tanne', 6, 0], ['tanne', 7, 1], ['baum', 9, 0], ['tanne', 10, 1], ['tanne', 12, 0], ['tanne', 13, 1], ['tanne', 15, 0], ['tanne', 14, 2], ['baum', 15, 3], ['tanne', 14, 4], ['tanne', 14, 6], ['baum', 15, 7], ['fels', 14, 8], ['baum', 14, 10], ['tanne', 15, 11], ['busch', 14, 12], ['baum', 14, 14], ['tanne', 15, 15], ['baum', 4, 14], ['fels', 6, 14], ['baum', 7, 15], ['baum', 9, 14], ['busch', 10, 15], ['tanne', 3, 13], ['baum', 5, 15], ['fels', 10, 14], ['busch', 15, 13], ['tanne', 2, 10], ['busch', 2, 8], ['busch', 13, 3], ['tanne', 0, 15], ['busch', 14, 7], ['tanne', 13, 15]];
+  for (const [t, x, y] of T) if (!g[at(x + 12, y + 12)]) put(t, x, y, (x * 3 + y) % 4); return { rank: 2, g, b, pop: 420, demo: true };
+}
+/** Rangbilder als Vorschau: [Typ, x, z, Drehung, Stufe, Variante] auf 4 × 4 Feldern; ways: gemalte Wege */
+const dirt = k => { k.box(0, 0, 0, 0.8, 0.012, 4, '#d2b57e'); k.box(0, 0, 0, 4, 0.013, 0.8, '#d2b57e'); }, pave = k => { k.box(0, 0, 0, 0.8, 0.014, 4, '#dccdab'); k.box(0, 0, 0, 4, 0.015, 0.8, '#dccdab'); }, street = k => { for (const r of [0, 1]) k.at(0, 0, 0, r * Math.PI / 2, 1, () => { k.box(0, 0, 0, 1.1, 0.02, 4, '#cfccc2'); }); for (const r of [0, 1]) k.at(0, 0, 0, r * Math.PI / 2, 1, () => { k.flat(0, 0.022 + r * 0.0005, 0, 0.86, 4, '#5f646a'); for (const z of [-1.7, -1.1, 1.1, 1.7]) k.flat(0, 0.0235, z, 0.03, 0.28, '#ece9df'); }); };
+export const RANKS = [
+  [dirt, [['zelt', -0.95, -0.95, 0], ['lagerfeuer', 1, -0.9], ['fels', -1, 1.1], ['gras', 1.3, 1.2], ['gras', -1.6, 0.9], ['gras', 1.5, -1.5], ['fels', 0.9, 1.5, 1, 1, 1]]],
+  [dirt, [['haus', -1.1, -1, 1], ['haus', 1, -1.2, 0, 2, 2], ['dorfbrunnen', -1.1, 1.05], ['feld', 0.95, 0.95, 0, 1, 0], ['feld', 1.5, 1.5, 0, 1, 0], ['baum', -1.6, -1.6], ['baum', 1.6, -0.6, 0, 1, 2], ['tanne', 0.1, -1.6]]],
+  [pave, [['kirche', 0.98, -0.98, 0], ['wohnhaus', -1.45, -1.2, 1, 1, 2], ['markt', -1, 1.02, 0, 1], ['teich', 1.02, 1.0], ['spielplatz', -0.9, -1.5, 0]]],
+  [street, [['block', -1.3, -1.35, 0, 2], ['block', 1.25, -1.4, 0, 3, 2], ['springbrunnen', -1.35, 1.35], ['springbrunnen', 1.35, 1.3], ['x_bus', -0.25, 1.1, 0], ['x_auto', 0.24, -1, 2], ['imbiss', 0.95, 1.6, 0], ['baum', -1.65, 0.75], ['baum', 1.65, -0.75, 0, 1, 2]]],
+  [street, [['hochhaus', -1.3, -1.4, 0, 1, 1], ['hochhaus', 1.35, -1.35, 0, 2, 0], ['buero', -1.35, 1.3, 1, 2], ['tram', 1.25, 1.3, 0, 1], ['x_tram', -0.24, 0.9, 0], ['x_auto', 1.2, -0.24, 3, 1, 3], ['baum', -1.65, 0.72, 0, 1, 1], ['tanne', 0.8, -0.8, 0, 1, 1]]],
+  [street, [['wolkenkratzer', -1.05, -1.05, 0, 1], ['hochhaus', 1.4, -1.45, 0, 3, 2], ['rathaus', 1.0, 1.0, 0, 3], ['springbrunnen', -1.4, 1.4], ['x_auto', 0.24, 1.2, 0, 1, 1], ['x_auto', -1.4, 0.24, 1, 1, 2], ['baum', -0.85, 1.6], ['baum', 0.85, -0.85, 0, 1, 2]]],
+];

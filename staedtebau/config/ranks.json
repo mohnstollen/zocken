@@ -1,0 +1,8 @@
+[
+  { "name": "Einöde", "size": 12, "pop": 0, "sat": 0, "buildings": 0, "gems": 0, "text": "Ein Zelt, ein Lagerfeuer und viel Platz." },
+  { "name": "Dorf", "size": 16, "pop": 50, "sat": 50, "buildings": 8, "gems": 10, "text": "Die ersten Häuser stehen, es duftet nach Brot." },
+  { "name": "Kleinstadt", "size": 20, "pop": 250, "sat": 55, "buildings": 20, "gems": 15, "text": "Schule, Markt und Arztpraxis machen das Leben leichter." },
+  { "name": "Stadt", "size": 26, "pop": 1000, "sat": 60, "buildings": 40, "gems": 25, "text": "Ein Rathaus, Busse und Büros: Hier ist etwas los." },
+  { "name": "Großstadt", "size": 32, "pop": 5000, "sat": 65, "buildings": 70, "gems": 40, "text": "Hochhäuser, Hafen und Universität prägen das Bild." },
+  { "name": "Hauptstadt", "size": 40, "pop": 15000, "sat": 70, "buildings": 100, "gems": 80, "text": "Kuppeln, U-Bahn und ein Park, den alle lieben." }
+]
