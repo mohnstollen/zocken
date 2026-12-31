@@ -1,10 +1,11 @@
 # Landesbau
 
-Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Drei Epochen sind spielbar: das **Mittelalter** (ab 1200), die **Industriezeit** (ab 1835) und die **DDR** (1952 bis 1989). **Frühzeit** (um 900) und **Gegenwart** kann man bisher ansehen. Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
+Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Vier Epochen sind spielbar: das **Mittelalter** (ab 1200), die **Industriezeit** (ab 1835), die **DDR** (1952 bis 1989) und die **Gegenwart** (ab 1990). Die **Frühzeit** (um 900) kann man bisher ansehen. Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
 
 - Mittelalter: Wald roden, Dörfer und Städte gründen, Erz suchen, Handelswege, Burgen, Klöster und Mühlen bauen. 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
 - Industriezeit: Eisenbahnen, Zechen, Webereien und Eisenwerke bauen, Städte mit Gaslicht, Wasser und Strom versorgen. 18 Aufträge führen von der ersten Strecke bis zu zwei Millionen Menschen.
 - DDR: Neubaugebiete, Betriebe, Tagebaue und Kraftwerke bauen und die Menschen zufriedener machen. 19 Aufträge führen vom ersten Neubau bis zum Herbst 1989. Aufstand, Mauerbau und Friedliche Revolution kommen zu ihrem echten Datum.
+- Gegenwart: neue Arbeit schaffen, graue Städte sanieren, Tagebaue zu Badeseen machen und Kohle durch Wind und Sonne ersetzen. 20 Aufträge führen vom Herbst 1990 bis zur Kulturhauptstadt Chemnitz 2025. Auch die Hochwasser von 2002 und 2013 kommen vor.
 - Nach den Aufträgen geht es frei weiter
 - Verlieren kann man nicht, der Spielstand sichert sich selbst, für jede Epoche einzeln
 - Gelände, Flüsse, Seen und Grenze aus amtlichen Geodaten, Orte an ihrer echten Stelle
@@ -71,6 +72,20 @@ Das Spiel beginnt im Sommer 1952 im Bezirk Leipzig, mit den Einwohnerzahlen von 
 | Wie bekommt man weitere Bezirke? | Genug Menschen in neuen Wohnungen unterbringen, dann auf einen Namen mit Vorhängeschloss tippen. |
 | Was tun, wenn alle Aufträge vor 1989 fertig sind? | Weiterbauen oder die Zeit mit „Schnell“ vorlaufen lassen. |
 
+## Die Gegenwart spielen
+
+Das Spiel beginnt im Herbst 1990 in der Region Leipzig, mit den Einwohnerzahlen von damals. Alte Autobahnen, Tagebaue und drei Kohlekraftwerke sind schon da. Unter dem Datum steht, wie zufrieden die Menschen sind.
+
+| Frage | Antwort |
+| --- | --- |
+| Was macht zufrieden? | Vor allem Arbeit, dann sanierte Häuser, etwas für die Freizeit, saubere Luft und eine Autobahn. Stadt antippen zeigt, was fehlt. |
+| Warum schrumpfen Städte? | Die alten Fabriken schließen in den ersten vier Jahren. Ohne neue Gewerbeparks und Fabriken ziehen die Menschen fort. |
+| Woher kommt Wissen? | Aus Forschungsinstituten. Moderne Fabriken, Wind- und Solarparks und schnelles Internet brauchen es. |
+| Wie entsteht ein Badesee? | Auf einen stillgelegten Tagebau tippen. Er bekommt den Namen des Sees, der heute dort liegt. |
+| Wie wird man die Kohle los? | Genug Wind- und Solarparks bauen, dann ein Kraftwerk antippen und abschalten. |
+| Wozu Schutzmauern? | 2002 und 2013 kommt Hochwasser. Städte ohne Mauer brauchen danach bis zu zwei Jahre für den Aufbau. |
+| Wie bekommt man weitere Regionen? | Genug Menschen Arbeit geben, dann auf einen Namen mit Vorhängeschloss tippen. |
+
 ## Spielstand
 
 Der Spielstand liegt im Browser des Geräts. Läuft die Seite als Claude-Artifact, liegt er zusätzlich dort und geht auf anderen Geräten weiter. Gemeinsam spielen geht noch nicht. Die Regeln kommen aber ohne Browser aus, damit später ein Server sie nutzen kann.
@@ -93,7 +108,7 @@ Vereinfacht oder geschätzt sind:
 - **Bahnen um 1910 und 1980:** aus dem heutigen Netz abgeleitet, stillgelegte Strecken fehlen.
 - **Einwohner:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
 - **Umriss:** immer der heutige Freistaat. Um 1910 gehörten der Norden und der Osten zu Preußen.
-- **Spiel:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. In der DDR-Zeit sind die Einwohnerzahlen von 1950 echt. Der Zustand der Wohnungen, die Zufriedenheit und alle Mengen sind für das Spiel gesetzt. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet.
+- **Spiel:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. In der DDR-Zeit sind die Einwohnerzahlen von 1950 echt. Der Zustand der Wohnungen, die Zufriedenheit und alle Mengen sind für das Spiel gesetzt. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet. In der Gegenwart sind die Einwohnerzahlen von 1990 und die Daten der großen Ereignisse echt. Die Tagebaue liegen dort, wo heute ihr See ist. Wann sie schließen, ist nur ungefähr, und das Fluten geht im Spiel sofort statt über Jahre. Arbeitsplätze, Zufriedenheit und alle Mengen sind für das Spiel gesetzt.
 - **Höhen:** etwa achtfach übertrieben, sonst sähe man das Erzgebirge kaum.
 
 ## Ändern und erweitern
@@ -106,9 +121,9 @@ Vereinfacht oder geschätzt sind:
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
 | `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Wegsuche und Aufträge (`kern.js`) |
-| `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/` | je Epoche ein Ordner mit denselben Dateien: |
+| `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
-| … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde oder Kohlereviere |
+| … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere oder alte Tagebaue |
 | … `auftraege.js`, `ereignisse.js` | Aufträge und Ereignisse mit ihren Texten |
 | … `spiel.js`, `welt.js` | Texte, Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |
 
@@ -122,4 +137,4 @@ pip install numpy shapely rasterio pyproj
 python3 werkzeug/karte.py <Ordner-für-Rohdaten>
 ```
 
-Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Server und Spielregeln. Dabei spielt ein Probespieler alle drei spielbaren Epochen je zweimal komplett durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist.
+Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Server und Spielregeln. Dabei spielt ein Probespieler alle vier spielbaren Epochen je zweimal komplett durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist.

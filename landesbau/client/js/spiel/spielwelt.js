@@ -19,6 +19,8 @@ export class Spielwelt {
     this.satz = new Map(); for (const [id, l] of satz) { const [art, v] = id.slice(1).split('|'), g = +id[0], b = new THREE.InstancedMesh(modell(art, +v), this.gmat[g][0], l.length); b.customDepthMaterial = this.gmat[g][1]; b.castShadow = true; for (const t of l) { t.m = b; this.stellBaum(t); } b.computeBoundingSphere(); G.add(b); this.satz.set(id, b); }
     welt.beweg.forEach(b => welt.szene.remove(b.m)); welt.beweg = []; welt.rauch = [];
   }
+  /** Liegt hier ein See? Dort wachsen keine Bäume. */
+  wasser() { return false; }
   /** Was eine Epoche zusätzlich vorbereitet */
   mehr() {}
   /** Feld zu einem Punkt, mit leicht verbogenen Rändern, damit man kein Raster sieht */
@@ -69,7 +71,7 @@ export class Spielwelt {
     const { d, l, st } = this, nah = new Map(), wege = new Set(); for (const o of d.orte) { const r = this.radius(o) + 0.16, R = Math.ceil(r); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const f = (Math.floor(o.y) + b) * l.W + Math.floor(o.x) + a; if (!nah.has(f)) nah.set(f, []); nah.get(f).push([o.x, o.y, r]); } }
     for (const w of st.wege) if (d.handel.has(w.i)) for (let i = 0; i + 3 < w.l.length; i += 2) { const [a, b, c, e] = [w.l[i], w.l[i + 1], w.l[i + 2], w.l[i + 3]], n = Math.ceil(Math.hypot(c - a, e - b) / 0.12); for (let q = 0; q <= n; q++) wege.add(Math.floor((a + (c - a) * q / n) * 5) + Math.floor((b + (e - b) * q / n) * 5) * 1000); }
     const bauten = d.bauten.map(b => this.platz(b.art, b.f, b)); for (const b of this.baum) {
-      const weg = l.wald0[b.f] && !d.wald(b.f) || bauten.some(([x, y]) => Math.abs(b.x - x) < 0.46 && Math.hypot(b.x - x, b.y - y) < 0.46) || wege.has(Math.floor(b.x * 5) + Math.floor(b.y * 5) * 1000) || nah.get(Math.floor(b.y) * l.W + Math.floor(b.x))?.some(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
+      const weg = l.wald0[b.f] && !d.wald(b.f) || (b.see ??= this.wasser(b.x, b.y)) || bauten.some(([x, y]) => Math.abs(b.x - x) < 0.46 && Math.hypot(b.x - x, b.y - y) < 0.46) || wege.has(Math.floor(b.x * 5) + Math.floor(b.y * 5) * 1000) || nah.get(Math.floor(b.y) * l.W + Math.floor(b.x))?.some(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
       if (weg === !b.da) continue; b.da = !weg; if (weg && !erst && this.grow[l.gebiet[b.f]].value >= 1) this.faellt.push([b, -Math.random() * 0.25]); else this.stellBaum(b);
     }
   }
