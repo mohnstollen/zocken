@@ -1,9 +1,8 @@
 // Spielregeln für die Industriezeit: Eisenbahn, Kohle, Fabriken und wachsende Städte. Ohne Grafik und ohne Browser.
-import { feld } from '../karte.js';
 import { GEBIETE, KOHLE, SCHAETZUNG } from './inhalt.js';
 import { AUFTRAEGE } from './auftraege.js';
 import { EREIGNISSE } from './ereignisse.js';
-import { Grund, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle } from '../spiel/kern.js';
+import { Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle } from '../spiel/kern.js';
 export { klemme, laenge, reicht };
 
 export const GUETER = ['geld', 'kohle', 'eisen', 'ziegel'], KASSE = 'geld';
@@ -40,14 +39,7 @@ export const haeuser = ew => klemme(Math.round(Math.sqrt(ew) * 0.21), 4, 170), r
 const IN_STADT = /weberei|eisenwerk|maschinen/;
 
 /** Das Land mit allem, was in der Industriezeit zählt: Kohle, Lehm, Flüsse */
-export class Land extends Grund {
-  constructor(karte) {
-    super(karte, GEBIETE, 'i'); const n = this.W * this.H; this.kohle = new Int8Array(n).fill(-1); this.felder = KOHLE.map(e => { const [x, y] = feld(e.lon, e.lat); return { ...e, x, y }; });
-    for (let f = 0; f < n; f++) if (this.drin[f]) { const [x, y] = this.mitte(f); this.felder.forEach((e, i) => { if (Math.hypot(e.x - x, e.y - y) <= e.r) this.kohle[f] = i; }); }
-  }
-  /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
-  fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
-}
+export class Land extends Revier { constructor(karte) { super(karte, GEBIETE, 'i', KOHLE); } }
 
 // ---------- Spielstand ----------
 export function neu(land, seed = Math.floor(Math.random() * 1e9)) {

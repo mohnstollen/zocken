@@ -1,8 +1,8 @@
 {
   "name": "landesbau",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "Aufbauspiel auf einer 3D-Landkarte von Sachsen: Mittelalter und Industriezeit spielbar, drei weitere Epochen zum Ansehen",
+  "description": "Aufbauspiel auf einer 3D-Landkarte von Sachsen: Mittelalter, Industriezeit und DDR spielbar, zwei weitere Epochen zum Ansehen",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",

@@ -30,6 +30,9 @@ export class Spielwelt {
   ende() { const w = this.w; w.szene.remove(this.G); this.fahre([]); w.steg = null; w.rauch = []; w.lage = null; w.misch.value = 1; w.boden.material.color.set('#fff'); this.G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.raeum(this.flach); this.raeum(this.marke); for (const m of this.gmat.flat()) m.dispose(); this.mat.dispose(); }
   raeum(g) { for (const m of [...g.children]) { g.remove(m); if (!m.userData.geteilt) { m.geometry.dispose(); m.material.dispose(); } } }
 
+  /** Nächste Stelle am Fluss: [x, y, Drehung]; eine Staumauer steht quer darin, alles andere daneben */
+  ufer(x, y, mauer) { let n = [x, y, 0], d = 9; for (const s of this.k.d.fluss) for (let i = 0; i + 3 < s.l.length; i += 2) { const [p, q, r, u] = [s.l[i], s.l[i + 1], s.l[i + 2], s.l[i + 3]], L = (r - p) ** 2 + (u - q) ** 2 || 1, t = klemme(((x - p) * (r - p) + (y - q) * (u - q)) / L, 0, 1), a = p + (r - p) * t, b = q + (u - q) * t, e = Math.hypot(a - x, b - y); if (e < d) { d = e; const w = Math.atan2(r - p, u - q), h = this.k.meter(p, q) >= this.k.meter(r, u); n = mauer ? [a, b, h ? w : w + Math.PI] : (v => [a + (x - a) / v * (0.24 + s.b * 0.026), b + (y - b) / v * (0.24 + s.b * 0.026), Math.atan2(a - x, b - y)])(Math.max(0.01, e)); } } return n; }
+
   // ---------- Stand des Spiels zeichnen ----------
   zeichne(st, d, erst) {
     this.st = st; this.d = d; this.boden(erst); this.orte(erst); this.strassen(); this.baumstand(erst); this.loses(); for (const g of st.gebiete) if (erst) this.grow[g].value = 1; this.w.schatten = this.w.neu = true;

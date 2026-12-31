@@ -26,8 +26,8 @@
   "nachbarn": {"s": "Österreich-Ungarn", "o": "Provinz Schlesien", "n": "Königreich Preußen", "w": "Thüringische\nStaaten"}
  },
  {
-  "id": "d", "name": "DDR", "jahr": "um 1980", "stand": 1981,
-  "kurz": "Plattenbau, Braunkohle, Trabant und drei Bezirke statt eines Landes.",
+  "id": "d", "name": "DDR", "jahr": "um 1980", "spiel": "1952 bis 1989", "stand": 1981,
+  "kurz": "Plattenbau, Braunkohle, Trabant und Bezirke statt eines Landes.",
   "text": "Seit 1952 gibt es kein Land Sachsen mehr, nur noch Bezirke. Neue Wohnungen entstehen aus fertigen Betonplatten. Strom und Wärme kommen aus der Braunkohle, und die hinterlässt tiefe Löcher.",
   "fakten": ["Rund 60 Orte mussten allein südlich von Leipzig den Tagebauen weichen.", "Auf der gesperrten Autobahn hinter Bautzen stehen Hallen voller Getreide.", "Wer hier lebt, kann nicht frei wählen und nicht einfach in den Westen reisen."],
   "gebiete": [["Bezirk Leipzig", 12.85, 51.32], ["Bezirk Dresden", 13.75, 51.24], ["Bezirk Karl-Marx-Stadt", 12.98, 50.71], ["Bezirk Cottbus", 14.38, 51.36]],

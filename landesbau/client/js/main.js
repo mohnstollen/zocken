@@ -5,6 +5,7 @@ import { bilder } from './bilder.js';
 import { Schilder } from './schilder.js';
 import { Mittelalter } from './mittelalter/spiel.js';
 import { Industriezeit } from './industrie/spiel.js';
+import { DDR } from './ddr/spiel.js';
 
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
@@ -15,7 +16,7 @@ const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw 
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
-  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
+  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2], [DDR, 3]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
