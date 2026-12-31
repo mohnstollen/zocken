@@ -45,6 +45,13 @@ export class Revier extends Grund {
   /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
   fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
 }
+/** Zwischen Wohnhäusern und Industrie bleibt mindestens ein Feld frei. FERN: So weit vor der Stadt darf Industrie höchstens stehen. */
+export const ABSTAND = 1.5, FERN = 4.2;
+/** Grund, warum Industrie auf diesem Feld zu nah an Wohnhäusern stünde, sonst null. radius: Größe einer Stadt, gebiete: Neubaugebiete */
+export function wohntNah(land, orte, radius, f, gebiete = []) {
+  const [x, y] = land.mitte(f), o = orte.find(o => Math.hypot(o.x - x, o.y - y) < radius(o) + ABSTAND); if (!o && !gebiete.some(b => land.weit(b.f, f) < 2)) return null;
+  return `Zu nah an ${o ? `den Häusern von ${o.name}` : 'einem Neubaugebiet'}. Zwischen Wohnungen und Industrie bleibt ein Feld frei.`;
+}
 export const laenge = l => { let s = 0; for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; };
 
 // ---------- Spielstand ----------

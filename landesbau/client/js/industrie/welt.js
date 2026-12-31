@@ -2,7 +2,7 @@
 import { rng } from '../kit.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
 import { WAHRZEICHEN } from './inhalt.js';
-import { AB, haeuser, radius } from './regeln.js';
+import { AB, INDUSTRIE, haeuser, radius } from './regeln.js';
 
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /weberei|eisenwerk|maschinen/;
 export class Industriewelt extends Spielwelt {
@@ -15,7 +15,7 @@ export class Industriewelt extends Spielwelt {
   besetze(setz, rauch, Y) {
     const { k, d, l } = this, bau = d.bauten.map(b => { const [x, y, rot] = this.platz(b.art, b.f, b); return { b, x, y, rot }; }), wasser = this.nass ||= k.d.fluss.filter(f => f.b >= 3), fluss = (x, y, r) => wasser.some(f => { for (let i = 0; i + 1 < f.l.length; i += 2) if (Math.abs(f.l[i] - x) < r && Math.hypot(f.l[i] - x, f.l[i + 1] - y) < r) return true; return false; });
     for (const o of d.orte) {
-      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), belegt = [], j = d.je.get(o.i); for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1) belegt.push([b.x, b.y, 0.4]);
+      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), belegt = [], j = d.je.get(o.i); for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1.5) belegt.push([b.x, b.y, INDUSTRIE.test(b.b.art) ? 0.95 : 0.4, 1]);
       const fest = [[o.k === 'dresden' ? 'frauenkirche' : o.k === 'meissen' ? 'dom' : o.k === 'schellenberg' || o.k === 'muskau' ? 'schloss' : 'kirche', o.ew > 30000 && !/dresden|meissen/.test(o.k) ? 1.3 : 0.85]]; if (o.st >= 3) fest.push(['rathaus', 1.1]); if (o.st >= 2) fest.push(['gasometer', 1.1]); if (o.ew > 120000) fest.push(['kirche', 1.1]);
       fest.forEach(([b, s], i) => { const a = o.x + i * 2.3, e = b === 'gasometer' ? r * 0.85 : i ? Math.min(0.75, r * 0.6) : 0; let x = o.x + Math.cos(a) * e, y = o.y + Math.sin(a) * e; if (!k.innen(x, y)) { x = o.x * 2 - x; y = o.y * 2 - y; } belegt.push([x, y, b === 'kirche' ? 0.24 * s : b === 'frauenkirche' || b === 'dom' || b === 'schloss' ? 0.4 : 0.3]); setz(`${o.i}b${b}${i}`, b, 0, x, y, 0.35 + i, b === 'frauenkirche' ? 0.9 : s); });
       // Der Bahnhof steht am Stadtrand, dort wo die erste Strecke ankommt

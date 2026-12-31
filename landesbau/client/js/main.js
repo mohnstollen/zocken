@@ -6,6 +6,7 @@ import { Schilder } from './schilder.js';
 import { Mittelalter } from './mittelalter/spiel.js';
 import { Industriezeit } from './industrie/spiel.js';
 import { DDR } from './ddr/spiel.js';
+import { Gegenwart } from './gegenwart/spiel.js';
 
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
@@ -16,7 +17,7 @@ const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw 
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
-  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2], [DDR, 3]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
+  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2], [DDR, 3], [Gegenwart, 4]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
@@ -114,8 +115,10 @@ function treffer(x, y, luft) { let best = null, bd = 1; for (const o of welt.ort
 // ---------- Bildschleife ----------
 let zuletzt = 0, langsam = 0, stufe = 0;
 function bild(t) {
-  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t; if (partie.auf) partie.tick(dt); if (welt.tick(dt) && offen) stelle();
-  if (welt.lage.rein >= 1 && stufe < 2) { langsam = dt > 0.045 ? langsam + 1 : Math.max(0, langsam - 1); if (langsam > 40) { langsam = 0; stufe++; welt.r.setPixelRatio(Math.max(0.75, welt.r.getPixelRatio() * 0.7)); welt.r.setSize(welt.w, welt.h, false); } } // schwache Geräte: gröber zeichnen
+  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t;
+  // Schwache Geräte: gröber zeichnen. Das muss vor dem Zeichnen geschehen, denn setSize leert das Bild.
+  if (welt.lage.rein >= 1 && stufe < 2) { langsam = dt > 0.045 ? langsam + 1 : Math.max(0, langsam - 1); if (langsam > 40) { langsam = 0; stufe++; welt.r.setPixelRatio(Math.max(0.75, welt.r.getPixelRatio() * 0.7)); welt.r.setSize(welt.w, welt.h, false); } }
+  if (partie.auf) partie.tick(dt); if (welt.tick(dt) && offen) stelle();
 }
 globalThis.landesbau = { get welt() { return welt; }, get ep() { return ep; }, get partie() { return partie; }, zeigeOrt, sprung: id => sprung(EP.find(e => e.id === id)) };
 los().catch(e => { console.error(e); const l = $('laden') || document.body.appendChild(document.createElement('p')); l.id = 'laden'; l.textContent = /WebGL/i.test(e.message) ? 'Dieser Browser kann keine 3D-Grafik zeigen. Bitte ein anderes Gerät oder einen anderen Browser nehmen.' : 'Die Karte ließ sich nicht laden. Bitte die Seite neu öffnen.'; });
