@@ -1,0 +1,70 @@
+@font-face{font-family:Tomorrow;font-weight:800;src:url(lib/tomorrow/tomorrow-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Fira;font-weight:400;src:url(lib/fira/fira-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Fira;font-weight:600;src:url(lib/fira/fira-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:FiraC;font-weight:700;src:url(lib/firac/fira-sans-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:FiraC;font-weight:500;src:url(lib/firac/fira-sans-condensed-latin-500-normal.woff2) format("woff2")}
+@property --tisch{syntax:"<color>";inherits:true;initial-value:#d9c9a0}@property --fern{syntax:"<color>";inherits:true;initial-value:#efe3c2}
+:root{color-scheme:light;--ink:#1c3a4a;--soft:#52666f;--paper:#fbf8f0;--paper2:#f1ecdf;--line:#ddd4bf;--blue:#2b69ad;--red:#c93a2a;--shade:0 3px 14px rgba(40,45,35,.2);--gap:max(14px,env(safe-area-inset-left));--oben:max(14px,env(safe-area-inset-top));--unten:max(14px,env(safe-area-inset-bottom));transition:--tisch 1.2s,--fern 1.2s}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(var(--fern),var(--tisch) 62%);color:var(--ink);font:400 16px/1.45 Fira,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;cursor:grab}canvas#gl:active{cursor:grabbing}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}b{font-weight:600}a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-family:FiraC,Fira,sans-serif;font-weight:700;line-height:1.12}
+
+/* Startbild */
+#titel{position:fixed;left:max(4vw,var(--gap));top:max(3.6vh,var(--oben));pointer-events:none;transition:opacity .4s}
+#titel h1{font:800 clamp(38px,5.4vw,84px)/.95 Tomorrow,FiraC,sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+#titel p{font-size:clamp(16px,1.6vw,21px);margin-top:.6em;max-width:17em}
+#wahl{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0 max(4vw,var(--gap)) max(3.4vh,var(--unten));transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .4s}
+#wahl button{position:relative;background:var(--paper);border-radius:16px;box-shadow:var(--shade);text-align:left;padding:78px 16px 16px;margin-top:92px;transition:transform .2s;display:flex;flex-direction:column}
+#wahl button:hover,#wahl button:focus-visible{transform:translateY(-8px)}
+#wahl img{position:absolute;left:50%;top:-92px;width:min(106%,232px);height:auto;aspect-ratio:480/340;transform:translateX(-50%);pointer-events:none}
+#wahl h2{font-size:25px}#wahl .jahr{font:500 17px/1.2 FiraC,Fira,sans-serif;color:var(--red)}#wahl p{font-size:15px;line-height:1.38;margin-top:8px}
+body:not(.start) #titel,body:not(.start) #wahl{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,transform .5s,visibility 0s .5s}body:not(.start) #wahl{transform:translateY(60px)}
+#laden{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--paper);padding:12px 20px;border-radius:12px;box-shadow:var(--shade)}
+
+/* Beschriftung */
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;transition:opacity .4s}.start #labels{opacity:0;visibility:hidden}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .25s;opacity:0;visibility:hidden}#labels>.an{opacity:1;visibility:visible}
+.ort{font:600 14px/1 Fira,sans-serif;background:var(--paper);border-radius:7px;padding:5px 8px;box-shadow:0 1px 5px rgba(30,40,30,.28)}.ort.an{pointer-events:auto}.ort.gross{font-size:17px;padding:6px 10px}.ort.punkt{font-weight:400}.ort.wahl{background:var(--ink);color:#fff}
+.gebiet{font:500 22px/1 FiraC,Fira,sans-serif;letter-spacing:.09em;color:var(--ink);text-shadow:0 0 5px var(--paper),0 0 5px var(--paper),0 0 9px var(--paper),0 0 2px var(--paper)}.gebiet.g1{font-size:28px}
+.nachbar{white-space:pre-line!important;text-align:center;font:500 19px/1 FiraC,Fira,sans-serif;letter-spacing:.06em;color:var(--ink);opacity:.72!important}.nachbar:not(.an){opacity:0!important}
+.fluss{font:italic 400 14px/1 Fira,sans-serif;color:#0f4f74;text-shadow:0 0 4px #e8f4f8,0 0 4px #e8f4f8,0 0 3px #e8f4f8}.strasse{font:600 14px/1 FiraC,Fira,sans-serif;color:#573a12;text-shadow:0 0 4px #fbf0d4,0 0 4px #fbf0d4,0 0 3px #fbf0d4}
+
+/* Auf der Karte */
+#epoche{position:fixed;left:var(--gap);top:var(--oben);width:min(330px,calc(100vw - 90px));background:var(--paper);border-radius:16px;box-shadow:var(--shade);padding:14px 16px}
+#epoche h2{font-size:27px}#epoche .kopf{display:flex;align-items:center;gap:10px;width:100%;text-align:left}#epoche .kopf>span{flex:1}#epoche .jahr{display:block;font:500 17px/1.2 FiraC,Fira,sans-serif;color:var(--red)}
+#epoche .kopf svg{width:26px;height:26px;transition:transform .25s}#epoche.zu .kopf svg{transform:rotate(180deg)}#epoche.zu .mehr{display:none}
+#epoche p{margin-top:10px;font-size:15.5px}#epoche ul{list-style:none;margin-top:10px;border-top:1px solid var(--line)}#epoche li{padding:8px 0 0;font-size:14.5px;color:var(--soft);line-height:1.38}
+#epoche .fuss{display:flex;gap:8px;margin-top:14px}
+.knopf{background:var(--paper2);border-radius:10px;padding:0 14px;min-height:44px;font-weight:600;font-size:15px}.knopf:hover{background:var(--line)}
+#knoepfe,#ebenen{position:fixed;right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;background:var(--paper);border-radius:14px;box-shadow:var(--shade);overflow:hidden}
+#knoepfe{top:var(--oben)}#ebenen{top:calc(var(--oben) + 232px)}
+#knoepfe button,#ebenen button{width:46px;height:44px;display:grid;place-items:center}#ebenen button{width:46px;height:52px;font:500 12.5px/1 FiraC,Fira,sans-serif;gap:0;align-content:center;color:var(--soft)}
+#knoepfe button+button,#ebenen button+button{border-top:1px solid var(--line)}#knoepfe button:hover,#ebenen button:hover{background:var(--paper2)}
+#knoepfe svg,#ebenen svg{width:24px;height:24px}#ebenen [aria-pressed=true]{color:var(--ink);background:#dcebd0}#ebenen [aria-pressed=false] svg{opacity:.45}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#zeit{position:fixed;left:50%;bottom:var(--unten);transform:translateX(-50%);width:min(720px,calc(100vw - 24px));background:var(--paper);border-radius:16px;box-shadow:var(--shade);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px}
+#zeit button{position:relative;padding:33px 2px 9px;text-align:center;font:500 13px/1.15 FiraC,Fira,sans-serif;color:var(--soft)}#zeit b{display:block;font:700 17px/1.15 FiraC,Fira,sans-serif;color:var(--ink)}
+#zeit button::before{content:"";position:absolute;left:0;right:0;top:15px;height:3px;background:var(--line)}#zeit button:first-child::before{left:50%}#zeit button:last-child::before{right:50%}
+#zeit button::after{content:"";position:absolute;left:50%;top:9px;width:15px;height:15px;border-radius:50%;transform:translateX(-50%);background:var(--paper);border:3px solid var(--soft);transition:transform .2s,background .2s}
+#zeit [aria-current]::after{background:var(--red);border-color:var(--red);transform:translateX(-50%) scale(1.3)}#zeit [aria-current] b{color:var(--red)}#zeit button:hover b{color:var(--red)}
+
+/* Infokarte zum Ort */
+#karte{position:fixed;right:74px;bottom:calc(var(--unten) + 84px);width:330px;max-height:calc(100dvh - 130px);overflow:auto;background:var(--paper);border-radius:16px;box-shadow:var(--shade);padding:16px 18px}
+#karte h2{font-size:27px;padding-right:44px}#karte .zu{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center}#karte .zu svg{width:22px;height:22px}
+#karte .sub{color:var(--soft);font-size:15px;margin-top:2px}#karte .text{margin-top:10px}#karte .zahl{margin-top:12px;font:700 25px/1.1 FiraC,Fira,sans-serif}#karte .zahl span{font:400 15px/1.2 Fira,sans-serif;color:var(--soft)}
+#karte .chart{position:relative;margin-top:8px;height:112px}#karte .chart svg{display:block;width:100%;height:100%;overflow:visible;touch-action:pan-y}#karte .chart text{font:400 12.5px Fira,sans-serif;fill:var(--soft)}
+#karte .tip{position:absolute;top:-6px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13.5px;line-height:1.2;padding:5px 9px;border-radius:7px;white-space:nowrap;pointer-events:none}
+#karte .fein{color:var(--soft);font-size:13px;margin-top:8px;line-height:1.35}#karte .rows{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{margin:auto;border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px 24px;width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 40px);box-shadow:0 10px 50px rgba(20,30,20,.4)}dialog::backdrop{background:rgba(28,45,50,.45)}
+dialog h2{font-size:27px}dialog h3{font-size:19px;margin-top:16px}dialog p{margin-top:6px;font-size:15.5px;-webkit-user-select:text;user-select:text}dialog .knopf{margin-top:18px}
+
+@media(max-width:900px){#wahl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scroll-padding-inline:16px;padding-inline:16px;scrollbar-width:none;touch-action:pan-x}#wahl::-webkit-scrollbar{display:none}#wahl button{flex:0 0 min(62vw,240px);scroll-snap-align:start}#zeit b{font-size:15px}}
+@media(max-width:600px){#titel p{max-width:17em}#epoche{width:calc(100vw - 88px);padding:10px 14px}#epoche h2{font-size:24px}#zeit{padding:0}#zeit button{font-size:12.5px}#zeit b{font-size:13.5px;letter-spacing:-.01em}
+#karte{left:12px;right:12px;width:auto;bottom:calc(var(--unten) + 76px);max-height:52dvh;padding:14px 16px}.ort{font-size:13px}.ort.gross{font-size:15px;padding:5px 8px}.gebiet{font-size:16px}.gebiet.g1{font-size:20px}.nachbar{font-size:15px}}
+@media(max-height:560px){#titel h1{font-size:34px}#titel p{margin-top:2px;font-size:15px}#wahl button{padding:60px 12px 10px;margin-top:52px;flex:0 0 210px}#wahl{display:flex;overflow-x:auto;touch-action:pan-x}#wahl img{top:-66px;width:200px}#wahl p{display:none}#knoepfe,#ebenen{flex-direction:row}#ebenen{top:calc(var(--oben) + 54px)}#knoepfe button+button,#ebenen button+button{border-top:0;border-left:1px solid var(--line)}#epoche{max-height:calc(100dvh - 110px);overflow:auto}#karte{max-height:calc(100dvh - 100px)}}
+@media(prefers-reduced-motion:reduce){*,:root{transition-duration:0s!important}}

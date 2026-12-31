@@ -1,0 +1,44 @@
+[
+ {
+  "id": "f", "name": "Frühzeit", "jahr": "um 900", "stand": 900,
+  "kurz": "Wald, so weit man sieht. Dazwischen slawische Dörfer und Burgwälle.",
+  "text": "Sachsen gibt es noch nicht. Slawische Stämme leben auf den fruchtbaren Böden an Elbe, Mulde und Spree. Fast alles andere ist Wald.",
+  "fakten": ["Das Erzgebirge ist ein fast menschenleerer Urwald, später „Miriquidi“ genannt.", "Seen gibt es kaum. Fast alle großen Gewässer im heutigen Sachsen haben Menschen angelegt.", "Aus dieser Zeit ist wenig überliefert. So könnte es gewesen sein."],
+  "gebiete": [["Chutizi", 12.42, 51.13], ["Daleminzier", 13.28, 51.31], ["Nisan", 13.86, 51.1], ["Milzener", 14.55, 51.27], ["Besunzane", 14.83, 51.05], ["Miriquidi", 13.0, 50.7, 1]],
+  "nachbarn": {"s": "Böhmen", "o": "", "n": "", "w": "Ostfränkisches\nReich"},
+  "wege": [["Weg nach Osten (vermutet)", "leipzig", "koellmichen", "gana", "loebsal", "ostro", "bautzen", "landeskrone"]]
+ },
+ {
+  "id": "m", "name": "Mittelalter", "jahr": "um 1200", "stand": 1207,
+  "kurz": "Burgen, Klöster, erste Städte. In Freiberg glänzt das Silber.",
+  "text": "Siedler roden den Wald, Markgrafen gründen Städte, Klöster legen Felder an. In Freiberg lockt das Silber, und auf den Handelsstraßen rollen Wagen quer durch Europa.",
+  "fakten": ["Zwei große Handelsstraßen kreuzen sich in Leipzig: Via Regia und Via Imperii.", "Mit „Sachsen“ meint man damals noch das Land weiter im Nordwesten. Hier liegt die Mark Meißen.", "Dresden ist noch ein kleiner Ort. Erst 1206 steht es in einer Urkunde."],
+  "gebiete": [["Osterland", 12.45, 51.12], ["Mark Meißen", 13.33, 51.38], ["Land Budissin", 14.5, 51.3], ["Pleißenland", 12.6, 50.84], ["Vogtland", 12.2, 50.42]],
+  "nachbarn": {"s": "Königreich Böhmen", "o": "Schlesien", "n": "", "w": "Thüringen"},
+  "wege": [["Via Regia", [12.13, 51.38], "leipzig", "grimma", "oschatz", "grossenhain", "kamenz", "bautzen", "goerlitz"], ["Via Imperii", "leipzig", [12.42, 51.09]], ["Via Imperii", [12.37, 50.83], "zwickau", "reichenbach", "plauen", [12.0, 50.38]], ["Frankenstraße", "zwickau", "chemnitz", "freiberg", "dresden", "bautzen"]]
+ },
+ {
+  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "stand": 1910,
+  "kurz": "Schornsteine, Eisenbahnen, Großstädte: Sachsen dampft.",
+  "text": "Das Königreich Sachsen gehört zu den am dichtesten besiedelten Ländern Europas. Webstühle, Kohle und Eisenbahnen haben aus kleinen Orten große Städte gemacht.",
+  "fakten": ["1839 ging zwischen Leipzig und Dresden die erste deutsche Ferneisenbahn in Betrieb.", "Der Norden und der Osten des heutigen Landes gehören damals zu Preußen.", "Leipzig und Dresden haben zusammen schon über eine Million Einwohner."],
+  "gebiete": [["Königreich Sachsen", 13.5, 50.96, 1], ["Preußen", 12.95, 51.6], ["Preußen", 14.62, 51.4]],
+  "nachbarn": {"s": "Österreich-Ungarn", "o": "Provinz Schlesien", "n": "Königreich Preußen", "w": "Thüringische\nStaaten"}
+ },
+ {
+  "id": "d", "name": "DDR", "jahr": "um 1980", "stand": 1981,
+  "kurz": "Plattenbau, Braunkohle, Trabant und drei Bezirke statt eines Landes.",
+  "text": "Seit 1952 gibt es kein Land Sachsen mehr, nur noch Bezirke. Neue Wohnungen entstehen aus fertigen Betonplatten. Strom und Wärme kommen aus der Braunkohle, und die hinterlässt tiefe Löcher.",
+  "fakten": ["Rund 60 Orte mussten allein südlich von Leipzig den Tagebauen weichen.", "Auf der gesperrten Autobahn hinter Bautzen stehen Hallen voller Getreide.", "Wer hier lebt, kann nicht frei wählen und nicht einfach in den Westen reisen."],
+  "gebiete": [["Bezirk Leipzig", 12.85, 51.32], ["Bezirk Dresden", 13.75, 51.24], ["Bezirk Karl-Marx-Stadt", 12.98, 50.71], ["Bezirk Cottbus", 14.38, 51.36]],
+  "nachbarn": {"s": "ČSSR", "o": "Volksrepublik Polen", "n": "Bezirk Cottbus", "w": "Bezirke Halle\nund Gera"}
+ },
+ {
+  "id": "g", "name": "Gegenwart", "jahr": "heute", "stand": 2026,
+  "kurz": "Badeseen statt Tagebau, Windräder, Autobahnen, Chipfabriken.",
+  "text": "Seit 1990 gibt es den Freistaat Sachsen wieder. Viele Schornsteine sind verschwunden, aus Tagebauen sind Seen geworden. Leipzig und Dresden wachsen, viele kleinere Orte schrumpfen.",
+  "fakten": ["Der Cospudener See war bis in die 1990er Jahre ein Tagebau. Seit 2000 kann man darin baden.", "Neue Autobahnen führen nach Prag, rund um Leipzig und von Chemnitz nach Norden.", "In Nochten, Reichwalde und Schleenhain wird noch Braunkohle abgebaut, höchstens bis 2038."],
+  "gebiete": [["Leipziger Land", 12.7, 51.22], ["Erzgebirge", 13.12, 50.68], ["Vogtland", 12.2, 50.42], ["Oberlausitz", 14.5, 51.27], ["Sächsische Schweiz", 14.15, 50.99], ["Elbland", 13.38, 51.26]],
+  "nachbarn": {"s": "Tschechien", "o": "Polen", "n": "Brandenburg", "w": "Thüringen und\nSachsen-Anhalt"}
+ }
+]

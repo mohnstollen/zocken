@@ -1,0 +1,44 @@
+// Rechnet mit der Landkarte: Höhen, Bewuchs, Orte. Ohne Grafik, damit die Tests sie auch benutzen können.
+export const HOCH = 3.4 / 1000; // Überhöhung: 1000 m Höhe entsprechen 3,4 Feldern (ein Feld = 2,5 km), also gut achtfach
+
+const rle = s => { const o = []; for (const [, n, c] of s.matchAll(/(\d*)(\D)/g)) for (let i = +(n || 1); i--;) o.push(c); return o; };
+/** Länge/Breite → Feld (UTM Zone 33, wie in werkzeug/karte.py) */
+export function feld(lon, lat) {
+  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2), p = lat * Math.PI / 180, l = (lon - 15) * Math.PI / 180, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p) ** 2, C = ep * c * c, A = l * c, n = a / Math.sqrt(1 - e2 * s * s);
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - 35 * e2 ** 3 / 3072 * Math.sin(6 * p));
+  const E = 500000 + k0 * n * (A + (1 - t + C) * A ** 3 / 6 + (5 - 18 * t + t * t + 72 * C - 58 * ep) * A ** 5 / 120), N = k0 * (M + n * Math.tan(p) * (A * A / 2 + (5 - t + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * t + t * t + 600 * C - 330 * ep) * A ** 6 / 720));
+  return [(E - 275000) / 2500, (5730000 - N) / 2500];
+}
+
+export class Karte {
+  constructor(d, orte) {
+    this.d = d; this.W = d.w; this.H = d.h; this.S = d.s; this.gw = d.w * d.s; this.gh = d.h * d.s; this.maske = rle(d.maske).map(c => c.charCodeAt(0) - 97); this.decke = Object.fromEntries(Object.entries(d.decke).map(([k, v]) => [k, rle(v)]));
+    this.orte = orte.map(o => { const [x, y] = feld(o.lon, o.lat); return { ...o, x, y }; }); const u = d.umriss; this.umriss = []; for (let i = 0; i < u.length; i += 2) this.umriss.push([u[i], u[i + 1]]);
+  }
+  /** Höhe über der Grundplatte in Feldmaß, genau auf den Dreiecken des Geländes */
+  hoehe(x, y) {
+    const S = this.S, w = this.gw + 1, u = Math.max(0, Math.min(this.gw - 1e-6, x * S)), v = Math.max(0, Math.min(this.gh - 1e-6, y * S)), i = u | 0, j = v | 0, a = u - i, b = v - j, h = this.d.hoehe, k = j * w + i, p = h[k], r = h[k + w + 1];
+    return ((b >= a ? p + b * (h[k + w] - p) + a * (r - h[k + w]) : p + a * (h[k + 1] - p) + b * (r - h[k + 1])) - 70) * HOCH;
+  }
+  meter(x, y) { return this.hoehe(x, y) / HOCH + 70; }
+  /** Bewuchs im halben Feld: w Wald, f offen, t Tagebau, . außerhalb */
+  grund(ep, x, y) {
+    const lies = (x, y) => { const i = Math.floor(x * this.S), j = Math.floor(y * this.S); return i < 0 || j < 0 || i >= this.gw || j >= this.gh ? '.' : this.decke[ep][j * this.gw + i]; };
+    const g = lies(x + 0.3 * Math.sin(y * 3.1 + x) + 0.16 * Math.sin(y * 7.7), y + 0.3 * Math.sin(x * 2.7 - y) + 0.16 * Math.sin(x * 8.3)); return g === '.' ? lies(x, y) : g; // leicht verbogen, damit Waldränder nicht am Raster kleben
+  }
+  innen(x, y) { let o = false; const u = this.umriss; for (let i = 0, j = u.length - 1; i < u.length; j = i++) { const [a, b] = u[i], [c, d] = u[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; }
+  seen(ep) { return this.d.see.filter(s => s.j <= ep.stand); }
+}
+
+/** Einwohnerzahl, die zur Epoche passt: [Jahr, Zahl] oder null */
+export function einwohner(o, ep) {
+  if (!o.pop || ep === 'f' || ep === 'm') return null; const j = Object.keys(o.pop).map(Number), z = { i: 1910, d: 1990, g: 2024 }[ep]; let b = null;
+  for (const k of j) if (Math.abs(k - z) <= (ep === 'g' ? 4 : 5) && (b === null || Math.abs(k - z) < Math.abs(b - z))) b = k; return b === null ? null : [b, o.pop[b]];
+}
+/** Größe einer Siedlung: Zahl der Häuschen und Radius in Feldern */
+export function groesse(o, ep) {
+  if (o.punkt) return { n: 0, r: 0.35 }; const bau = o.bau?.[ep] || ''; let n;
+  if (ep === 'f') n = o.id === 'meissen' ? 0 : bau.includes('dorf') ? 9 : 5; else if (ep === 'm') n = /mauer|silber/.test(bau) ? 16 : 8; else n = Math.max(5, Math.min(170, Math.round(Math.sqrt(einwohner(o, ep)?.[1] || 4000) * 0.21)));
+  return { n, r: Math.sqrt(n) * 0.19 };
+}
+export const name = (o, ep) => o.namen?.[ep] || o.name;
