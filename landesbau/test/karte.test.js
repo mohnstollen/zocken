@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Karte, einwohner, groesse, name, feld } from '../client/js/karte.js';
+import { Karte, einwohner, groesse, plaetze, name, feld } from '../client/js/karte.js';
 
 const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), D = lies('karte.json'), O = lies('orte.json'), E = lies('epochen.json'), K = new Karte(D, O), ort = id => K.orte.find(o => o.id === id), ep = id => E.find(e => e.id === id);
 
@@ -23,6 +23,11 @@ test('Jede Epoche ist vollständig', () => {
 test('Texte, Namen und Bauten gehören zu einer Epoche, in der es den Ort gibt', () => { for (const o of O) for (const k of ['text', 'bau', 'namen']) for (const e of Object.keys(o[k] || {})) assert.ok(o.ep.includes(e), `${o.id}.${k}.${e}`); });
 test('Kein Ort mit Stadtgeschichte erscheint vor seiner Zeit', () => { for (const o of O) if (o.erst && o.ep.includes('m')) assert.ok(o.erst[0] <= ep('m').stand, `${o.id} ${o.erst[0]}`); });
 test('Chemnitz heißt nur in der DDR Karl-Marx-Stadt', () => { const c = ort('chemnitz'); assert.deepEqual(E.map(e => c.ep.includes(e.id) && name(c, e.id)), [false, 'Chemnitz', 'Chemnitz', 'Karl-Marx-Stadt', 'Chemnitz']); });
+test('Bauwerke bleiben über die Epochen an ihrem Platz', () => {
+  const wo = (id, e, b) => { const p = plaetze(ort(id), e).bau.find(q => q.b === b); assert.ok(p, `${id} ${e} ${b}`); return [p.x, p.y, p.dreh]; }; assert.deepEqual(wo('chemnitz', 'd', 'marx'), wo('chemnitz', 'g', 'marx')); assert.deepEqual(wo('dresden', 'd', 'ruine'), wo('dresden', 'g', 'frauenkirche'));
+  for (const o of K.orte.filter(o => o.bau && !o.punkt)) { assert.deepEqual(plaetze(o, 'd').kirche, plaetze(o, 'g').kirche); for (const [a, b] of [['i', 'd'], ['d', 'g'], ['i', 'g']]) for (const p of plaetze(o, a).bau) for (const q of plaetze(o, b).bau) if (p.b === q.b) assert.deepEqual([p.x, p.y, p.dreh], [q.x, q.y, q.dreh], `${o.id} ${p.b}`); }
+});
+test('Plattenbaugebiete der DDR stehen auch in der Gegenwart', () => { for (const o of O) if (/platte/.test(o.bau?.d || '')) assert.match(o.bau.g || '', /platte/, o.id); });
 test('Einwohnerzahlen passen zur Epoche', () => {
   const l = ort('leipzig'); assert.equal(einwohner(l, 'f'), null); assert.equal(einwohner(l, 'm'), null); assert.deepEqual(einwohner(l, 'i'), [1910, 589850]); assert.deepEqual(einwohner(l, 'd'), [1990, 513580]); assert.ok(einwohner(l, 'g')[0] >= 2020);
   for (const e of ['i', 'd', 'g']) for (const o of K.orte) if (o.ep.includes(e) && !o.punkt && o.id + e !== 'moritzburgi') assert.ok(einwohner(o, e)?.[1] > 100, `${o.id} ${e}`); // Moritzburg 1910: im Ortsverzeichnis nur zusammen mit Eisenberg assert.ok(groesse(l, 'g').n > groesse(ort('wurzen'), 'g').n * 3);
