@@ -1,0 +1,172 @@
+// Gemeinsame Oberfläche der spielbaren Epochen: Leiste, Aufträge, Werkzeuge, Infoblatt, Ereignisse und Zeit.
+// Was nur eine Epoche betrifft (Regeln, Texte, Symbole, Infoblätter), liefert die abgeleitete Klasse.
+import { werkbilder } from '../bilder.js';
+import { feld } from '../karte.js';
+
+export const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => Math.round(n).toLocaleString('de-DE'), svg = (d, k = 'i') => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = { schloss: svg('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), pause: svg('<path d="M9 6v12M15 6v12"/>'), eins: svg('<path d="M9 6l8 6-8 6z" fill="currentColor"/>'), drei: svg('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z" fill="currentColor"/>'), menue: svg('<path d="M5 7h14M5 12h14M5 17h14"/>'), auf: svg('<path d="m6 15 6-6 6 6"/>'), haken: svg('<path d="M5 13l4.500 4.500L19 7"/>'), schild: svg('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>') };
+export const zeile = (n, v, k = '') => `<li class="${k}"><span>${n}</span><b>${v}</b></li>`, plus = v => (Math.round(v) >= 0 ? '+' : '−') + zahl(Math.abs(v));
+const MONAT = 2.2;
+
+export class Spiel {
+  /** m: { welt, karte, epoche, schilder, ende, neuerStand } und von der Epoche { R, AUFTRAEGE, EREIGNISSE, GEBIETE, GUT, IK, Welt, ablage } */
+  constructor(m) { Object.assign(this, m); this.auf = false; this.tempo = 1; this.uhr = 0; this.werk = null; this.blatt = null; this.ablage.verbinde(s => this.fremd(s)); }
+  get stand() { return this.st || this.ablage.lade(); }
+  get jahr() { return this.R.jahrzahl(this.stand.monat); }
+  preis(k, st) { return Object.entries(k).filter(([, n]) => n).map(([g, n]) => `<span class="p${st && st.gut[g] < n ? ' fehlt' : ''}">${this.IK[g]}${zahl(n)}</span>`).join(''); }
+  /** Beim Artifact liegt ein Stand von einem anderen Gerät: den neueren nehmen, bei zwei verschiedenen Ländern fragen */
+  fremd(s) {
+    const a = this.stand, nimm = () => { this.ablage.sichere(s); if (this.auf) { this.st = s; this.neuLaden(); } else { this.st = null; this.neuerStand?.(); } }; if (!a) return nimm(); if (a.id === s.id) return a.wann < s.wann ? nimm() : undefined; if (!this.auf) return a.wann < s.wann ? nimm() : undefined; if (s.monat < 6) return;
+    return new Promise(gut => this.dann(() => this.fenster(this.ANFANG.bild, 'Noch ein Land gefunden', `<p>Du hast schon ein Land, zuletzt gespielt auf einem anderen Gerät: ${this.R.datum(s.monat)}. Mit welchem willst du weiterspielen?</p>`, [[`Mit dem anderen (${this.R.datum(s.monat)})`, () => { nimm(); gut(); }], [`Mit diesem hier (${this.R.datum(a.monat)})`, () => gut(), { leise: true }]])));
+  }
+  aufbau() {
+    this.box = $('partie'); this.box.innerHTML = `<header id="leiste"><div id="gueter"></div><div id="zeile"><p id="datum"></p><div id="tempo" role="group" aria-label="Zeit">${[[0, 'Pause', I.pause], [1, 'Normal', I.eins], [3, 'Schnell', I.drei]].map(([t, n, i]) => `<button data-tempo="${t}" title="${n}" aria-label="${n}">${i}</button>`).join('')}</div><button id="menue" data-t="menue" title="Menü" aria-label="Menü">${I.menue}</button></div></header><section id="auftrag" aria-live="polite"></section><div id="meldungen" role="status"></div><aside id="blatt" hidden></aside><div id="werke" role="toolbar" aria-label="Bauen"></div><section id="bau" hidden></section><dialog id="fenster"></dialog>`;
+    this.box.onclick = e => this.klick(e); $('fenster').addEventListener('cancel', e => e.preventDefault()); this.werkfrei = 0; this.blatt = null;
+  }
+
+  // ---------- Anfang und Ende ----------
+  async start(neu) {
+    this.auf = true; this.aufbau(); const st0 = neu ? null : this.stand; this.land ||= new this.R.Land(this.karte, this.epoche); this.bilder ||= werkbilder(this.epoche.id); if (neu) this.st = null; this.st ||= st0 || this.R.neu(this.land); this.erst = !st0; this.box.hidden = false; document.body.classList.add('partie'); this.sw = new this.Welt(this.welt, this.land); this.sw.zeig(); this.neuLaden();
+    if (this.erst) { const [x, y] = feld(...this.ANFANG.lage); this.welt.flieg(x, y + 1, this.nah(this.ANFANG.nah)); this.begruessung(); this.ablage.sichere(this.st, true); } else { const m = this.st.blick || [46, 26, this.nah(30)]; this.welt.flieg(...m); }
+  }
+  neuLaden() { this.d = this.R.rechne(this.st, this.land); this.sw.zeichne(this.st, this.d, true); this.wahl(null); this.alles(); if (this.st.offen) this.ereignis(); }
+  verlasse() { this.merk(); this.auf = false; this.wahl(null); $('fenster').close(); this.box.hidden = true; document.body.classList.remove('partie', 'sucht', 'baut'); this.schliess(); this.sw.ende(); this.sw = null; this.welt.neu = true; }
+  merk(gleich) { const z = this.welt.ziel; this.st.blick = [+(z.x + this.welt.cx).toFixed(1), +(z.z + this.welt.cz).toFixed(1), Math.round(z.d)]; this.ablage.sichere(this.st, gleich); }
+  /** Kameraabstand, bei dem ein Feld gut mit dem Finger zu treffen ist */
+  nah(px = 42) { return Math.max(12, innerHeight / (0.4617 * px)); }
+  begruessung() { const a = this.ANFANG; this.fenster(a.bild, a.titel, `<p>${a.text}</p><ul class="schritte"><li><b>Unten</b> wählst du aus, was du bauen willst.</li><li>${a.tipp}</li><li><b>Oben</b> steht dein Auftrag. „Zeig mir“ bringt dich hin.</li></ul><p class="fein">Du kannst nicht verlieren. Der Spielstand wird von selbst gesichert.</p>`, [['Los geht’s', () => this.zeigMir()]]); }
+
+  // ---------- Handeln ----------
+  tu(a) {
+    const r = this.R.handle(this.st, this.land, a); if (r.fehler) { this.melde(r.fehler, 'schlecht'); return r; } this.frisch(); this.merk(); return r;
+  }
+  frisch() { const gebiete = this.d.orte.length; this.d = this.R.rechne(this.st, this.land); this.sw.verzug = this.d.orte.length > gebiete + 2 ? 1.6 : 0; this.sw.zeichne(this.st, this.d); this.sw.verzug = 0; this.hausstand = this.fass(); this.alles(); }
+  /** Fingerabdruck der sichtbaren Größe aller Orte: nur bei Änderung neu zeichnen */
+  fass() { return this.d.orte.map(o => this.R.haeuser(o.ew)).join() + this.st.gerodet.length + this.st.funde.length + this.st.sucher.length; }
+  tick(dt) {
+    this.sw.tick(dt); if ($('fenster').open || !this.tempo) return; this.uhr += dt * this.tempo; if (this.uhr < MONAT) return; this.uhr -= MONAT; const M = this.R.monat(this.st, this.land); this.d = this.R.rechne(this.st, this.land); const f = this.fass(); if (f !== this.hausstand && (this.st.monat % 4 === 0 || M.length)) { this.hausstand = f; this.sw.zeichne(this.st, this.d); this.schilder1(); }
+    this.leiste(); this.auftrag(); if (this.st.monat % 2 === 0) { this.werkzeuge(); if (this.blatt) this.zeigBlatt(this.blatt, true); this.kannAusbauen(); } if (this.st.monat % 3 === 0 || M.length) this.merk(); for (const m of M) this.meldung(m);
+  }
+  meldung(m) {
+    if (m.art === 'auftrag') { this.gefeiert(m.a); this.werkzeuge(); this.auftrag(true); this.schilder1(); } else if (m.art === 'sieg') this.sieg(); else if (m.art === 'ereignis') this.ereignis(); else if (m.art === 'fund') { if (this.werk) this.wahl(null); this.frisch(); this.geh(m.f); this.dann(() => this.fenster('mine', m.titel, `<p class="wissen">${h(m.text)}</p>`, [['Bergwerk bauen', () => this.fund(m.f)], ['Später', () => {}, { leise: true }]])); } else this.melde(m.text, m.art, m.f);
+  }
+  geh(f, px = 42) { const [x, y] = this.land.mitte(f); this.welt.flieg(x, y, Math.min(this.welt.ziel.d, this.nah(px))); }
+  melde(t, art = '', f) { const e = document.createElement(f === undefined ? 'p' : 'button'); e.className = art; e.textContent = t; if (f !== undefined) e.onclick = () => this.geh(f); const m = $('meldungen'); while (m.children.length > 1) m.firstChild.remove(); m.append(e); setTimeout(() => e.classList.add('weg2'), 5200 + t.length * 30); setTimeout(() => e.remove(), 5700 + t.length * 30); }
+
+  // ---------- Anzeigen ----------
+  alles() { this.leiste(); this.auftrag(true); this.werkzeuge(); this.schilder1(); if (this.blatt) this.zeigBlatt(this.blatt, true); }
+  leiste() {
+    const { st, d } = this, S = this.R.speicher(d); $('gueter').innerHTML = this.R.GUETER.map(g => `<button data-gut="${g}" class="${g !== this.R.KASSE && st.gut[g] >= S - 1 ? 'voll' : ''}${st.gut[g] < 5 && d.jahr[g] <= 0 ? ' leer' : ''}" aria-label="${this.GUT[g]}: ${zahl(st.gut[g])}, ${plus(d.jahr[g])} im Jahr">${this.IK[g]}<b>${zahl(Math.floor(st.gut[g]))}</b><small>${plus(d.jahr[g])}</small></button>`).join(''); $('datum').innerHTML = `<b>${this.R.datum(st.monat)}</b><span>${zahl(d.ew)} Menschen</span>`;
+    for (const b of $('tempo').children) b.setAttribute('aria-pressed', +b.dataset.tempo === this.tempo);
+  }
+  auftrag(neu) {
+    const { st, d } = this, a = this.AUFTRAEGE[st.auftrag], e = $('auftrag'); if (!a) { e.hidden = true; return; } e.hidden = false; const [i, n] = a.stand(st, d, this.land), v = Math.max(0, Math.min(i, n)); if (neu || e.dataset.a !== String(st.auftrag)) { e.dataset.a = st.auftrag; e.innerHTML = `<button class="kopf" data-t="auftrag"><span><small>Auftrag ${st.auftrag + 1} von ${this.AUFTRAEGE.length}</small><h2>${h(a.titel)}</h2></span>${I.auf}</button><div class="mehr"><p>${h(a.text)}</p></div><div class="fuss"><div class="balken"><i></i><span></span></div><button class="knopf rot" data-t="zeig">Zeig mir</button></div>`; }
+    e.querySelector('.balken i').style.width = v / n * 100 + '%'; e.querySelector('.balken span').textContent = `${zahl(v)} von ${zahl(n)}`; e.classList.toggle('zu', !!this.zu); e.querySelector('.kopf').setAttribute('aria-expanded', !this.zu);
+  }
+  werkzeuge() {
+    const { st } = this, e = $('werke'), x = e.scrollLeft, da = Object.keys(this.R.ART).filter(a => st.frei.includes(a)); const a = this.AUFTRAEGE[st.auftrag];
+    e.innerHTML = da.map(w => { const k = w === 'weg' ? null : this.R.kosten(st, w), ok = !k || this.R.reicht(st, k); return `<button data-werk="${w}" class="${ok ? '' : 'arm'}${a?.werkzeug === w ? ' dran' : ''}"><img src="${this.bilder[w] || ''}" alt=""><b>${h(this.R.ART[w].knopf || this.R.ART[w].name)}</b><span class="preis">${k ? this.preis(k, st) : 'je nach Länge'}</span></button>`; }).join(''); e.scrollLeft = x; if (this.werkfrei !== da.length) { if (this.werkfrei) e.lastElementChild.scrollIntoView({ inline: 'nearest', block: 'nearest' }); this.werkfrei = da.length; }
+  }
+  /** Namen auf der Karte */
+  schilder1() {
+    const { st, d, land } = this, S = this.schilder; S.leer(); this.kann = new Set(this.ausbaubar()); for (const o of d.orte) { const l = S.neu('ort' + (o.st ? ' gross' : '') + (this.kann.has(o.i) ? ' kann' : ''), o.name, { x: o.x, y: o.y, dy: 0.75 + this.R.radius(o) * 0.2, w: 1e5 + o.st * 5e4 + o.ew + (this.kann.has(o.i) ? 4e4 : 0), nah: this.sichtweit(o), o }); l.e.dataset.ort = o.i; }
+    for (const b of d.bauten) if (b.name) { const l = S.neu('ort punkt', b.name, { x: b.x, y: b.y, dy: 0.7, w: 5e4, nah: 60, o: b }); l.e.dataset.baut = b.i; }
+    for (const id of st.funde) { const e = land.erz.find(e => e.id === id), [x, y] = land.mitte(e.f), l = S.neu('ort fund', `${e.was}!`, { x, y, dy: 0.8, w: 9e5, nah: 999, o: e }); l.e.dataset.fund = e.f; }
+    this.GEBIETE.forEach((g, i) => { const [x, y] = feld(...g.schild); if (st.gebiete.includes(i)) { S.neu('gebiet', g.name, { x, y, dy: 0, w: 3e4, ab: 62, nah: 999 }); return; } const l = S.neu('schloss', '', { x, y, dy: 0, w: 8e5, nah: 999 }); l.e.innerHTML = `${I.schloss}<span>${h(g.name)}</span>`; l.e.dataset.gebiet = i; });
+    for (const o of st.orte) if (this.nennenswert(o) && !d.je.has(o.i)) S.neu('blass', o.name, { x: o.x, y: o.y, dy: 0, w: 2e3 + o.ew, nah: 110 }); const da = new Set(); for (const w of st.wege) if (w.n && !da.has(w.n) && d.handel.has(w.i)) { da.add(w.n); const i = Math.floor(w.l.length / 4) * 2; S.neu('strasse', w.n, { x: w.l[i], y: w.l[i + 1], dy: 0, w: 2e4, nah: 90 }); } S.fertig();
+  }
+  /** Bis zu welchem Kameraabstand ein Ortsname zu lesen ist */
+  sichtweit(o) { return o.st >= 2 ? 999 : o.st ? 130 : 46; }
+  nennenswert(o) { return o.st > 0; }
+  ausbaubar() { const { st, land, d } = this; return st.frei.includes('stadt') ? d.orte.filter(o => { const a = this.R.ausbau(st, land, d, o); return a && !a.grund && this.R.reicht(st, a.kosten); }).map(o => o.i) : []; }
+  kannAusbauen() { const n = this.ausbaubar(); if (n.length !== this.kann.size || n.some(i => !this.kann.has(i))) this.schilder1(); }
+
+  // ---------- Werkzeug wählen, Platz wählen, bauen ----------
+  wahl(w, von) {
+    this.werk = w; this.platz = null; this.von = von || null; this.sw?.leer(); $('bau').hidden = !w; $('werke').hidden = !!w; document.body.classList.toggle('baut', !!w); document.body.classList.toggle('sucht', !!w && w !== 'weg'); this.welt.neu = true; if (!w) { if (this.blatt) this.zeigBlatt(this.blatt, true); return; } this.schliess(); this.markiere(); this.bauleiste(); if (this.welt.ziel.d > this.nah(24)) this.welt.zoom(this.nah(w === 'weg' ? 24 : 38) / this.welt.ziel.d);
+  }
+  markiere() {
+    const { st, land, d, sw } = this, w = this.werk; sw.leer(); if (w === 'weg') { sw.felder(d.orte.filter(o => o !== this.von).map(o => [o.f, o.st ? 1 : 0.3])); if (this.von) sw.rahmen(this.von.f, '#1c3a4a'); this.umkreis(w); return; }
+    const L = []; for (let f = 0; f < land.drin.length; f++) if (land.drin[f] && !this.R.warumNicht(st, land, d, w, f)) L.push(f); this.gueltig = new Set(L); const g = this.guete(w); sw.felder(g ? g(L) : L.map(f => [f, 1])); this.umkreis(w);
+  }
+  // ---------- Was die Epoche beisteuert ----------
+  /** Bauplätze bewerten: Funktion [Feld, …] → [[Feld, 0–1], …] oder nichts */
+  guete() { return null; }
+  /** Einwirkung schon gebauter Anlagen zeigen */
+  umkreis() {}
+  /** Felder, die ein Bau oder Ort nutzt */
+  einzug() { return null; }
+  /** Text, wenn es für ein Werkzeug keinen Platz gibt */
+  nirgends() { return ''; }
+  /** Ziel für „Zeig mir“: ein Ort (mit blatt: true gleich mit Infoblatt) oder { gebiet }, das man erst gewinnen muss */
+  hin() { return null; }
+
+  bauleiste(grund) {
+    const { st, land, d } = this, w = this.werk, A = this.R.ART[w], e = $('bau'); let text = A.tipp, k = w === 'weg' ? null : this.R.kosten(st, w), ok = false, kopf = A.name;
+    if (w === 'weg') { if (this.plan) { const p = this.plan; kopf = `${this.von.name} – ${this.nach.name}`; if (p.grund) text = p.grund; else { k = p.kosten; ok = this.R.reicht(st, k); text = `${zahl(p.laenge * 2.5)} km${p.bruecken ? `, ${p.bruecken === 1 ? 'eine Brücke' : p.bruecken + ' Brücken'}` : ''}. ${this.wegtext(p)}`; } } else if (this.von) text = `Von ${this.von.name} nach … ${this.TEXT.zweiter}`; }
+    else if (this.platz !== null) { text = grund || this.R.vorschau(st, land, d, w, this.platz); ok = !grund && this.R.reicht(st, k); if (!grund && !ok) text += ' Dafür fehlt noch etwas.'; } else if (!this.gueltig.size) text = this.nirgends(w) || 'Im Moment passt das nirgends.'; else if (!this.R.reicht(st, k)) text = 'Dafür fehlt noch etwas. Tippe oben auf die Vorräte, um zu sehen, woher sie kommen.';
+    const bereit = w === 'weg' ? !!this.plan : this.platz !== null; e.innerHTML = `<img src="${this.bilder[w] || ''}" alt=""><div class="was"><h2>${h(kopf)}</h2><p class="${grund || w === 'weg' && this.plan?.grund ? 'nein' : ''}">${h(text)}</p>${k ? `<span class="preis">${this.preis(k, st)}</span>` : ''}</div><div class="tun"><button class="knopf" data-t="ab">${w === 'roden' && this.gerodet ? 'Fertig' : 'Zurück'}</button>${w === 'roden' ? '' : `<button class="knopf rot" data-t="bauen" ${bereit && ok ? '' : 'disabled'}>Bauen</button>`}</div>`;
+  }
+  tippFeld(p) {
+    const { st, land, d, sw } = this, w = this.werk; let f = Math.floor(p[1]) * land.W + Math.floor(p[0]); if (w === 'weg') return;
+    if (!this.gueltig.has(f)) { let b = 0.95; for (const g of land.um(f, 1)) if (this.gueltig.has(g)) { const [x, y] = land.mitte(g), e = Math.hypot(x - p[0], y - p[1]); if (e < b) { b = e; f = g; } } } const grund = this.R.warumNicht(st, land, d, w, f);
+    if (w === 'roden') { if (grund) return this.melde(grund, 'schlecht'); this.gerodet = true; const r = this.tu({ t: 'bau', art: 'roden', f }); if (!r.fehler) { this.schwebe(`+${this.R.ART.roden.gibt.holz}`, 'holz', f); this.markiere(); this.bauleiste(); } return; }
+    if (this.platz === f && !grund) return this.bauen(); this.platz = f; this.markiere(); if (land.drin[f]) { sw.vorschau(w, f); if (!grund) { const r = this.R.reichweite(w), [x, y] = land.mitte(f); if (r) sw.kreis(x, y, r, '#1c3a4a', 3); const e = this.einzug(w, f); if (e) sw.felder(e.map(t => [t, 1]), '#ffffff', '#ffffff', 0.38); } } this.bauleiste(grund);
+  }
+  tippOrt(o) { if (!this.von) { this.von = o; this.plan = null; } else if (this.von === o) { this.von = null; this.plan = null; } else { this.nach = o; this.plan = this.R.wegplan(this.st, this.land, this.d, this.von, o); } this.markiere(); if (this.plan?.l) this.sw.linie(this.plan.l, '#1c3a4a', 0.16, 4); this.bauleiste(); }
+  bauen() {
+    const w = this.werk; let r; if (w === 'weg') { r = this.tu({ t: 'weg', a: this.von.i, b: this.nach.i }); if (r.fehler) return; this.plan = null; this.wahl(null); return this.melde(this.TEXT.wegfertig, 'gut'); } const f = this.platz; r = this.tu({ t: 'bau', art: w, f }); if (r.fehler) return; this.wahl(null);
+    this.melde(this.fertig(w, r), 'gut');
+  }
+  schwebe(t, g, f) { const [x, y] = this.land.mitte(f), [a, b] = this.welt.bild(x, y, 0.5), e = document.createElement('div'); e.className = 'schwebe'; e.innerHTML = t + this.IK[g]; e.style.left = a + 'px'; e.style.top = b + 'px'; this.box.append(e); setTimeout(() => e.remove(), 1300); }
+
+  // ---------- Auf die Karte tippen ----------
+  /** x, y in Bildpunkten; luft: wie großzügig Orte getroffen werden */
+  tipp(x, y, luft) {
+    const o = this.ortBei(x, y, this.werk && this.werk !== 'weg' ? 0 : luft); if (this.werk === 'weg') { if (o && o.st !== undefined) this.tippOrt(o); return; } const p = this.sw.treffe(x, y); if (this.werk) { if (p) this.tippFeld(p); return; } if (o) return this.zeigBlatt(o.st === undefined ? { bau: o.i } : { ort: o.i });
+    if (!p) return this.schliess(); const f = Math.floor(p[1]) * this.land.W + Math.floor(p[0]); if (this.land.drin[f] && !this.d.mein(f)) return this.zeigBlatt({ gebiet: this.land.gebiet[f] }); const fund = this.st.funde.find(i => this.land.weit(this.land.erz.find(e => e.id === i).f, f) < 1); if (fund) return this.fund(this.land.erz.find(e => e.id === fund).f); this.schliess();
+  }
+  fund(f) { this.wahl('mine'); this.tippFeld(this.land.mitte(f)); }
+  ortBei(x, y, luft) { let b = null, bd = 1; for (const o of [...this.d.orte, ...this.d.bauten]) { const [a, c] = this.welt.bild(o.x, o.y, 0.1), r = (o.st === undefined ? 0.35 : this.R.radius(o)) * this.welt.h / (this.welt.jetzt.d * 0.4617) + luft, e = Math.hypot(a - x, (c - y) * 1.15) / r; if (e < bd) { bd = e; b = o; } } return b; }
+
+  // ---------- Infoblatt ----------
+  schliess() { document.body.classList.remove('info'); if (!this.blatt) return; this.blatt = null; $('blatt').hidden = true; if (!this.werk) this.sw.leer(); this.welt.neu = true; }
+  aktiv(l) { return !!l.o && (this.blatt?.ort === l.o.i && l.o.st !== undefined || this.von === l.o && !!l.o); }
+  zeigBlatt(b, still) {
+    const { st, land, d } = this, e = $('blatt'), roll = still ? e.scrollTop : 0; this.blatt = b; document.body.classList.add('info'); let t = '';
+    if (b.ort) { const o = d.orte.find(o => o.i === b.ort); if (!o) return this.schliess(); t = this.ortblatt(o, d.je.get(o.i)); if (!this.werk) { this.sw.leer(); const e = this.einzug('ort', o); if (e) this.sw.felder(e.map(f => [f, 1]), '#ffffff', '#ffffff', 0.3); this.sw.kreis(o.x, o.y, this.R.radius(o) + 0.3, '#1c3a4a'); }
+    } else if (b.bau) { const o = d.bauten.find(o => o.i === b.bau); if (!o) return this.schliess(); t = this.baublatt(o); if (!this.werk) { this.sw.leer(); const r = this.R.reichweite(o.art); if (r) this.sw.kreis(o.x, o.y, r, '#1c3a4a', 3); }
+    } else if (b.gebiet !== undefined) {
+      const g = this.GEBIETE[b.gebiet], p = this.R.gebietpreis(st), frei = st.frei.includes('gebiet'); t = `<h2>${h(g.name)}</h2><p class="sub">Gehört noch nicht zu deinem Land</p><p>${h(g.text)}</p>${frei && p ? `<ul class="werte">${zeile(this.TEXT.menschen, `${zahl(d.ew)} von ${zahl(p.ew)}`, d.ew < p.ew ? 'warn' : '')}</ul><div class="kauf"><h3>${h(g.art)}</h3><span class="preis">${this.preis({ [this.R.KASSE]: p[this.R.KASSE] }, st)}</span><button class="knopf rot" data-t="gebiet" ${d.ew >= p.ew && st.gut[this.R.KASSE] >= p[this.R.KASSE] ? '' : 'disabled'}>${this.TEXT.gebietknopf}</button></div>` : `<p class="fein">Erfülle zuerst deine Aufträge. Neue Gebiete kommen mit „${this.AUFTRAEGE.find(a => a.frei?.includes('gebiet') || a.gebiet)?.titel}“ dazu.</p>`}`; if (!this.werk) this.sw.leer();
+    } else if (b.gut) {
+      const g = b.gut, L = d.posten[g], p = this.R.KAUF[g], S = this.R.speicher(d); t = `<h2>${this.GUT[g]}</h2><p class="sub">${g === this.R.KASSE ? `${zahl(st.gut[g])} in der Kasse` : `${zahl(Math.floor(st.gut[g]))} im Speicher, Platz für ${zahl(S)}`}</p><ul class="werte">${L.map(([n, v]) => zeile(n, plus(v))).join('')}${zeile('Zusammen im Jahr', plus(d.jahr[g]), 'summe')}</ul><p class="fein">${this.GUTTEXT[g]}</p>${p && st.frei.includes('kauf') ? `<div class="rows">${this.R.MENGEN.map(n => `<button class="knopf" data-t="kauf" data-n="${n}" ${st.gut[this.R.KASSE] >= p * n / 20 && st.gut[g] + n <= S ? '' : 'disabled'}>${n} ${this.R.MENGEN[1] ? '' : this.GUT[g] + ' '}kaufen <span class="preis">${this.preis({ [this.R.KASSE]: p * n / 20 }, st)}</span></button>`).join('')}</div>` : ''}`; if (!this.werk) this.sw.leer();
+    }
+    e.innerHTML = `<button class="zu" data-t="zu" aria-label="Schließen">${I.x}</button>${t}`; e.hidden = false; e.scrollTop = roll; this.welt.neu = true; if (still) return; const o = b.ort ? d.orte.find(o => o.i === b.ort) : b.bau ? d.bauten.find(o => o.i === b.bau) : null; if (o) { const [x, y] = this.welt.bild(o.x, o.y), k = e.getBoundingClientRect(); if (x < 40 || x > innerWidth - 40 || y < 150 || x > k.left - 20 && x < k.right + 20 && y > k.top - 30) this.welt.flieg(o.x, o.y + (innerWidth < 700 ? this.welt.ziel.d * 0.12 : 0)); }
+  }
+
+  // ---------- Fenster ----------
+  fenster(bild, titel, html, knoepfe) { const f = $('fenster'); this.knoepfe = knoepfe.map(k => k[1]); f.innerHTML = `${bild && this.bilder[bild] ? `<img src="${this.bilder[bild]}" alt="">` : ''}<h2>${h(titel)}</h2>${html}<div class="tun">${knoepfe.map(([t, , o], i) => `<button class="knopf${o?.leise ? '' : ' rot'}" data-k="${i}" ${o?.aus ? 'disabled' : ''}>${h(t)}${o?.preis || ''}</button>`).join('')}</div>`; if (!f.open) f.showModal(); f.scrollTop = 0; }
+  schliessFenster() { $('fenster').close(); this.welt.neu = true; if (this.danach?.length) this.danach.shift()(); }
+  /** Fenster nacheinander zeigen, falls schon eines offen ist */
+  dann(fn) { if ($('fenster').open) (this.danach ||= []).push(fn); else fn(); }
+  gefeiert(i) { const a = this.AUFTRAEGE[i], n = (a.frei || []).filter(f => this.R.ART[f]).map(f => this.R.ART[f].name), l = Object.keys(a.lohn || {}).length; if (this.werk) this.wahl(null); this.zu = false; this.dann(() => this.fenster(a.bild || a.werkzeug || 'stadt', `Geschafft: ${a.titel}`, `${l ? `<p class="lohn">Belohnung <span class="preis">${this.preis(a.lohn)}</span></p>` : ''}${n.length ? `<p><b>Neu:</b> ${h(n.join(' und '))}</p>` : ''}${a.frei?.includes('kauf') ? `<p>${this.TEXT.kauf}</p>` : ''}<p class="wissen">${h(a.wissen)}</p>`, [['Weiter', () => {}]])); }
+  ereignis() { const o = this.st.offen, e = this.EREIGNISSE.find(e => e.id === o?.id); if (!e) return; const wahl = e.wahl(o); if (this.werk) this.wahl(null); this.dann(() => this.fenster(e.bild, e.titel(o), `<p>${h(e.text(o))}</p>${e.wissen ? `<p class="wissen">${h(e.wissen)}</p>` : ''}`, wahl.map((w, i) => [w.t, () => { const r = this.tu({ t: 'wahl', w: i }); if (!r.fehler && r.folge) this.melde(r.folge, 'gut'); }, { leise: i > 0, aus: w.kosten && !this.R.reicht(this.st, w.kosten), preis: w.kosten || w.gibt ? `<span class="preis">${w.kosten ? '<b>−</b>' + this.preis(w.kosten, this.st) : ''}${w.gibt && Object.values(w.gibt).every(v => v > 0) ? '<b>+</b>' + this.preis(w.gibt) : ''}</span>` : '' }]))); }
+  sieg() { this.dann(() => this.fenster('stadt', ...this.siegtext(), [['Weiterbauen', () => {}]])); }
+  menue() { this.fenster(null, 'Pause', `<div class="liste"><button class="knopf" data-m="chronik">Chronik</button><button class="knopf" data-m="ansehen">Karte und Epochen ansehen</button><button class="knopf" data-m="start">Zum Startbild</button><button class="knopf" data-m="neu">Neu anfangen</button></div><p class="fein">Dein Land ist gesichert. Du kannst die Seite jederzeit schließen und später weiterspielen.</p>`, [['Weiterspielen', () => {}]]); }
+  zeigMir() { const { st, land } = this, a = this.AUFTRAEGE[st.auftrag]; if (!a) return; const [w, ...p] = a.hin, W = this.welt; let z = null; if (w === 'ort') { const o = st.orte.find(o => o.k === p[0]); z = [o.x, o.y]; } if (w === 'lage') z = feld(...p); if (w === 'fund' && st.funde.length) { if (this.werk) this.wahl(null); this.fund(land.erz.find(e => e.id === st.funde[0]).f); return this.geh(this.platz); } const o = this.hin(w, ...p); if (o?.gebiet !== undefined) { if (this.werk) this.wahl(null); const [x, y] = feld(...this.GEBIETE[o.gebiet].schild); W.flieg(x, y, this.nah(15)); return this.zeigBlatt({ gebiet: o.gebiet }); } if (o?.blatt) { W.flieg(o.x, o.y, this.nah()); return this.zeigBlatt({ ort: o.i }); } if (o) z = [o.x, o.y];
+    if (a.werkzeug && st.frei.includes(a.werkzeug)) { this.gerodet = false; this.wahl(a.werkzeug); } if (z) W.flieg(z[0], z[1], this.nah(a.werkzeug === 'weg' ? 24 : 38)); else if (w === 'ganz' && !a.werkzeug) W.ganz(); if (innerWidth < 700 && a.werkzeug) { this.zu = true; this.auftrag(); } }
+
+  klick(e) {
+    const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+    if (s.k !== undefined) { const f = this.knoepfe[+s.k]; $('fenster').close(); f(); return $('fenster').open || this.schliessFenster(); } if (s.m) return this.menueWahl(s.m);
+    if (s.tempo) { this.tempo = +s.tempo; return this.leiste(); } if (s.gut) return this.blatt?.gut === s.gut ? this.schliess() : (this.werk && this.wahl(null), this.zeigBlatt({ gut: s.gut })); if (s.werk) { this.gerodet = false; if (innerWidth < 700) { this.zu = true; this.auftrag(); } return this.wahl(s.werk); }
+    ({ menue: () => this.menue(), auftrag: () => { this.zu = !this.zu; this.auftrag(); this.welt.neu = true; }, zeig: () => this.zeigMir(), ab: () => { this.plan = null; this.wahl(null); }, bauen: () => this.bauen(), zu: () => this.schliess(), wegvon: () => { const o = this.d.orte.find(o => o.i === this.blatt.ort); this.plan = null; this.wahl('weg', o); }, kauf: () => this.tu({ t: 'kauf', g: this.blatt.gut, n: +s.n }),
+      ausbau: () => { const i = this.blatt.ort, r = this.tu({ t: 'ausbau', i }); if (r.fehler) return; $('blatt').scrollTop = 0; this.melde(this.ausgebaut(r.ort), 'gut'); }, abriss: () => { this.tu({ t: 'abriss', i: this.blatt.bau }); this.schliess(); }, gebiet: () => { const g = this.blatt.gebiet, r = this.tu({ t: 'gebiet', g }); if (r.fehler) return; this.schliess(); const [x, y] = feld(...this.GEBIETE[g].schild); this.welt.flieg(x, y, Math.min(this.welt.weite(), this.nah(15))); this.melde(this.TEXT.gebietda(this.GEBIETE[g].name), 'gut'); } })[s.t]?.();
+  }
+  /** Antippen eines Schilds auf der Karte */
+  schild(s) { if (s.ort) { const o = this.d.orte.find(o => o.i === +s.ort); if (this.werk === 'weg') return this.tippOrt(o); if (this.werk) return; return this.zeigBlatt({ ort: +s.ort }); } if (s.baut && !this.werk) return this.zeigBlatt({ bau: +s.baut }); if (s.fund) return this.fund(+s.fund); if (s.gebiet && !this.werk) return this.zeigBlatt({ gebiet: +s.gebiet }); }
+  menueWahl(m) {
+    if (m === 'chronik') return this.fenster(null, 'Chronik', `<ol class="chronik">${[...this.st.chronik].reverse().map(([m, t]) => `<li><b>${this.R.datum(m)}</b> ${h(t)}</li>`).join('')}</ol>`, [['Zurück zum Spiel', () => {}]]); if (m === 'neu') return this.fenster(null, 'Neu anfangen?', '<p>Dein jetziges Land geht dabei verloren.</p>', [['Weiterspielen', () => {}], ['Neu anfangen', () => { this.sw.ende(); this.danach = []; this.start(true); }, { leise: true }]]); $('fenster').close(); this.ende(m);
+  }
+  taste(e) { if ($('fenster').open) return true; if (e.key === ' ') { e.preventDefault(); this.tempo = this.tempo ? 0 : 1; this.leiste(); return true; } if (e.key === 'Escape') { this.werk ? this.wahl(null) : this.blatt ? this.schliess() : this.menue(); return true; } const n = +e.key, w = n && $('werke').children[n - 1]; if (w && !this.werk) { this.wahl(w.dataset.werk); return true; } return false; }
+}

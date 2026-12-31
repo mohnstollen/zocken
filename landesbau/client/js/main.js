@@ -3,18 +3,19 @@ import { Karte, einwohner, name, feld } from './karte.js';
 import { Welt } from './welt.js';
 import { bilder } from './bilder.js';
 import { Schilder } from './schilder.js';
-import { Spiel } from './mittelalter/spiel.js';
+import { Mittelalter } from './mittelalter/spiel.js';
+import { Industriezeit } from './industrie/spiel.js';
 
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
 const PFAD = { f: 'fruehzeit', m: 'mittelalter', i: 'industriezeit', d: 'ddr', g: 'gegenwart' }, FLUSS = { Elbe: 'Elbe', 'Vereinigte Mulde': 'Mulde', 'Zwickauer Mulde': 'Zwickauer Mulde', 'Freiberger Mulde': 'Freiberger Mulde', Spree: 'Spree', 'Lausitzer Neiße': 'Neiße', 'Weiße Elster': 'Weiße Elster', Pleiße: 'Pleiße', Zschopau: 'Zschopau', 'Schwarze Elster': 'Schwarze Elster', 'Große Röder': 'Röder' };
-let EP, K, welt, schilder, partie, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
+let EP, K, welt, schilder, partie, partien, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
 
 const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
-  partie = new Spiel({ welt, karte: K, epoche: EP[1], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() });
+  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
@@ -27,15 +28,15 @@ function schub() {
 
 // ---------- Bedienfelder ----------
 function oberflaeche() {
-  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${e.id === 'm' ? ' rot' : ''}">${e.id === 'm' ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); setTimeout(() => $('wahl').querySelector('[data-e=m]').scrollIntoView({ inline: 'center', block: 'nearest' }));
+  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); setTimeout(() => $('wahl').querySelector('[data-e=m]').scrollIntoView({ inline: 'center', block: 'nearest' }));
   $('zeit').innerHTML = EP.map(e => `<button data-e="${e.id}"><b>${h(e.name)}</b>${h(e.jahr)}</button>`).join('');
   $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
   $('ebenen').innerHTML = [['orte', 'Orte', '<path d="M4 11 12 5l8 6v8H4zM10 19v-5h4v5"/>'], ['wege', 'Wege', '<path d="M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2"/>'], ['gebiete', 'Namen', '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>']].map(([a, t, d]) => `<button data-s="${a}" aria-pressed="true">${icon(d)}${t}</button>`).join('');
   addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.closest('#partie')) return; const d = b.dataset; if (partie.auf && b.closest('#labels')) return partie.schild(d);
-    if (b.closest('#wahl')) return d.e === 'm' ? spiele() : beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.o) return zeigeOrt(d.o);
+    if (b.closest('#wahl')) return partien[d.e] ? spiele(d.e) : beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.o) return zeigeOrt(d.o);
     if (d.s) { sicht[d.s] = !sicht[d.s]; b.setAttribute('aria-pressed', sicht[d.s]); welt.zeige(d.s, sicht[d.s]); welt.neu = true; return; }
-    ({ nah: () => welt.zoom(0.66), fern: () => welt.zoom(1.5), dreh: () => welt.dreh(Math.PI / 4), ganz: () => welt.ganz(), klapp: () => klapp(!$('epoche').classList.contains('zu')), menue, quellen, spiele, zu: () => schliesse(), ende: () => $('quellen').close(), hin: () => { const o = ort; if (o) welt.flieg(o.x, o.y, 20); } })[d.a]?.();
+    ({ nah: () => welt.zoom(0.66), fern: () => welt.zoom(1.5), dreh: () => welt.dreh(Math.PI / 4), ganz: () => welt.ganz(), klapp: () => klapp(!$('epoche').classList.contains('zu')), menue, quellen, spiele: () => spiele(ep.id), zu: () => schliesse(), ende: () => $('quellen').close(), hin: () => { const o = ort; if (o) welt.flieg(o.x, o.y, 20); } })[d.a]?.();
   });
   addEventListener('keydown', e => {
     if ($('quellen').open || !offen || partie.auf && partie.taste(e)) return; if (e.key === 'Escape') return ort ? schliesse() : menue(); const i = EP.indexOf(ep), z = welt.ziel, s = z.d * 0.08;
@@ -45,17 +46,17 @@ function oberflaeche() {
 }
 const ruck = (x, y) => { const z = welt.ziel, c = Math.cos(z.yaw), s = Math.sin(z.yaw); z.x += x * c + y * s; z.z += -x * s + y * c; welt.halt(); };
 const klapp = zu => { $('epoche').classList.toggle('zu', zu); $('epoche').querySelector('.kopf').setAttribute('aria-expanded', !zu); const ganz = Math.abs(welt.ziel.d - welt.weite()) < 1; schub(); if (ganz) welt.ganz(); };
-/** Das Mittelalter-Spiel starten oder fortsetzen */
-function spiele() { schliesse(); offen = true; document.body.classList.remove('start'); $('hud').hidden = true; $('blick').hidden = false; adresse(''); partie.start(); schub(); }
+/** Das Spiel einer Epoche starten oder fortsetzen */
+function spiele(id) { partie = partien[id]; schliesse(); offen = true; document.body.classList.remove('start'); $('hud').hidden = true; $('blick').hidden = false; adresse(''); partie.start(); schub(); }
 /** Vom Spiel zurück: zum Startbild oder in den Atlas */
-function zurueck(m) { partie.verlasse(); $('blick').hidden = true; schilder.leer(); ep = null; welt.setze(EP[1], true); if (m === 'ansehen') return beginne(EP[1]); ep = EP[1]; startknopf(); menue(); }
-function startknopf() { const s = partie.stand, b = $('wahl').querySelector('[data-e=m] .los'); if (b) b.textContent = s ? `Weiterspielen (${1200 + Math.floor(s.monat / 12)})` : 'Spielen'; }
+function zurueck(m) { partie.verlasse(); $('blick').hidden = true; schilder.leer(); ep = null; const e = partie.epoche; welt.setze(e, true); if (m === 'ansehen') return beginne(e); ep = e; startknopf(); menue(); }
+function startknopf() { for (const [id, p] of Object.entries(partien)) { const b = $('wahl').querySelector(`[data-e=${id}] .los`); if (b) b.textContent = p.stand ? `Weiterspielen (${p.jahr})` : 'Spielen'; } }
 const adresse = a => { try { history.replaceState(null, '', a || location.pathname + location.search); } catch { /* im Rahmen nicht erlaubt */ } };
 function beginne(e) { offen = true; document.body.classList.remove('start'); $('hud').hidden = false; sprung(e); welt.ganz(); }
 function menue() { offen = false; schliesse(); document.body.classList.add('start'); $('hud').hidden = true; schub(); welt.ganz(); $('wahl').querySelector(`[data-e=${ep.id}]`).focus({ preventScroll: true }); adresse(''); }
 function sprung(e) {
   const zu = ep ? $('epoche').classList.contains('zu') : innerWidth <= 600 || innerHeight <= 560; ep = e; welt.setze(e); for (const b of $('zeit').children) b.dataset.e === e.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
-  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button>${e.id === 'm' ? `<button class="knopf rot spielen" data-a="spiele">${partie.stand ? 'Weiterspielen' : 'Mittelalter spielen'}</button>` : ''}<div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button></div></div>`; klapp(zu);
+  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button>${partien[e.id] ? `<button class="knopf rot spielen" data-a="spiele">${partien[e.id].stand ? 'Weiterspielen' : `${h(e.name)} spielen`}</button>` : ''}<div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button></div></div>`; klapp(zu);
   if (location.hash !== '#' + PFAD[e.id]) adresse('#' + PFAD[e.id]);
   beschriften(); if (ort) { const o = welt.orte.find(o => o.id === ort.id); o ? zeigeOrt(o.id, true) : schliesse(); }
 }

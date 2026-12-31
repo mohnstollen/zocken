@@ -18,7 +18,7 @@
   "wege": [["Via Regia", [12.13, 51.38], "leipzig", "grimma", "oschatz", "grossenhain", "kamenz", "bautzen", "goerlitz"], ["Via Imperii", "leipzig", [12.42, 51.09]], ["Via Imperii", [12.37, 50.83], "zwickau", "reichenbach", "plauen", [12.0, 50.38]], ["Frankenstraße", "zwickau", "chemnitz", "freiberg", "dresden", "bautzen"]]
  },
  {
-  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "stand": 1910,
+  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "spiel": "1835 bis 1910", "stand": 1910,
   "kurz": "Schornsteine, Eisenbahnen, Großstädte: Sachsen dampft.",
   "text": "Das Königreich Sachsen gehört zu den am dichtesten besiedelten Ländern Europas. Webstühle, Kohle und Eisenbahnen haben aus kleinen Orten große Städte gemacht.",
   "fakten": ["1839 ging zwischen Leipzig und Dresden die erste deutsche Ferneisenbahn in Betrieb.", "Der Norden und der Osten des heutigen Landes gehören damals zu Preußen.", "Leipzig und Dresden haben zusammen schon über eine Million Einwohner."],
