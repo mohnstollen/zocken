@@ -1,0 +1,7 @@
+
+/* Web-Fassung: Einladen */
+#onBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:30}
+#onBtn[hidden],#onBox[hidden]{display:none}
+#onBox{position:fixed;right:14px;bottom:72px;z-index:31;width:min(400px,calc(100vw - 28px));max-height:calc(100vh - 100px);overflow:auto;box-sizing:border-box;padding:18px;display:grid;gap:12px;background:var(--tar2);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#onBox h2,#onBox p{margin:0}#onBox small{color:var(--dim)}#onBox input{width:100%;box-sizing:border-box}
+@media (max-width:900px){#ui{padding-bottom:80px}}

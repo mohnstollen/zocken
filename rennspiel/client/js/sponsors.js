@@ -1,7 +1,7 @@
 // Sponsoren zeichnen: für Banden, Autos und Menüs
 import { BUILTIN } from '/shared/sponsors.js';
 const imgs = new Map(); let own = [];
-const src = s => `/sponsors/${s.id}.${s.img}?v=${s.rev}`;
+const src = s => s.url || `/sponsors/${s.id}.${s.img}?v=${s.rev}`;
 export const setSponsors = S => { own = S?.list || []; };
 export const allSponsors = () => [...own, ...BUILTIN];
 export const sponsor = id => allSponsors().find(s => s.id === id);

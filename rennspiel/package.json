@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
+    "build:web": "node web/build.mjs",
     "test": "node --test test/*.test.js"
   },
   "engines": {
@@ -15,5 +16,8 @@
     "@fontsource/barlow-condensed": "^5.1.1",
     "three": "0.170.0",
     "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "peerjs": "1.5.5"
   }
 }

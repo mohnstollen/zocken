@@ -27,7 +27,7 @@ class App {
     switch (m.t) {
       case 'open': this.ui.offline(false); break;
       case 'closed': this.ui.offline(true); this.editor.failed(); this.endGame(); this.room = null; break;
-      case 'welcome': this.cfg = m.cfg; this.sponsors(m.cfg.sponsors); this.plugins.sync(m.cfg.plugins); this.records = m.records; { const p = store.get('profile'); if (p) this.net.send({ t: 'login', id: p }); if (this.rejoin) setTimeout(() => { this.net.send({ t: 'join', id: this.rejoin }); this.rejoin = null; }, 300); } this.ui.render(); break;
+      case 'welcome': this.cfg = m.cfg; this.sponsors(m.cfg.sponsors); this.plugins.sync(m.cfg.plugins); this.records = m.records; { const p = store.get(this.net.profileKey); if (p) this.net.send({ t: 'login', id: p }); if (this.rejoin) setTimeout(() => { this.net.send({ t: 'join', id: this.rejoin }); this.rejoin = null; }, 300); } this.ui.render(); break;
       case 'lobby': this.lobby = m; if (!this.room) this.ui.render(); break;
       case 'tracks': this.cfg.tracks = m.tracks; this.cfg.outline = m.outline; this.ui.render(); break;
       case 'sponsors': this.sponsors(m.sponsors); this.ui.render(); break;
@@ -38,8 +38,8 @@ class App {
       case 'sponsorSaved': this.ui.closeModal(); break;
       case 'workshopError': this.editor.failed(); break;
       case 'records': this.records = m.records; break;
-      case 'profile': this.profile = m.profile; store.set('profile', m.profile.id); this.ui.render(); break;
-      case 'kicked': this.profile = null; this.room = null; store.set('profile', null); this.endGame(); this.ui.view = null; this.ui.render(); this.ui.toast('Abgemeldet – Profil wird woanders benutzt oder wurde gelöscht.'); break;
+      case 'profile': this.profile = m.profile; store.set(this.net.profileKey, m.profile.id); this.ui.render(); break;
+      case 'kicked': this.profile = null; this.room = null; store.set(this.net.profileKey, null); this.endGame(); this.ui.view = null; this.ui.render(); this.ui.toast('Abgemeldet – Profil wird woanders benutzt oder wurde gelöscht.'); break;
       case 'toast': this.ui.toast(m.msg); break;
       case 'room': this.room = m; if (m.phase !== 'race' && live) this.endGame(); else live?.handle(m); this.ui.render(); break;
       case 'race': if (live && this.game.m.track === m.track && this.game.m.class === m.class && Math.abs(this.game.m.startAt - m.startAt) < 1) this.game.handle(m); else this.startGame(m); break;

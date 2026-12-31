@@ -121,7 +121,7 @@ export class UI {
   send(o) { this.app.net.send(o); }
   login(id) { this.send({ t: 'login', id }); }
   newProfile() { this.send({ t: 'profile', create: true, profile: { name: $('newname').value } }); }
-  logout() { this.send({ t: 'logout' }); try { localStorage.removeItem('ringfrei.profile'); } catch { /* egal */ } this.app.profile = null; this.view = null; this.render(); }
+  logout() { this.send({ t: 'logout' }); try { localStorage.removeItem('ringfrei.' + this.app.net.profileKey); } catch { /* egal */ } this.app.profile = null; this.view = null; this.render(); }
   delProfile() { this.ask('Profil wirklich löschen?', 'Löschen', () => this.send({ t: 'delProfile' })); }
   go(v) { this.view = v || null; if (v === 'garage') this.gc = this.app.room?.settings.class || this.gc || 'gt3'; if (v === 'records') this.rt = this.app.room?.settings.track || this.rt; this.render(); }
   gcls(c) { this.gc = c; this.render(); }

@@ -42,6 +42,20 @@ npm ci && npm start
 
 Der Pi berechnet nur KI, Regeln und Spielstände. Die Grafik rechnet das Gerät, auf dem gespielt wird. Ruckelt es, unter *Optionen → Grafik* „Niedrig“ wählen.
 
+## Im Browser spielen, ohne Raspberry Pi
+
+Die Web-Fassung braucht keinen Server und läuft auf GitHub Pages. Allein fährt man sofort los; Profile, Bestzeiten und eigene Strecken liegen im Browser.
+
+**Mit Freunden:** *Mit Freunden fahren → Einladung erstellen* und den Link verschicken. Der Browser des Gastgebers übernimmt die Rolle des Servers: Er muss offen bleiben, und das Gerät darf nicht einschlafen. Gäste fahren mit, können aber an Strecken, Sponsoren und Plugins des Gastgebers nichts ändern.
+
+Die Browser verbinden sich direkt miteinander (WebRTC) und sehen dabei gegenseitig ihre IP-Adresse. Nur den ersten Kontakt vermittelt der öffentliche Dienst [PeerJS](https://peerjs.com). In manchen Firmen- und Mobilfunknetzen kommt keine Verbindung zustande.
+
+```bash
+npm ci && npm run build:web -- ../../mohnstollen.github.io/ringfrei /ringfrei/
+```
+
+baut die Seite in den angegebenen Ordner. Der zweite Wert ist der Pfad, unter dem sie später erreichbar ist. Nach Änderungen am Spiel neu bauen und den Ordner committen.
+
 ## Steuerung
 
 | Aktion | Tastatur | Gamepad |
@@ -113,6 +127,7 @@ Für Fantasiestrecken gibt es den Editor. Die fertigen Strecken liegen in `track
 - `shared/` – Physik, Strecke und KI, von Server und Browser gemeinsam genutzt
 - `server/` – Webserver, Räume, Rennregeln, Speicher
 - `client/` – Darstellung (three.js), Ton, Eingabe, Menüs
+- `web/` – Web-Fassung: ersetzt Node im Browser, damit `server/` dort unverändert läuft; Einladungen
 - `plugins/` – mitgelieferte Plugins und Anleitung
 - `test/` – `npm test`
 
@@ -120,6 +135,6 @@ Das eigene Auto wird im Browser berechnet, damit es verzögerungsfrei reagiert. 
 
 ## Quellen
 
-Strecken, Gebäude und Landnutzung: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, ODbL. Die Dateien in `tracks/` sind davon abgeleitet und stehen ebenfalls unter der ODbL. Höhendaten: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/AWS). 3D: [three.js](https://threejs.org) (MIT). Schrift: Barlow Condensed (OFL).
+Strecken, Gebäude und Landnutzung: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, ODbL. Die Dateien in `tracks/` sind davon abgeleitet und stehen ebenfalls unter der ODbL. Höhendaten: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen/AWS). 3D: [three.js](https://threejs.org) (MIT). Online-Verbindung: [PeerJS](https://peerjs.com) (MIT). Schrift: Barlow Condensed (OFL).
 
 Die Autos sind an echte angelehnt, aber erfunden; nur der Trabant heißt wie sein Vorbild, ist hier aber eine stärkere Rennversion. Die mitgelieferten Sponsoren sind ausgedacht. Mit Herstellern oder Streckenbetreibern besteht keine Verbindung.

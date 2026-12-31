@@ -1,6 +1,6 @@
 // WebSocket mit Uhrenabgleich und automatischem Wiederverbinden
 export class Net {
-  constructor(on) { this.on = on; this.offset = 0; this.rtt = 99; this.best = 1e9; this.open(); setInterval(() => this.ping(), 2000); }
+  constructor(on) { this.on = on; this.profileKey = 'profile'; this.offset = 0; this.rtt = 99; this.best = 1e9; this.open(); setInterval(() => this.ping(), 2000); }
   open() {
     this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     this.ws.onopen = () => { this.best = 1e9; for (let i = 0; i < 6; i++) setTimeout(() => this.ping(), i * 120); this.on({ t: 'open' }); };
