@@ -36,6 +36,15 @@ export class Grund {
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
   bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o; }
 }
+/** Land mit Kohlerevieren: kohle ist eine Liste von Kreisen { name, lon, lat, r } aus inhalt.js */
+export class Revier extends Grund {
+  constructor(karte, gebiete, wald, kohle) {
+    super(karte, gebiete, wald); const n = this.W * this.H; this.kohle = new Int8Array(n).fill(-1); this.felder = kohle.map(e => { const [x, y] = feld(e.lon, e.lat); return { ...e, x, y }; });
+    for (let f = 0; f < n; f++) if (this.drin[f]) { const [x, y] = this.mitte(f); this.felder.forEach((e, i) => { if (Math.hypot(e.x - x, e.y - y) <= e.r) this.kohle[f] = i; }); }
+  }
+  /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
+  fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
+}
 export const laenge = l => { let s = 0; for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; };
 
 // ---------- Spielstand ----------
@@ -52,9 +61,10 @@ export function pruefeAuftrag(st, d, land, L, sag) {
   const a = L[st.auftrag]; if (!a) return; const [h, n] = a.stand(st, d, land); if (h < n) return;
   zahle(st, a.lohn || {}, 1); for (const f of a.frei || []) if (!st.frei.includes(f)) st.frei.push(f); st.auftrag++; notiz(st, `Geschafft: ${a.titel}`); sag('auftrag', a.titel, { a: st.auftrag - 1 }); if (st.auftrag === L.length) { st.sieg = st.monat; sag('sieg', ''); }
 }
-/** Von Zeit zu Zeit passiert etwas, aber nur, wenn man sich mindestens eine Antwort leisten kann */
+/** Von Zeit zu Zeit passiert etwas, aber nur, wenn man sich mindestens eine Antwort leisten kann. Ereignisse mit am: Monat haben ein festes Datum. */
 export function pruefeEreignis(st, d, land, L, sag) {
-  if (st.monat < st.naechst || st.offen) return; const da = L.filter(e => st.monat >= (e.ab || 0) && !(st.gesehen.slice(-5).includes(e.id))).map(e => [e, e.wann(st, d, land, () => zufall(st))]).filter(([e, w]) => w && e.wahl(w).some(x => !x.kosten || reicht(st, x.kosten)));
+  if (st.offen) return; const fest = L.find(e => st.monat >= e.am && !st.gesehen.includes(e.id) && (e.immer || st.monat < e.am + 24)); if (fest) { st.offen = { id: fest.id }; st.gesehen.push(fest.id); sag('ereignis', ''); return; }
+  if (st.monat < st.naechst) return; const da = L.filter(e => e.am === undefined && st.monat >= (e.ab || 0) && !(st.gesehen.slice(-5).includes(e.id))).map(e => [e, e.wann(st, d, land, () => zufall(st))]).filter(([e, w]) => w && e.wahl(w).some(x => !x.kosten || reicht(st, x.kosten)));
   if (da.length) { const [e, w] = da[Math.floor(zufall(st) * da.length)]; st.offen = { id: e.id, ...w }; st.gesehen.push(e.id); sag('ereignis', ''); } else st.naechst = st.monat + 6;
 }
 /** Antwort auf das offene Ereignis */
