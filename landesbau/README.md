@@ -1,10 +1,11 @@
 # Landesbau
 
-Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Das **Mittelalter** (ab 1200) ist spielbar. **Frühzeit** (um 900), **Industriezeit** (um 1910), **DDR** (um 1980) und **Gegenwart** kann man bisher ansehen, vergleichen und durch die Zeit springen.
+Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Zwei Epochen sind spielbar: das **Mittelalter** (ab 1200) und die **Industriezeit** (ab 1835). **Frühzeit** (um 900), **DDR** (um 1980) und **Gegenwart** kann man bisher ansehen. Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
 
-- 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen, danach geht es frei weiter
-- Wald roden, Dörfer und Städte gründen, Erz suchen, Handelswege, Burgen, Klöster und Mühlen bauen
-- Verlieren kann man nicht, der Spielstand sichert sich selbst
+- Mittelalter: Wald roden, Dörfer und Städte gründen, Erz suchen, Handelswege, Burgen, Klöster und Mühlen bauen. 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
+- Industriezeit: Eisenbahnen, Zechen, Webereien und Eisenwerke bauen, Städte mit Gaslicht, Wasser und Strom versorgen. 18 Aufträge führen von der ersten Strecke bis zu zwei Millionen Menschen.
+- Nach den Aufträgen geht es frei weiter
+- Verlieren kann man nicht, der Spielstand sichert sich selbst, für jede Epoche einzeln
 - Gelände, Flüsse, Seen und Grenze aus amtlichen Geodaten, Orte an ihrer echten Stelle
 - Städte wachsen mit ihrer Einwohnerzahl, Wälder, Wege, Tagebaue und Stauseen passen zur Epoche
 - Rund 90 Orte zum Antippen, mit kurzer Geschichte und Einwohnern von 1834 bis heute
@@ -42,6 +43,21 @@ Auf dem Startbild bei „Mittelalter“ auf **Spielen** tippen. Oben stehen die 
 | Was tun, wenn etwas fehlt? | Oben auf den Vorrat tippen. Dort steht, woher er kommt, und Händler verkaufen Nachschub. |
 | Wie wird das Land größer? | Auf einen Gebietsnamen mit Vorhängeschloss tippen. |
 
+## Die Industriezeit spielen
+
+Das Spiel beginnt im Sommer 1835 mit den Städten und Einwohnerzahlen von damals. Bedient wird es wie das Mittelalter. Für eine Eisenbahn tippt man nacheinander auf zwei Städte, rote Kreise zeigen, welche nah genug sind.
+
+| Frage | Antwort |
+| --- | --- |
+| Woher kommt Geld? | Fabriken, Fahrkarten und Steuern. Je mehr Menschen am selben Bahnnetz wohnen, desto mehr bringt jede Strecke. |
+| Wozu Kohle? | Fabriken, Züge und Öfen verbrauchen sie. Ist sie alle, laufen die Fabriken nur halb. Webereien am Fluss brauchen keine. |
+| Wo liegt Kohle? | In sechs Revieren, zum Beispiel bei Dresden, Zwickau und Borna. Das Werkzeug „Zeche“ zeigt sie. |
+| Warum wächst eine Stadt nicht? | Es fehlt Arbeit (Fabrik bauen), es fehlen Wohnungen (ausbauen), oder es gibt keine Bahn. Antippen zeigt es. |
+| Wie viele Fabriken passen an eine Stadt? | Das hängt von den Einwohnern ab. Mit jedem Ausbau schaffen die Fabriken mehr. |
+| Was bringen Schrebergärten und Talsperren? | Ohne sie wachsen Städte ab 25.000 Menschen nur halb so schnell. |
+
+## Spielstand
+
 Der Spielstand liegt im Browser des Geräts. Läuft die Seite als Claude-Artifact, liegt er zusätzlich dort und geht auf anderen Geräten weiter. Gemeinsam spielen geht noch nicht. Die Regeln kommen aber ohne Browser aus, damit später ein Server sie nutzen kann.
 
 ## Was stimmt und was geschätzt ist
@@ -62,7 +78,7 @@ Vereinfacht oder geschätzt sind:
 - **Bahnen um 1910 und 1980:** aus dem heutigen Netz abgeleitet, stillgelegte Strecken fehlen.
 - **Einwohner:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
 - **Umriss:** immer der heutige Freistaat. Um 1910 gehörten der Norden und der Osten zu Preußen.
-- **Spiel:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt.
+- **Spiel:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet.
 - **Höhen:** etwa achtfach übertrieben, sonst sähe man das Erzgebirge kaum.
 
 ## Ändern und erweitern
@@ -74,10 +90,12 @@ Vereinfacht oder geschätzt sind:
 | `client/karte/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt |
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
-| `client/js/mittelalter/regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
-| `client/js/mittelalter/inhalt.js` | Gebiete, Startorte, Erzfunde, Dorfnamen |
-| `client/js/mittelalter/auftraege.js`, `ereignisse.js` | Aufträge und Ereignisse mit ihren Texten |
-| `client/js/mittelalter/spiel.js`, `spielwelt.js` | Bedienung und Darstellung des Spiels |
+| `client/js/spiel/` | was beide Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Wegsuche und Aufträge (`kern.js`) |
+| `client/js/mittelalter/`, `client/js/industrie/` | je Epoche ein Ordner mit denselben Dateien: |
+| … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
+| … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde oder Kohlereviere |
+| … `auftraege.js`, `ereignisse.js` | Aufträge und Ereignisse mit ihren Texten |
+| … `spiel.js`, `welt.js` | Texte, Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |
 
 Neue Orte und Texte brauchen nur einen Eintrag in `orte.json`. Handelswege, Seen oder Tagebaue stehen in der fertigen Karte. Sie entstehen neu mit:
 
@@ -89,4 +107,4 @@ pip install numpy shapely rasterio pyproj
 python3 werkzeug/karte.py <Ordner-für-Rohdaten>
 ```
 
-Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Server und Spielregeln. Dabei spielt ein Probespieler das Mittelalter zweimal komplett durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist.
+Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Server und Spielregeln. Dabei spielt ein Probespieler beide Epochen je zweimal komplett durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist.
