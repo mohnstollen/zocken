@@ -3,7 +3,7 @@ import { GEBIETE, KOHLE, PRODUKT, WOHNRAUM, WOHNRAUM_SONST } from './inhalt.js';
 import { AUFTRAEGE } from './auftraege.js';
 import { EREIGNISSE, ZEITTAFEL } from './ereignisse.js';
 import { AB, am, jahrzahl } from './kalender.js';
-import { Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle } from '../spiel/kern.js';
+import { FERN, Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, wohntNah, zahle } from '../spiel/kern.js';
 export { AB, am, jahrzahl, klemme, laenge, reicht };
 
 export const GUETER = ['geld', 'kohle', 'beton', 'waren'], KASSE = 'geld', MONAT = 3, datum = m => `${jahreszeit(m + AB)} ${jahrzahl(m)}`;
@@ -11,8 +11,8 @@ export const STUFEN = ['Kleinstadt', 'Stadt mit Kaufhalle', 'Stadt mit Fernwärm
 /** Baukosten je Werkzeug; Straßen rechnen je Feld */
 export const ART = {
   neubau: { name: 'Neubaugebiet', knopf: 'Neubau', kosten: { geld: 25, beton: 40 }, kurz: 'neue Wohnungen', tipp: 'Tippe auf ein Feld am Rand einer Stadt.' },
-  betonwerk: { name: 'Betonwerk', kosten: { geld: 40 }, kurz: 'gießt fertige Wände', tipp: 'Tippe auf ein Feld in der Nähe einer Stadt.' },
-  betrieb: { name: 'Betrieb', kosten: { geld: 45, beton: 20 }, kurz: 'Waren für die Läden', tipp: 'Tippe auf ein Feld am Rand einer Stadt.' },
+  betonwerk: { name: 'Betonwerk', kosten: { geld: 40 }, kurz: 'gießt fertige Wände', tipp: 'Tippe auf ein Feld vor einer Stadt, mit Abstand zu den Häusern.' },
+  betrieb: { name: 'Betrieb', kosten: { geld: 45, beton: 20 }, kurz: 'Waren für die Läden', tipp: 'Tippe auf ein Feld vor einer Stadt, mit Abstand zu den Häusern.' },
   tagebau: { name: 'Tagebau', kosten: { geld: 60, beton: 10 }, kurz: 'fördert Braunkohle', tipp: 'Leuchtende Felder: Hier liegt Braunkohle. Nach 18 Jahren ist ein Feld leer.' },
   kraftwerk: { name: 'Kraftwerk', kosten: { geld: 110, beton: 60 }, kurz: 'Strom und Wärme', tipp: 'Tippe auf ein Feld. Der Kreis zeigt, wie weit der Strom reicht. Auf den hellen Feldern ist Rauch in der Luft.' },
   weg: { name: 'Fernstraße', knopf: 'Straße', kosten: { geld: 1.5, beton: 1 }, kurz: 'verbindet zwei Städte', tipp: 'Tippe auf die erste Stadt.' },
@@ -78,19 +78,23 @@ export const ort = (st, k) => st.orte.find(o => o.k === k);
 // ---------- Bauen ----------
 /** Jede weitere Anlage derselben Art kostet etwas mehr; leere Tagebaue zählen nicht mit */
 export function kosten(st, art) { const n = st.bauten.filter(b => b.art === art && !leer(st, b)).length, m = 1 + ({ neubau: 0.025, betrieb: 0.11, betonwerk: 0.12, tagebau: 0.1 }[art] || 0.08) * n; return Object.fromEntries(Object.entries(ART[art].kosten).map(([g, k]) => [g, Math.round(k * m)])); }
-const rand = (o, art) => Math.max(1.6, radius(o) + (art === 'neubau' ? 1.5 : 0.9));
+/** Was Lärm und Rauch macht, braucht Abstand zu Wohnhäusern */
+export const INDUSTRIE = /betonwerk|betrieb|tagebau|kraftwerk/;
+const rand = (o, art) => art === 'neubau' ? Math.max(1.6, radius(o) + 1.5) : art === 'betrieb' ? radius(o) + FERN : art === 'tagebau' ? 9 : Math.max(NAH, radius(o) + FERN);
 /** Die Stadt, zu der ein Bau auf diesem Feld gehört. Betriebe brauchen freie Arbeiter, ein Neubau kommt zuerst der Stadt zugute, die Wohnungen braucht. */
 export function stadtBei(land, d, art, f) {
-  const [x, y] = land.mitte(f); let b = null, bd = 1e9; for (const o of d.orte) { const e = Math.hypot(o.x - x, o.y - y), j = d.je.get(o.i); if (e > (STAEDTISCH.test(art) ? rand(o, art) : art === 'tagebau' ? 9 : NAH) || STAEDTISCH.test(art) && e < radius(o) - 0.6 || art === 'betrieb' && j.fabriken >= j.max) continue; const w = !STAEDTISCH.test(art) ? e - radius(o) / 2 : e / Math.max(1, radius(o)) - (art === 'neubau' && j.wohnen < o.ew ? 0.6 : 0); if (w < bd) { bd = w; b = o; } } return b;
+  const [x, y] = land.mitte(f); let b = null, bd = 1e9; for (const o of d.orte) { const e = Math.hypot(o.x - x, o.y - y), j = d.je.get(o.i); if (e > rand(o, art) || STAEDTISCH.test(art) && e < radius(o) - 0.6 || art === 'betrieb' && j.fabriken >= j.max) continue; const w = art === 'neubau' ? e / Math.max(1, radius(o)) - (j.wohnen < o.ew ? 0.6 : 0) : e - radius(o) + (art === 'betrieb' ? 1.5 * j.fabriken / j.max : 0); if (w < bd) { bd = w; b = o; } } return b;
 }
 const aufStrasse = (st, [x, y]) => st.wege.some(({ l }) => { for (let i = 0; i + 3 < l.length; i += 2) { const a = l[i + 2] - l[i], b = l[i + 3] - l[i + 1], t = klemme(((x - l[i]) * a + (y - l[i + 1]) * b) / (a * a + b * b || 1), 0, 1); if (Math.hypot(l[i] + a * t - x, l[i + 1] + b * t - y) < 0.5) return true; } return false; });
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
   if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Hier planst du noch nicht.'; const da = d.voll.get(f);
   if (art === 'see') return da?.art !== 'tagebau' ? 'Ein Badesee entsteht nur in einem leeren Tagebau.' : leer(st, da) ? null : `Hier wird noch Kohle gefördert, etwa ${Math.ceil((DAUER - st.monat + da.neu) / 12)} Jahre lang.`; if (da) return 'Hier steht schon etwas.';
+  if (INDUSTRIE.test(art) && (art !== 'tagebau' || land.kohle[f] >= 0)) { const n = wohntNah(land, st.orte, radius, f, st.bauten.filter(b => b.art === 'neubau')); if (n) return n; }
+  if (art === 'neubau' && st.bauten.some(b => INDUSTRIE.test(b.art) && !leer(st, b) && land.weit(b.f, f) < 2)) return 'Zu nah an einer Industrieanlage. Zwischen Wohnungen und Industrie bleibt ein Feld frei.';
   if (art === 'tagebau') return land.kohle[f] < 0 ? 'Hier liegt keine Kohle.' : aufStrasse(st, land.mitte(f)) ? 'Hier führt eine Fernstraße entlang.' : null; if (art === 'talsperre') return !land.fluss[f] || land.hoch[f] < 290 ? 'Eine Talsperre braucht einen Fluss im Bergland.' : st.bauten.some(b => b.art === 'talsperre' && land.weit(b.f, f) < 5) ? 'Zu nah an der nächsten Talsperre.' : null;
   if (art === 'kraftwerk') return st.bauten.some(b => b.art === 'kraftwerk' && land.weit(b.f, f) < 6) ? 'Zu nah am nächsten Kraftwerk.' : null; if (art === 'kultur') return d.wald(f) ? 'Hier steht Wald.' : d.orte.some(o => land.weit(o.f, f) <= WEITE.kultur) ? null : 'Zu weit weg von der nächsten Stadt.';
-  if (stadtBei(land, d, art, f)) return art === 'betonwerk' && d.wald(f) ? 'Hier steht Wald.' : null; if (!STAEDTISCH.test(art)) return 'Zu weit weg von der nächsten Stadt.'; const [x, y] = land.mitte(f), o = d.orte.find(o => Math.hypot(o.x - x, o.y - y) <= rand(o, art)); return o && Math.hypot(o.x - x, o.y - y) < radius(o) - 0.6 ? 'Mitten in der Stadt ist kein Platz. Baue am Rand.' : o ? `${o.name} hat nicht genug Arbeiter für noch einen Betrieb.` : art === 'neubau' ? 'Neubaugebiete liegen am Rand einer Stadt.' : 'Betriebe stehen am Rand einer Stadt.';
+  if (stadtBei(land, d, art, f)) return art === 'betonwerk' && d.wald(f) ? 'Hier steht Wald.' : null; if (!STAEDTISCH.test(art)) return 'Zu weit weg von der nächsten Stadt.'; const [x, y] = land.mitte(f), o = d.orte.find(o => Math.hypot(o.x - x, o.y - y) <= rand(o, art)); return o && Math.hypot(o.x - x, o.y - y) < radius(o) - 0.6 ? 'Mitten in der Stadt ist kein Platz. Baue am Rand.' : o ? `${o.name} hat nicht genug Arbeiter für noch einen Betrieb.` : art === 'neubau' ? 'Neubaugebiete liegen am Rand einer Stadt.' : 'Zu weit weg von der nächsten Stadt.';
 }
 const tsd = n => (Math.round(n / 100) * 100).toLocaleString('de-DE');
 /** Kurze Vorschau, was ein Bau hier bringt */

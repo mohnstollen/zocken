@@ -115,8 +115,10 @@ function treffer(x, y, luft) { let best = null, bd = 1; for (const o of welt.ort
 // ---------- Bildschleife ----------
 let zuletzt = 0, langsam = 0, stufe = 0;
 function bild(t) {
-  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t; if (partie.auf) partie.tick(dt); if (welt.tick(dt) && offen) stelle();
-  if (welt.lage.rein >= 1 && stufe < 2) { langsam = dt > 0.045 ? langsam + 1 : Math.max(0, langsam - 1); if (langsam > 40) { langsam = 0; stufe++; welt.r.setPixelRatio(Math.max(0.75, welt.r.getPixelRatio() * 0.7)); welt.r.setSize(welt.w, welt.h, false); } } // schwache Geräte: gröber zeichnen
+  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t;
+  // Schwache Geräte: gröber zeichnen. Das muss vor dem Zeichnen geschehen, denn setSize leert das Bild.
+  if (welt.lage.rein >= 1 && stufe < 2) { langsam = dt > 0.045 ? langsam + 1 : Math.max(0, langsam - 1); if (langsam > 40) { langsam = 0; stufe++; welt.r.setPixelRatio(Math.max(0.75, welt.r.getPixelRatio() * 0.7)); welt.r.setSize(welt.w, welt.h, false); } }
+  if (partie.auf) partie.tick(dt); if (welt.tick(dt) && offen) stelle();
 }
 globalThis.landesbau = { get welt() { return welt; }, get ep() { return ep; }, get partie() { return partie; }, zeigeOrt, sprung: id => sprung(EP.find(e => e.id === id)) };
 los().catch(e => { console.error(e); const l = $('laden') || document.body.appendChild(document.createElement('p')); l.id = 'laden'; l.textContent = /WebGL/i.test(e.message) ? 'Dieser Browser kann keine 3D-Grafik zeigen. Bitte ein anderes Gerät oder einen anderen Browser nehmen.' : 'Die Karte ließ sich nicht laden. Bitte die Seite neu öffnen.'; });

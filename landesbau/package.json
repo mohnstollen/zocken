@@ -1,6 +1,6 @@
 {
   "name": "landesbau",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "Aufbauspiel auf einer 3D-Landkarte von Sachsen: Mittelalter, Industriezeit, DDR und Gegenwart spielbar, Frühzeit zum Ansehen",
   "type": "module",

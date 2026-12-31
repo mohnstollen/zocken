@@ -13,9 +13,9 @@ export const SCHAETZUNG = { goerlitz: 12000, torgau: 6500, eilenburg: 6000, deli
 export const WAHRZEICHEN = [['moritzburg', 'schloss'], ['koenigstein', 'festung'], ['bastei', 'felsen']];
 export const KOHLE = [
   { name: 'Plauenscher Grund', was: 'Steinkohle', lon: 13.64, lat: 50.99, r: 1.8, text: 'Im Tal der Weißeritz vor Dresden. Aus den Grubenorten wurde 1921 die Stadt Freital.' },
-  { name: 'Zwickauer Revier', was: 'Steinkohle', lon: 12.51, lat: 50.71, r: 2, text: 'Hier ist Bergbau auf Kohle seit 1348 belegt. Im großen Stil ging es erst mit Dampfmaschinen.' },
-  { name: 'Lugau und Oelsnitz', was: 'Steinkohle', lon: 12.73, lat: 50.73, r: 1.8, text: 'Von dieser Kohle wusste man lange nichts. Erst im 19. Jahrhundert wurde sie entdeckt.' },
-  { name: 'Borna', was: 'Braunkohle', lon: 12.49, lat: 51.13, r: 2, text: 'Braunkohle heizt schwächer als Steinkohle, liegt dafür aber dicht unter der Erde.' },
-  { name: 'Zittauer Becken', was: 'Braunkohle', lon: 14.8, lat: 50.885, r: 1.5, text: 'Braunkohle heizt schwächer als Steinkohle, liegt dafür aber dicht unter der Erde.' },
-  { name: 'Muskauer Heide', was: 'Braunkohle', lon: 14.65, lat: 51.5, r: 2, text: 'Hier kommt beides zusammen: Kohle für die Öfen und Sand für die Glashütten.' },
+  { name: 'Zwickauer Revier', was: 'Steinkohle', lon: 12.51, lat: 50.71, r: 3.2, text: 'Hier ist Bergbau auf Kohle seit 1348 belegt. Im großen Stil ging es erst mit Dampfmaschinen.' },
+  { name: 'Lugau und Oelsnitz', was: 'Steinkohle', lon: 12.73, lat: 50.73, r: 2.4, text: 'Von dieser Kohle wusste man lange nichts. Erst im 19. Jahrhundert wurde sie entdeckt.' },
+  { name: 'Borna', was: 'Braunkohle', lon: 12.49, lat: 51.13, r: 3.4, text: 'Braunkohle heizt schwächer als Steinkohle, liegt dafür aber dicht unter der Erde.' },
+  { name: 'Zittauer Becken', was: 'Braunkohle', lon: 14.8, lat: 50.885, r: 3.2, text: 'Braunkohle heizt schwächer als Steinkohle, liegt dafür aber dicht unter der Erde.' },
+  { name: 'Muskauer Heide', was: 'Braunkohle', lon: 14.65, lat: 51.5, r: 3.4, text: 'Hier kommt beides zusammen: Kohle für die Öfen und Sand für die Glashütten.' },
 ];

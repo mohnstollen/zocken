@@ -2,7 +2,7 @@
 import { rng } from '../kit.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
 import { WAHRZEICHEN, WOHNRAUM } from './inhalt.js';
-import { AB, am, haeuser, leer, radius } from './regeln.js';
+import { AB, INDUSTRIE, am, haeuser, leer, radius } from './regeln.js';
 
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /betrieb|neubau/, TRABI = am(1957, 11), DIESEL = am(1967, 1), AUTOBAHN = am(1972, 1), KOPF = am(1971, 10);
 export class DDRwelt extends Spielwelt {
@@ -16,7 +16,7 @@ export class DDRwelt extends Spielwelt {
     const { k, d, l, st } = this, bau = d.bauten.map(b => { const [x, y, rot] = this.platz(b.art, b.f, b); return { b, x, y, rot }; }), wasser = this.nass ||= k.d.fluss.filter(f => f.b >= 3), fluss = (x, y, r) => wasser.some(f => { for (let i = 0; i + 1 < f.l.length; i += 2) if (Math.abs(f.l[i] - x) < r && Math.hypot(f.l[i] - x, f.l[i + 1] - y) < r) return true; return false; });
     const an = (x, y, rot, m, u, h, v, ton, gr) => { const c = Math.cos(rot), t = Math.sin(rot); rauch.push([x + (u * c + v * t) * m, Y(x, y) + h * m, y + (-u * t + v * c) * m, ton, gr * 0.75, 7]); };
     for (const o of d.orte) {
-      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), belegt = [], fest = [[o.k === 'dresden' ? 'ruine' : o.k === 'meissen' ? 'dom' : o.k === 'schellenberg' || o.k === 'muskau' ? 'schloss' : 'kirche', o.ew > 30000 && !/dresden|meissen/.test(o.k) ? 1.25 : 0.85]]; for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1) belegt.push([b.x, b.y, 0.42]);
+      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), belegt = [], fest = [[o.k === 'dresden' ? 'ruine' : o.k === 'meissen' ? 'dom' : o.k === 'schellenberg' || o.k === 'muskau' ? 'schloss' : 'kirche', o.ew > 30000 && !/dresden|meissen/.test(o.k) ? 1.25 : 0.85]]; for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1.5) belegt.push([b.x, b.y, INDUSTRIE.test(b.b.art) && !leer(st, b.b) ? 0.95 : 0.42, 1]);
       if (o.k === 'chemnitz' && st.monat >= KOPF) fest.push(['marx', 0.8]); if (o.st >= 1) fest.push(['kaufhalle', 1]); if (o.st >= 2) fest.push(['heizwerk', 1.1]); if (o.st >= 3) fest.push([o.k === 'leipzig' ? 'uniriese' : 'kulturpalast', o.k === 'leipzig' ? 1 : 0.85]); if (o.k === 'leipzig') fest.push(['voelki', 0.8]);
       if (st.monat < 60 && WOHNRAUM[o.k] <= 0.7 && o.ew > 5e4) for (let i = 0; i < 2 + (o.ew > 2e5); i++) fest.push(['ruine', 0.62]);
       fest.forEach(([b, s], i) => { const a = o.x + i * 2.3, e = b === 'heizwerk' || b === 'voelki' ? r * 0.92 : b === 'ruine' && i ? r * 0.66 : i ? Math.min(0.7, r * 0.62) : 0; let x = o.x + Math.cos(a) * e, y = o.y + Math.sin(a) * e; if (!k.innen(x, y)) { x = o.x * 2 - x; y = o.y * 2 - y; } belegt.push([x, y, { kirche: 0.24 * s, kaufhalle: 0.25, heizwerk: 0.24, uniriese: 0.2, marx: 0.24, voelki: 0.26 }[b] || 0.4 * s]); setz(`${o.i}b${b}${i}`, b, 0, x, y, b === 'marx' ? 0.35 : 0.35 + i, s); if (b === 'heizwerk') an(x, y, 0.35 + i, 0.33, 0.48, 1.95, -0.12, 0.55, 0.6); });

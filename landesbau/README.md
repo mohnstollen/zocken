@@ -55,6 +55,7 @@ Das Spiel beginnt im Sommer 1835 mit den Städten und Einwohnerzahlen von damals
 | Wozu Kohle? | Fabriken, Züge und Öfen verbrauchen sie. Ist sie alle, laufen die Fabriken nur halb. Webereien am Fluss brauchen keine. |
 | Wo liegt Kohle? | In sechs Revieren, zum Beispiel bei Dresden, Zwickau und Borna. Das Werkzeug „Zeche“ zeigt sie. |
 | Warum wächst eine Stadt nicht? | Es fehlt Arbeit (Fabrik bauen), es fehlen Wohnungen (ausbauen), oder es gibt keine Bahn. Antippen zeigt es. |
+| Wo dürfen Fabriken stehen? | Vor der Stadt. Zwischen Wohnhäusern und Fabriken, Zechen, Ziegeleien oder E-Werken bleibt immer ein Feld frei. |
 | Wie viele Fabriken passen an eine Stadt? | Das hängt von den Einwohnern ab. Mit jedem Ausbau schaffen die Fabriken mehr. |
 | Was bringen Schrebergärten und Talsperren? | Ohne sie wachsen Städte ab 25.000 Menschen nur halb so schnell. |
 
@@ -69,6 +70,7 @@ Das Spiel beginnt im Sommer 1952 im Bezirk Leipzig, mit den Einwohnerzahlen von 
 | Woher kommt Geld? | Aus Betrieben und Abgaben. Mieten bringen nichts ein. Waren, die nicht mehr ins Lager passen, werden verkauft. |
 | Woher kommt Kohle? | Aus Tagebauen. Jeder kostet ein Dorf und ist nach 18 Jahren leer. Danach kann ein Badesee daraus werden. |
 | Wozu ein Kraftwerk? | Betriebe im Umkreis schaffen ein Drittel mehr, und nur dort gibt es Fernwärme. Der Rauch stört Städte in der Nähe. |
+| Wo darf Industrie stehen? | Mindestens ein Feld entfernt von Städten und Neubaugebieten. Umgekehrt entsteht auch kein Neubaugebiet neben einem Betrieb, Betonwerk, Tagebau oder Kraftwerk. |
 | Wie bekommt man weitere Bezirke? | Genug Menschen in neuen Wohnungen unterbringen, dann auf einen Namen mit Vorhängeschloss tippen. |
 | Was tun, wenn alle Aufträge vor 1989 fertig sind? | Weiterbauen oder die Zeit mit „Schnell“ vorlaufen lassen. |
 
@@ -80,6 +82,7 @@ Das Spiel beginnt im Herbst 1990 in der Region Leipzig, mit den Einwohnerzahlen 
 | --- | --- |
 | Was macht zufrieden? | Vor allem Arbeit, dann sanierte Häuser, etwas für die Freizeit, saubere Luft und eine Autobahn. Stadt antippen zeigt, was fehlt. |
 | Warum schrumpfen Städte? | Die alten Fabriken schließen in den ersten vier Jahren. Ohne neue Gewerbeparks und Fabriken ziehen die Menschen fort. |
+| Wo entstehen Gewerbeparks und Fabriken? | Vor der Stadt, mit einem Feld Abstand zu den Häusern. Nur was 1990 schon da war, steht manchmal näher. |
 | Woher kommt Wissen? | Aus Forschungsinstituten. Moderne Fabriken, Wind- und Solarparks und schnelles Internet brauchen es. |
 | Wie entsteht ein Badesee? | Auf einen stillgelegten Tagebau tippen. Er bekommt den Namen des Sees, der heute dort liegt. |
 | Wie wird man die Kohle los? | Genug Wind- und Solarparks bauen, dann ein Kraftwerk antippen und abschalten. |

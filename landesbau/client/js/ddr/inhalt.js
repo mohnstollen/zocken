@@ -16,7 +16,7 @@ export const KOHLE = [
   { name: 'Nochten', was: 'Braunkohle', lon: 14.58, lat: 51.45, r: 3, text: 'Riesige Bagger holen hier Kohle für das Kraftwerk Boxberg aus der Heide.' },
   { name: 'Hoyerswerda', was: 'Braunkohle', lon: 14.33, lat: 51.4, r: 2.2, text: 'Die Kohle fuhr mit der Bahn in die Kraftwerke. Viele Gruben sind heute Seen.' },
   { name: 'Berzdorf', was: 'Braunkohle', lon: 14.93, lat: 51.09, r: 1.6, text: 'Der Tagebau südlich von Görlitz ist heute der Berzdorfer See.' },
-  { name: 'Olbersdorf', was: 'Braunkohle', lon: 14.78, lat: 50.89, r: 1.3, text: 'Direkt neben Zittau wurde Kohle gefördert. Heute kann man hier baden.' },
+  { name: 'Olbersdorf', was: 'Braunkohle', lon: 14.78, lat: 50.89, r: 3, text: 'Direkt neben Zittau wurde Kohle gefördert. Heute kann man hier baden.' },
 ];
 /** Was in den Städten wirklich hergestellt wurde */
 export const PRODUKT = { leipzig: 'Kräne und Bagger', dresden: 'Kameras', chemnitz: 'Werkzeugmaschinen', zwickau: 'Trabant', plauen: 'Gardinen und Spitze', goerlitz: 'Eisenbahnwagen', bautzen: 'Eisenbahnwagen', meissen: 'Porzellan', riesa: 'Stahl und Reifen', freital: 'Edelstahl', zittau: 'Lastwagen', zschopau: 'Motorräder', loebau: 'Klaviere', glashuette: 'Uhren', radeberg: 'Fernseher', klingenthal: 'Akkordeons', seiffen: 'Holzspielzeug', weisswasser: 'Glas', sebnitz: 'Kunstblumen', crimmitschau: 'Stoffe', werdau: 'Stoffe', reichenbach: 'Stoffe', glauchau: 'Stoffe', meerane: 'Stoffe' };
