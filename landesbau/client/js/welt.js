@@ -14,7 +14,7 @@ const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), glatt = t => t * t * (3
 const versatz = (m, n) => { m.polygonOffset = true; m.polygonOffsetFactor = -n; m.polygonOffsetUnits = -n * 2; return m; };
 
 /** Material, dessen Instanzen versetzt aus dem Boden wachsen (uGrow 0 → 1) */
-function wachs(M, grow, opt) {
+export function wachs(M, grow, opt) {
   const m = new M(opt); m.onBeforeCompile = s => { s.uniforms.uGrow = grow; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrow;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gD = fract(sin(dot(floor(instanceMatrix[3].xz * 8.0), vec2(12.9898, 78.233))) * 43758.5453); float gT = clamp(uGrow * 1.8 - gD * 0.8, 0.0, 1.0); transformed *= gT * gT * (3.0 - 2.0 * gT);\n#endif'); }; return m;
 }
 
@@ -113,7 +113,7 @@ export class Welt {
   schritt(dt) {
     for (const b of this.beweg) { b.m.visible = !b.wege || this.sicht.wege; b.s = (b.s + dt * b.v) % (b.len * 2); const hin = b.s < b.len; let s = hin ? b.s : b.len * 2 - b.s, i = 0; const l = b.l; for (; i + 3 < l.length - 2; i += 2) { const L = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); if (s <= L) break; s -= L; } const dx = l[i + 2] - l[i], dy = l[i + 3] - l[i + 1], L = Math.hypot(dx, dy) || 1, t = Math.min(1, s / L), x = l[i] + dx * t, y = l[i + 1] + dy * t, z = hin ? 1 : -1, e = 0.12, h = this.k.hoehe(x, y), h2 = this.k.hoehe(x + dx / L * e * z, y + dy / L * e * z); b.m.position.set(x - this.cx, h + b.hoch, y - this.cz); const r = Math.atan2(dx * z, dy * z); let dr = r - b.m.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); b.m.rotation.order = 'YXZ'; b.m.rotation.y += dr * Math.min(1, dt * 6); b.m.rotation.x = -Math.atan2(h2 - h, e) * 0.8; }
     const f = this.lage?.G.fluegel; if (f) { const M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1); this.fluegel.forEach(([x, h, y], i) => f.setMatrixAt(i, M.compose(V.set(x - this.cx + 0.02, h, y - this.cz + 0.045), Q.setFromEuler(E.set(0, 0.7, this.ruhig ? i : this.t * 1.5 + i * 1.3, 'YXZ')), one))); f.instanceMatrix.needsUpdate = true; }
-    const P = this.puffs, M = new THREE.Matrix4(); let n = 0; if (this.rauch && !this.ruhig && this.lage.rein > 0.9) for (const [i, [x, h, y, ton, gr]] of this.rauch.entries()) for (let q = 0; q < 3; q++) { const t = (this.t * 0.22 + q / 3 + i * 0.37) % 1, s = (0.1 + t * 0.32) * gr * (t > 0.75 ? (1 - t) * 4 : 1); M.makeScale(s, s, s).setPosition(x - this.cx + t * t * 0.55 * gr, h + t * 0.75 * gr, y - this.cz - t * 0.12); P.setMatrixAt(n, M); P.setColorAt(n, HELL.setScalar(ton)); n++; } P.count = n; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true;
+    const P = this.puffs, M = new THREE.Matrix4(); let n = 0; if (this.rauch && !this.ruhig && this.lage?.rein > 0.9) for (const [i, [x, h, y, ton, gr]] of this.rauch.entries()) for (let q = 0; q < 3; q++) { const t = (this.t * 0.22 + q / 3 + i * 0.37) % 1, s = (0.1 + t * 0.32) * gr * (t > 0.75 ? (1 - t) * 4 : 1); M.makeScale(s, s, s).setPosition(x - this.cx + t * t * 0.55 * gr, h + t * 0.75 * gr, y - this.cz - t * 0.12); P.setMatrixAt(n, M); P.setColorAt(n, HELL.setScalar(ton)); n++; } P.count = n; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true;
   }
 
   // ---------- Kamera ----------
