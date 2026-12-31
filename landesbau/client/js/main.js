@@ -2,81 +2,80 @@
 import { Karte, einwohner, name, feld } from './karte.js';
 import { Welt } from './welt.js';
 import { bilder } from './bilder.js';
+import { Schilder } from './schilder.js';
+import { Spiel } from './mittelalter/spiel.js';
 
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
 const PFAD = { f: 'fruehzeit', m: 'mittelalter', i: 'industriezeit', d: 'ddr', g: 'gegenwart' }, FLUSS = { Elbe: 'Elbe', 'Vereinigte Mulde': 'Mulde', 'Zwickauer Mulde': 'Zwickauer Mulde', 'Freiberger Mulde': 'Freiberger Mulde', Spree: 'Spree', 'Lausitzer Neiße': 'Neiße', 'Weiße Elster': 'Weiße Elster', Pleiße: 'Pleiße', Zschopau: 'Zschopau', 'Schwarze Elster': 'Schwarze Elster', 'Große Röder': 'Röder' };
-let EP, K, welt, ep = null, labels = [], ort = null, spiel = false, sicht = { orte: true, wege: true, gebiete: true };
+let EP, K, welt, schilder, partie, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
 
 const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
 async function los() {
-  const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse();
+  const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
+  partie = new Spiel({ welt, karte: K, epoche: EP[1], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() });
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
 /** Auf dem Startbild rückt die Karte aus dem Bereich der Auswahlkarten heraus */
 function schub() {
-  const breit = innerWidth > 900 && innerHeight > 560, offen = breit && !$('epoche').classList.contains('zu'); welt.frei = breit ? spiel ? (offen ? 1 - 430 / innerWidth : 1) : 0.72 : innerHeight <= 560 ? 0.64 : 1;
-  welt.schub = !spiel ? (breit ? [-innerWidth * 0.11, innerHeight * 0.115] : [0, innerHeight * 0.06]) : offen ? [-140, 24] : [0, breit ? 24 : 0]; welt.neu = true;
+  if (partie?.auf) { welt.frei = innerWidth > 700 ? 0.7 : 1; welt.schub = innerWidth > 700 ? [-innerWidth * 0.07, 40] : [0, -innerHeight * 0.02]; welt.neu = true; return; }
+  const breit = innerWidth > 900 && innerHeight > 560, tafel = breit && !$('epoche').classList.contains('zu'); welt.frei = breit ? offen ? (tafel ? 1 - 430 / innerWidth : 1) : 0.72 : innerHeight <= 560 ? 0.64 : 1;
+  welt.schub = !offen ? (breit ? [-innerWidth * 0.11, innerHeight * 0.115] : [0, innerHeight * 0.06]) : tafel ? [-140, 24] : [0, breit ? 24 : 0]; welt.neu = true;
 }
 
 // ---------- Bedienfelder ----------
 function oberflaeche() {
-  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span><p>${h(e.kurz)}</p></button>`).join('');
+  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${e.id === 'm' ? ' rot' : ''}">${e.id === 'm' ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); setTimeout(() => $('wahl').querySelector('[data-e=m]').scrollIntoView({ inline: 'center', block: 'nearest' }));
   $('zeit').innerHTML = EP.map(e => `<button data-e="${e.id}"><b>${h(e.name)}</b>${h(e.jahr)}</button>`).join('');
-  $('knoepfe').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
+  $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
   $('ebenen').innerHTML = [['orte', 'Orte', '<path d="M4 11 12 5l8 6v8H4zM10 19v-5h4v5"/>'], ['wege', 'Wege', '<path d="M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2"/>'], ['gebiete', 'Namen', '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>']].map(([a, t, d]) => `<button data-s="${a}" aria-pressed="true">${icon(d)}${t}</button>`).join('');
   addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (b.closest('#wahl')) return beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.o) return zeigeOrt(d.o);
+    const b = e.target.closest('button'); if (!b || b.closest('#partie')) return; const d = b.dataset; if (partie.auf && b.closest('#labels')) return partie.schild(d);
+    if (b.closest('#wahl')) return d.e === 'm' ? spiele() : beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.o) return zeigeOrt(d.o);
     if (d.s) { sicht[d.s] = !sicht[d.s]; b.setAttribute('aria-pressed', sicht[d.s]); welt.zeige(d.s, sicht[d.s]); welt.neu = true; return; }
-    ({ nah: () => welt.zoom(0.66), fern: () => welt.zoom(1.5), dreh: () => welt.dreh(Math.PI / 4), ganz: () => welt.ganz(), klapp: () => klapp(!$('epoche').classList.contains('zu')), menue, quellen, zu: () => schliesse(), ende: () => $('quellen').close(), hin: () => { const o = ort; if (o) welt.flieg(o.x, o.y, 20); } })[d.a]?.();
+    ({ nah: () => welt.zoom(0.66), fern: () => welt.zoom(1.5), dreh: () => welt.dreh(Math.PI / 4), ganz: () => welt.ganz(), klapp: () => klapp(!$('epoche').classList.contains('zu')), menue, quellen, spiele, zu: () => schliesse(), ende: () => $('quellen').close(), hin: () => { const o = ort; if (o) welt.flieg(o.x, o.y, 20); } })[d.a]?.();
   });
   addEventListener('keydown', e => {
-    if ($('quellen').open || !spiel) return; if (e.key === 'Escape') return ort ? schliesse() : menue(); const i = EP.indexOf(ep), z = welt.ziel, s = z.d * 0.08;
-    const t = { ',': () => EP[i - 1] && sprung(EP[i - 1]), '.': () => EP[i + 1] && sprung(EP[i + 1]), '+': () => welt.zoom(0.8), '-': () => welt.zoom(1.25), q: () => welt.dreh(-Math.PI / 8), e: () => welt.dreh(Math.PI / 8), ArrowLeft: () => ruck(-s, 0), ArrowRight: () => ruck(s, 0), ArrowUp: () => ruck(0, -s), ArrowDown: () => ruck(0, s) }[e.key]; if (t && !e.ctrlKey && !e.metaKey) { e.preventDefault(); t(); }
+    if ($('quellen').open || !offen || partie.auf && partie.taste(e)) return; if (e.key === 'Escape') return ort ? schliesse() : menue(); const i = EP.indexOf(ep), z = welt.ziel, s = z.d * 0.08;
+    const t = { ',': () => !partie.auf && EP[i - 1] && sprung(EP[i - 1]), '.': () => !partie.auf && EP[i + 1] && sprung(EP[i + 1]), '+': () => welt.zoom(0.8), '-': () => welt.zoom(1.25), q: () => welt.dreh(-Math.PI / 8), e: () => welt.dreh(Math.PI / 8), ArrowLeft: () => ruck(-s, 0), ArrowRight: () => ruck(s, 0), ArrowUp: () => ruck(0, -s), ArrowDown: () => ruck(0, s) }[e.key]; if (t && !e.ctrlKey && !e.metaKey) { e.preventDefault(); t(); }
   });
-  addEventListener('resize', () => { const d = welt.weite(); setTimeout(() => { schub(); if (Math.abs(welt.ziel.d - d) < 1) welt.ganz(); }, 60); }); addEventListener('hashchange', () => { const e = EP.find(e => '#' + PFAD[e.id] === location.hash); if (e && e !== ep) spiel ? sprung(e) : beginne(e); }); zeiger();
+  addEventListener('resize', () => { const d = welt.weite(); setTimeout(() => { schub(); if (Math.abs(welt.ziel.d - d) < 1) welt.ganz(); }, 60); }); addEventListener('hashchange', () => { const e = EP.find(e => '#' + PFAD[e.id] === location.hash); if (e && (e !== ep || partie.auf)) { if (partie.auf) partie.verlasse(); beginne(e); } }); zeiger();
 }
 const ruck = (x, y) => { const z = welt.ziel, c = Math.cos(z.yaw), s = Math.sin(z.yaw); z.x += x * c + y * s; z.z += -x * s + y * c; welt.halt(); };
 const klapp = zu => { $('epoche').classList.toggle('zu', zu); $('epoche').querySelector('.kopf').setAttribute('aria-expanded', !zu); const ganz = Math.abs(welt.ziel.d - welt.weite()) < 1; schub(); if (ganz) welt.ganz(); };
-function beginne(e) { spiel = true; document.body.classList.remove('start'); $('hud').hidden = false; sprung(e); welt.ganz(); }
-function menue() { spiel = false; schliesse(); document.body.classList.add('start'); $('hud').hidden = true; schub(); welt.ganz(); $('wahl').querySelector(`[data-e=${ep.id}]`).focus({ preventScroll: true }); try { history.replaceState(null, '', location.pathname + location.search); } catch { /* im Rahmen nicht erlaubt */ } }
+/** Das Mittelalter-Spiel starten oder fortsetzen */
+function spiele() { schliesse(); offen = true; document.body.classList.remove('start'); $('hud').hidden = true; $('blick').hidden = false; adresse(''); partie.start(); schub(); }
+/** Vom Spiel zurück: zum Startbild oder in den Atlas */
+function zurueck(m) { partie.verlasse(); $('blick').hidden = true; schilder.leer(); ep = null; welt.setze(EP[1], true); if (m === 'ansehen') return beginne(EP[1]); ep = EP[1]; startknopf(); menue(); }
+function startknopf() { const s = partie.stand, b = $('wahl').querySelector('[data-e=m] .los'); if (b) b.textContent = s ? `Weiterspielen (${1200 + Math.floor(s.monat / 12)})` : 'Spielen'; }
+const adresse = a => { try { history.replaceState(null, '', a || location.pathname + location.search); } catch { /* im Rahmen nicht erlaubt */ } };
+function beginne(e) { offen = true; document.body.classList.remove('start'); $('hud').hidden = false; sprung(e); welt.ganz(); }
+function menue() { offen = false; schliesse(); document.body.classList.add('start'); $('hud').hidden = true; schub(); welt.ganz(); $('wahl').querySelector(`[data-e=${ep.id}]`).focus({ preventScroll: true }); adresse(''); }
 function sprung(e) {
   const zu = ep ? $('epoche').classList.contains('zu') : innerWidth <= 600 || innerHeight <= 560; ep = e; welt.setze(e); for (const b of $('zeit').children) b.dataset.e === e.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
-  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button><div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button></div></div>`; klapp(zu);
-  try { if (location.hash !== '#' + PFAD[e.id]) history.replaceState(null, '', '#' + PFAD[e.id]); } catch { /* im Rahmen nicht erlaubt */ }
+  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button>${e.id === 'm' ? `<button class="knopf rot spielen" data-a="spiele">${partie.stand ? 'Weiterspielen' : 'Mittelalter spielen'}</button>` : ''}<div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button></div></div>`; klapp(zu);
+  if (location.hash !== '#' + PFAD[e.id]) adresse('#' + PFAD[e.id]);
   beschriften(); if (ort) { const o = welt.orte.find(o => o.id === ort.id); o ? zeigeOrt(o.id, true) : schliesse(); }
 }
 
 // ---------- Beschriftung ----------
 function beschriften() {
-  const L = [], el = (art, t, o) => { const e = document.createElement(art.startsWith('ort') ? 'button' : 'span'); e.className = art; e.textContent = t; $('labels').append(e); return { e, art: art.split(' ')[0], ...o }; }; $('labels').textContent = '';
-  for (const o of welt.orte) { const n = einwohner(o, ep.id)?.[1] || 0, w = o.punkt ? 3e4 : n > 2e5 ? 1e6 + n : n || (o.text?.[ep.id] ? 9e4 : 1e4) + (/mauer|dom|wall/.test(o.bau?.[ep.id] || '') ? 5e4 : 0), l = el('ort' + (o.punkt ? ' punkt' : '') + (n > 2e5 || !n && w > 1.3e5 && ep.id === 'm' ? ' gross' : ''), name(o, ep.id), { x: o.x, y: o.y, dy: o.punkt ? 1.1 : 0.75 + o.r * 0.18, w, nah: w > 1.5e5 ? 999 : w > 6e4 ? 260 : w > 2.5e4 ? 150 : 95, o }); l.e.dataset.o = o.id; L.push(l); }
-  for (const [t, lon, lat, g] of ep.gebiete) { const [x, y] = feld(lon, lat); L.push(el('gebiet' + (g ? ' g1' : ''), t, { x, y, dy: 0, w: 8e5, ab: 48, nah: 999 })); }
-  for (const [k, [x, y]] of Object.entries({ s: [53, 61], o: [98, 40], n: [53, 1], w: [9, 37] })) if (ep.nachbarn[k]) L.push(el('nachbar', ep.nachbarn[k], { x, y, frei: true, w: 1e3, ab: 75, nah: 999 }));
+  const el = (art, t, o) => schilder.neu(art, t, o); schilder.leer();
+  for (const o of welt.orte) { const n = einwohner(o, ep.id)?.[1] || 0, w = o.punkt ? 3e4 : n > 2e5 ? 1e6 + n : n || (o.text?.[ep.id] ? 9e4 : 1e4) + (/mauer|dom|wall/.test(o.bau?.[ep.id] || '') ? 5e4 : 0), l = el('ort' + (o.punkt ? ' punkt' : '') + (n > 2e5 || !n && w > 1.3e5 && ep.id === 'm' ? ' gross' : ''), name(o, ep.id), { x: o.x, y: o.y, dy: o.punkt ? 1.1 : 0.75 + o.r * 0.18, w, nah: w > 1.5e5 ? 999 : w > 6e4 ? 260 : w > 2.5e4 ? 150 : 95, o }); l.e.dataset.o = o.id; }
+  for (const [t, lon, lat, g] of ep.gebiete) { const [x, y] = feld(lon, lat); el('gebiet' + (g ? ' g1' : ''), t, { x, y, dy: 0, w: 8e5, ab: 48, nah: 999 }); }
+  for (const [k, [x, y]] of Object.entries({ s: [53, 61], o: [98, 40], n: [53, 1], w: [9, 37] })) if (ep.nachbarn[k]) el('nachbar', ep.nachbarn[k], { x, y, frei: true, w: 1e3, ab: 75, nah: 999 });
   const mitte = l => { const i = Math.floor(l.length / 4) * 2; return { x: l[i], y: l[i + 1] }; };
-  for (const [n, t] of Object.entries(FLUSS)) { const f = K.d.fluss.filter(f => f.n === n).sort((a, b) => b.l.length - a.l.length)[0]; if (f) L.push(el('fluss', t, { ...mitte(f.l), dy: 0, w: n === 'Elbe' ? 7e4 : 5e3, nah: n === 'Elbe' ? 200 : 90 })); }
-  for (const s of welt.seen) if (s.n && s.a > 1.6 && !welt.orte.some(o => name(o, ep.id) === s.n)) L.push(el('fluss', s.n, { x: s.x, y: s.y, dy: 0, w: 2e3 + s.a, nah: 52 }));
-  for (const w of welt.spur) L.push(el('strasse', w.n, { ...mitte(w.l), dy: 0, w: 6e4, nah: 210, weg: true }));
-  for (const l of L) { l.bw = l.e.offsetWidth; l.bh = l.e.offsetHeight; } labels = L.sort((a, b) => b.w - a.w); welt.neu = true;
+  for (const [n, t] of Object.entries(FLUSS)) { const f = K.d.fluss.filter(f => f.n === n).sort((a, b) => b.l.length - a.l.length)[0]; if (f) el('fluss', t, { ...mitte(f.l), dy: 0, w: n === 'Elbe' ? 7e4 : 5e3, nah: n === 'Elbe' ? 200 : 90 }); }
+  for (const s of welt.seen) if (s.n && s.a > 1.6 && !welt.orte.some(o => name(o, ep.id) === s.n)) el('fluss', s.n, { x: s.x, y: s.y, dy: 0, w: 2e3 + s.a, nah: 52 });
+  for (const w of welt.spur) el('strasse', w.n, { ...mitte(w.l), dy: 0, w: 6e4, nah: 210, weg: true }); schilder.fertig();
 }
-function stelle() {
-  const d = welt.jetzt.d, zu = [], tafel = [], f = welt.w < 700 ? 0.42 : 1; // auf schmalen Schirmen steht die Kamera weiter weg
-  for (const q of ['epoche', 'knoepfe', 'ebenen', 'zeit', 'karte']) { const r = $(q).getBoundingClientRect(); if (r.width) tafel.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]); }
-  const stoert = (r, L) => L.some(z => z[0] < r[2] && z[2] > r[0] && z[1] < r[3] && z[3] > r[1]);
-  for (const l of labels) {
-    const an = l.o ? sicht.orte : l.weg ? sicht.wege && sicht.gebiete : sicht.gebiete; let ok = an && (l.o && l.o === ort || d * f < l.nah && d * f >= (l.ab || 0)), x, y;
-    if (ok) { [x, y] = l.frei ? welt.bildFrei(l.x, l.y) : welt.bild(l.x, l.y, l.dy); const da = x > 0 && x < welt.w; x -= l.bw / 2; if (da) x = Math.max(6, Math.min(welt.w - l.bw - 6, x)); y -= l.o ? l.bh : l.bh / 2; if (l.frei) { const e = tafel[0]; if (e && x < e[2] && y < e[3] && welt.w > 700) x = e[2] + 6; x = Math.max(8, Math.min(welt.w - l.bw - 70, x)); }
-      let r; for (const v of l.e.className.startsWith('gebiet') ? [0, 30, -30, 58, -58] : [0]) { r = [x - 4, y + v - 3, x + l.bw + 4, y + v + l.bh + 3]; ok = !stoert(r, zu) && !(l.o === ort && ort ? false : stoert(r, tafel)); if (ok) { y += v; break; } } ok &&= x > -l.bw && y > -20 && x < welt.w && y < welt.h; if (ok) { zu.push(r); l.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } }
-    if (ok !== l.an) { l.an = ok; l.e.classList.toggle('an', ok); }
-  }
-}
+const stelle = () => partie?.auf ? schilder.stelle(['leiste', 'auftrag', 'blatt', 'werke', 'bau', 'blick'], () => true, l => partie.aktiv(l)) : schilder.stelle(['epoche', 'knoepfe', 'ebenen', 'zeit', 'karte'], l => l.o ? sicht.orte : l.weg ? sicht.wege && sicht.gebiete : sicht.gebiete, l => !!l.o && l.o === ort);
 
 // ---------- Infokarte ----------
 function zeigeOrt(id, still) {
-  const o = welt.orte.find(o => o.id === id); if (!o) return; ort = o; for (const l of labels) if (l.o) l.e.classList.toggle('wahl', l.o === o); const n = name(o, ep.id), p = einwohner(o, ep.id), t = o.text?.[ep.id], [jahr, form] = o.erst || [], kennt = jahr && !o.punkt, heute = o.namen?.g || o.name;
+  const o = welt.orte.find(o => o.id === id); if (!o) return; ort = o; for (const l of schilder.L) if (l.o) l.e.classList.toggle('wahl', l.o === o); const n = name(o, ep.id), p = einwohner(o, ep.id), t = o.text?.[ep.id], [jahr, form] = o.erst || [], kennt = jahr && !o.punkt, heute = o.namen?.g || o.name;
   $('karte').innerHTML = `<button class="zu" data-a="zu" aria-label="Schließen">${X}</button><h2>${h(n)}</h2>${n !== heute ? `<p class="sub">${/^(Burg|Siedlung|Felsen)/.test(n) ? 'später' : 'heute'} ${h(heute)}</p>` : ''}
     ${p ? `<p class="zahl">${zahl(p[1])} <span>Menschen (${p[0]})</span></p>` : ''}${t ? `<p class="text">${h(t)}</p>` : ''}
     ${p ? `<div class="chart"></div><p class="fein">Einwohner seit ${Object.keys(o.pop)[0]}. Durch Eingemeindungen ändert sich dabei auch die Fläche.</p>` : ''}
@@ -84,7 +83,7 @@ function zeigeOrt(id, still) {
   $('karte').hidden = false; $('karte').scrollTop = 0; if (p) diagramm($('karte').querySelector('.chart'), o, p[0]); welt.neu = true;
   if (!still) { const [x, y] = welt.bild(o.x, o.y), k = $('karte').getBoundingClientRect(); if (x < 40 || x > welt.w - 60 || y < 90 || y > welt.h - 110 || x > k.left - 20 && x < k.right + 20 && y > k.top - 20) welt.flieg(o.x, o.y + (welt.w < 700 ? Math.cos(welt.ziel.yaw) * welt.ziel.d * 0.1 : 0)); }
 }
-function schliesse() { ort = null; $('karte').hidden = true; for (const l of labels) l.e.classList.remove('wahl'); welt.neu = true; }
+function schliesse() { ort = null; $('karte').hidden = true; for (const l of schilder.L) l.e.classList.remove('wahl'); welt.neu = true; }
 /** Einwohner über die Zeit: eine Linie, das Jahr der Epoche ist markiert, Zeiger oder Finger liest jedes Jahr ab */
 function diagramm(box, o, jetzt) {
   const P = Object.entries(o.pop).map(([j, n]) => [+j, n]), W = box.clientWidth, H = 112, l = 4, r = 8, u = 20, ob = 24, max = Math.max(...P.map(p => p[1])), a = P[0][0], b = P[P.length - 1][0], x = j => l + (W - l - r) * (j - a) / (b - a), y = n => H - u - (H - u - ob) * n / max, d = P.map(([j, n], i) => `${i ? 'L' : 'M'}${x(j).toFixed(1)} ${y(n).toFixed(1)}`).join('');
@@ -98,23 +97,23 @@ function quellen() {
 
 // ---------- Maus und Finger ----------
 function zeiger() {
-  const c = $('gl'), P = new Map(); let kniff = null; c.addEventListener('contextmenu', e => e.preventDefault()); c.addEventListener('wheel', e => { e.preventDefault(); if (spiel) welt.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0028), e.clientX, e.clientY); }, { passive: false });
+  const c = $('gl'), P = new Map(); let kniff = null; c.addEventListener('contextmenu', e => e.preventDefault()); c.addEventListener('wheel', e => { e.preventDefault(); if (offen) welt.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.0028), e.clientX, e.clientY); }, { passive: false });
   const griff = () => { const [a, b] = [...P.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), w: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  c.addEventListener('pointerdown', e => { if (!spiel) return; c.setPointerCapture?.(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, dreh: e.button === 2 || e.shiftKey, zog: P.size > 0 }); if (P.size === 2) { for (const p of P.values()) p.zog = true; kniff = griff(); } });
+  c.addEventListener('pointerdown', e => { if (!offen) return; c.setPointerCapture?.(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, dreh: e.button === 2 || e.shiftKey, zog: P.size > 0 }); if (P.size === 2) { for (const p of P.values()) p.zog = true; kniff = griff(); } });
   c.addEventListener('pointermove', e => {
-    const p = P.get(e.pointerId); if (!p) { if (spiel && e.pointerType === 'mouse') c.style.cursor = treffer(e.clientX, e.clientY, 4) ? 'pointer' : ''; return; } const v = [p.x, p.y]; p.x = e.clientX; p.y = e.clientY; if (Math.hypot(p.x - p.sx, p.y - p.sy) > (e.pointerType === 'mouse' ? 5 : 9)) p.zog = true; if (!p.zog) return;
+    const p = P.get(e.pointerId); if (!p) { if (offen && !partie.auf && e.pointerType === 'mouse') c.style.cursor = treffer(e.clientX, e.clientY, 4) ? 'pointer' : ''; return; } const v = [p.x, p.y]; p.x = e.clientX; p.y = e.clientY; if (Math.hypot(p.x - p.sx, p.y - p.sy) > (e.pointerType === 'mouse' ? 5 : 9)) p.zog = true; if (!p.zog) return;
     if (P.size === 2 && kniff) { const n = griff(); welt.schieb([kniff.x, kniff.y], [n.x, n.y]); welt.zoom(kniff.d / n.d, n.x, n.y); let w = n.w - kniff.w; w = Math.atan2(Math.sin(w), Math.cos(w)); welt.dreh(w); kniff = n; } else if (P.size === 1) p.dreh ? welt.dreh((v[0] - p.x) * 0.006) : welt.schieb(v, [p.x, p.y]);
   });
-  const hoch = (e, tot) => { const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId); kniff = null; for (const q of P.values()) q.zog = true; if (tot || p.zog || p.dreh) return; const o = treffer(e.clientX, e.clientY, e.pointerType === 'mouse' ? 8 : 20); o ? zeigeOrt(o.id) : schliesse(); }; c.addEventListener('pointerup', e => hoch(e)); c.addEventListener('pointercancel', e => hoch(e, true));
+  const hoch = (e, tot) => { const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId); kniff = null; for (const q of P.values()) q.zog = true; if (tot || p.zog || p.dreh) return; if (partie.auf) return partie.tipp(e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 12); const o = treffer(e.clientX, e.clientY, e.pointerType === 'mouse' ? 8 : 20); o ? zeigeOrt(o.id) : schliesse(); }; c.addEventListener('pointerup', e => hoch(e)); c.addEventListener('pointercancel', e => hoch(e, true));
 }
 /** Welcher Ort liegt unter dem Finger? Große Städte zählen mit ihrer ganzen Fläche. */
-function treffer(x, y, spiel) { let best = null, bd = 1; for (const o of welt.orte) { const [a, b] = welt.bild(o.x, o.y, 0.1), r = o.r * welt.h / (welt.jetzt.d * 0.4617) + spiel, d = Math.hypot(a - x, (b - y) * 1.15) / r; if (d < bd) { bd = d; best = o; } } return best; }
+function treffer(x, y, luft) { let best = null, bd = 1; for (const o of welt.orte) { const [a, b] = welt.bild(o.x, o.y, 0.1), r = o.r * welt.h / (welt.jetzt.d * 0.4617) + luft, d = Math.hypot(a - x, (b - y) * 1.15) / r; if (d < bd) { bd = d; best = o; } } return best; }
 
 // ---------- Bildschleife ----------
 let zuletzt = 0, langsam = 0, stufe = 0;
 function bild(t) {
-  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t; if (welt.tick(dt) && spiel) stelle();
+  requestAnimationFrame(bild); if (document.hidden) return; const dt = Math.min(0.1, (t - zuletzt) / 1000 || 0.016); zuletzt = t; if (partie.auf) partie.tick(dt); if (welt.tick(dt) && offen) stelle();
   if (welt.lage.rein >= 1 && stufe < 2) { langsam = dt > 0.045 ? langsam + 1 : Math.max(0, langsam - 1); if (langsam > 40) { langsam = 0; stufe++; welt.r.setPixelRatio(Math.max(0.75, welt.r.getPixelRatio() * 0.7)); welt.r.setSize(welt.w, welt.h, false); } } // schwache Geräte: gröber zeichnen
 }
-globalThis.landesbau = { get welt() { return welt; }, get ep() { return ep; }, zeigeOrt, sprung: id => sprung(EP.find(e => e.id === id)) };
+globalThis.landesbau = { get welt() { return welt; }, get ep() { return ep; }, get partie() { return partie; }, zeigeOrt, sprung: id => sprung(EP.find(e => e.id === id)) };
 los().catch(e => { console.error(e); const l = $('laden') || document.body.appendChild(document.createElement('p')); l.id = 'laden'; l.textContent = /WebGL/i.test(e.message) ? 'Dieser Browser kann keine 3D-Grafik zeigen. Bitte ein anderes Gerät oder einen anderen Browser nehmen.' : 'Die Karte ließ sich nicht laden. Bitte die Seite neu öffnen.'; });
