@@ -18,6 +18,7 @@ export class Fruehzeit extends Spiel {
   constructor(m) { super({ ...m, R, AUFTRAEGE, EREIGNISSE, GEBIETE, GUT, IK, Welt: Fruehwelt, ablage: new Stand('fruehzeit', 'spielfrueh', 'ware') }); }
   ANFANG = T.start;
   TEXT = T.text;
+  REIHE = T.reihe;
   GUTTEXT = T.gut;
   kurzstand() { const n = this.d.bezirke; return `${zahl(this.d.ew)} Menschen${innerWidth < 400 ? '' : `, ${n} ${T.bezirk[n === 1 ? 0 : 1]}`}`; }
   mass() { return this.d.bezirke; }
@@ -26,7 +27,7 @@ export class Fruehzeit extends Spiel {
 
   // ---------- Bauen ----------
   guete(w) {
-    const { st, land, d } = this, wald = f => land.um(f, 1).filter(d.wald).length / 8, lk = R.luecke(st, land, d), nah = f => lk && lk.f === f ? 1 : 0, gut = { dorf: f => R.aecker(land, d, f).reduce((s, t) => s + land.gut[t], 0) / 8 + nah(f), roden: f => Math.max(nah(f), land.gut[f] / 1.5), zeidler: wald, ofen: wald, siede: f => 1 + wald(f), fischer: f => land.fluss[f] / 6, koppel: f => R.koppelgras(land, d, f) / 8, wall: f => d.orte.filter(o => !d.je.get(o.i).sicher && land.weit(o.f, f) <= R.reichweite('wall')).length / 4, hain: f => d.orte.filter(o => !d.je.get(o.i).hain && land.weit(o.f, f) <= R.reichweite('hain')).length / 5 }[w]; if (!gut) return null;
+    const { st, land, d } = this, wald = f => land.um(f, 1).filter(d.wald).length / 8, lk = R.luecke(st, land, d), nah = f => lk && lk.f === f ? 1 : 0, gut = { dorf: f => R.aecker(land, d, f).reduce((s, t) => s + land.gut[t], 0) / 8 + nah(f), roden: f => Math.max(nah(f), land.gut[f] / 1.5), zeidler: wald, ofen: f => Math.min(8, R.kohlholz(land, d, f)) / 8, siede: f => 1 + wald(f), fischer: f => land.fluss[f] / 6, koppel: f => R.koppelgras(land, d, f) / 8, wall: f => d.orte.filter(o => !d.je.get(o.i).sicher && land.weit(o.f, f) <= R.reichweite('wall')).length / 4, hain: f => d.orte.filter(o => !d.je.get(o.i).hain && land.weit(o.f, f) <= R.reichweite('hain')).length / 5 }[w]; if (!gut) return null;
     return L => { let l = L.map(f => [f, R.klemme(gut(f), 0, 1)]); if (w === 'roden') return l; const m = Math.max(0.01, ...l.map(e => e[1])); l = l.map(([f, g]) => [f, (g / m) ** 2.2]); if (w === 'wall' || w === 'hain') { const n = l.filter(e => e[1] > 0); if (n.length) l = n; } return l; };
   }
   /** Beim Bauen von Weilern und Wällen zeigen, wie weit jede Burg reicht */

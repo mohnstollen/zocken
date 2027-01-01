@@ -78,10 +78,10 @@ export function pruefeAuftrag(st, d, land, L, sag) {
   const a = L[st.auftrag]; if (!a) return; const [h, n] = a.stand(st, d, land); if (h < n) return;
   zahle(st, a.lohn || {}, 1); for (const f of a.frei || []) if (!st.frei.includes(f)) st.frei.push(f); st.auftrag++; notiz(st, `Geschafft: ${a.titel}`); sag('auftrag', a.titel, { a: st.auftrag - 1 }); if (st.auftrag === L.length) { st.sieg = st.monat; sag('sieg', ''); }
 }
-/** Von Zeit zu Zeit passiert etwas, aber nur, wenn man sich mindestens eine Antwort leisten kann. Ereignisse mit am: Monat haben ein festes Datum. */
+/** Von Zeit zu Zeit passiert etwas, aber nur, wenn man sich mindestens eine Antwort leisten kann. Ereignisse mit am: Monat haben ein festes Datum, solche mit einmal: true kommen nie wieder. */
 export function pruefeEreignis(st, d, land, L, sag) {
   if (st.offen) return; const fest = L.find(e => st.monat >= e.am && !st.gesehen.includes(e.id) && (e.immer || st.monat < e.am + 24)); if (fest) { st.offen = { id: fest.id }; st.gesehen.push(fest.id); sag('ereignis', ''); return; }
-  if (st.monat < st.naechst) return; const da = L.filter(e => e.am === undefined && st.monat >= (e.ab || 0) && !(st.gesehen.slice(-5).includes(e.id))).map(e => [e, e.wann(st, d, land, () => zufall(st))]).filter(([e, w]) => w && e.wahl(w).some(x => !x.kosten || reicht(st, x.kosten)));
+  if (st.monat < st.naechst) return; const da = L.filter(e => e.am === undefined && st.monat >= (e.ab || 0) && !(e.einmal ? st.gesehen : st.gesehen.slice(-5)).includes(e.id)).map(e => [e, e.wann(st, d, land, () => zufall(st))]).filter(([e, w]) => w && e.wahl(w).some(x => !x.kosten || reicht(st, x.kosten)));
   if (da.length) { const [e, w] = da[Math.floor(zufall(st) * da.length)]; st.offen = { id: e.id, ...w }; st.gesehen.push(e.id); sag('ereignis', ''); } else st.naechst = st.monat + 6;
 }
 /** Antwort auf das offene Ereignis */

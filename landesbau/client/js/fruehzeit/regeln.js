@@ -85,7 +85,7 @@ export function warumNicht(st, land, d, art, f) {
   if (art === 'fischer') return !land.fluss[f] ? 'Hier fließt kein größeres Wasser.' : gleich(2) ? 'Zu nah am nächsten Fischer.' : nah(d.orte, 3) ? null : 'Zu weit weg vom nächsten Ort.'; if (art === 'zeidler') return !d.wald(f) || um.filter(d.wald).length < 5 ? 'Bienen brauchen mehr Wald ringsum.' : gleich(2) ? 'Zu nah an den nächsten Bienenbäumen.' : null;
   if (art === 'koppel') return d.wald(f) ? 'Im Wald ist keine Weide.' : koppelgras(land, d, f) < 4 ? 'Pferde brauchen mehr freies Grasland, das niemand beackert.' : gleich(3) ? 'Zu nah an der nächsten Koppel.' : nah(d.orte, 3.2) ? null : 'Zu weit weg vom nächsten Ort.';
   if (art === 'siede') return !land.sole[f] ? 'Hier quillt kein salziges Wasser.' : gleich(2) ? 'Zu nah an den nächsten Salzsiedern.' : nah(d.orte, 3.2) ? null : 'Zu weit weg vom nächsten Ort.';
-  if (art === 'ofen') return !land.sumpf[f] ? WORT.keinerz : um.filter(d.wald).length < 2 ? 'Für die Holzkohle fehlt Wald ringsum.' : gleich(3) ? WORT.ofennah : null;
+  if (art === 'ofen') return !land.sumpf[f] ? WORT.keinerz : kohlholz(land, d, f) < 2 ? 'Für die Holzkohle fehlt Wald ringsum.' : gleich(3) ? WORT.ofennah : null;
   if (art === 'wall') { if (wild) return T.urwald; if (d.burgen.some(b => land.weit(b.f, f) < 3.5)) return WORT.burgnah; return d.orte.filter(o => land.weit(o.f, f) <= WEITE.wall).length < BEZIRK ? 'Zu wenige Orte im Kreis. Drei müssen mitbauen.' : null; }
   if (art === 'hain') return T.hainfrei && d.wald(f) ? 'Hier steht Wald. Rode ihn zuerst.' : !T.hainfrei && !d.wald(f) ? 'Ein Hain ist ein Stück Wald.' : gleich(6) || land.weit(land.quelle.f, f) < 3 ? 'Zu nah am nächsten Heiligtum.' : d.orte.filter(o => land.weit(o.f, f) <= WEITE.hain).length < 2 ? 'Zu wenige Orte in der Nähe.' : null;
   if (art === 'markt') return land.fluss[f] < 2 ? 'Händler brauchen einen größeren Fluss.' : gleich(8) ? 'Zu nah am nächsten Tauschplatz.' : nah(d.orte.filter(o => o.st && d.je.get(o.i).wege), 3) ? null : 'In der Nähe fehlt ein großes Dorf mit einem Pfad.'; return null;
@@ -93,6 +93,8 @@ export function warumNicht(st, land, d, art, f) {
 export const aecker = (land, d, f) => land.um(f, 1).filter(t => !d.wald(t) && !d.voll.has(t) && d.mein(t) && (!d.acker.has(t) || land.weit(d.acker.get(t).f, t) > land.weit(f, t)));
 /** Freies Grasland ringsum, das niemand beackert: Futter für eine Koppel */
 export const gras = (land, d, f) => land.um(f, 1).filter(t => !d.wald(t) && !d.voll.has(t) && !d.acker.has(t)), koppelgras = (land, d, f) => gras(land, d, f).length;
+/** Wald, aus dem die Holzkohle für einen Ofen kommt: gleich nebenan oder, in einem waldarmen Land, auch von weiter weg */
+export const kohlholz = (land, d, f) => land.um(f, T.kohlweit || 1).filter(d.wald).length;
 const viele = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 /** Kurze Vorschau, was ein Bau hier bringt */
 export function vorschau(st, land, d, art, f) {

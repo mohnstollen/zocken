@@ -2,12 +2,12 @@
 export const TEXTE = {
   art: {
     koppel: { name: 'Koppel', kosten: { nahrung: 30, holz: 25 }, kurz: 'Pferde zum Tauschen', tipp: 'Pferde brauchen freies Grasland. Tippe auf ein helles Feld nah bei einem Ort, das niemand beackert.' },
-    roden: { gibt: { holz: 20 } }, fischer: { tipp: 'Tippe auf ein Flussfeld nah bei einem Ort. Breite Flüsse geben mehr.' }, ofen: { tipp: 'Erz liegt in feuchten Wiesen am Fluss. Für die Holzkohle muss Wald in der Nähe sein.' },
+    roden: { gibt: { holz: 20 } }, fischer: { tipp: 'Tippe auf ein Flussfeld nah bei einem Ort. Breite Flüsse geben mehr.' }, ofen: { tipp: 'Erz liegt in feuchten Wiesen am Fluss. Die Köhler bringen Holzkohle aus dem Wald, bis zu 10 Kilometer weit.' },
     wall: { name: 'Wallburg', kurz: 'schützt die Orte ringsum', tipp: 'Drei Orte im Kreis müssen mitbauen. Zusammen sind sie ein Burgbezirk.' },
   },
   stufen: ['Weiler', 'Großes Dorf', 'Fürstensitz'], ausbau: ['Handwerker ansiedeln', 'Zum Fürstensitz ausbauen'],
   /** Besonders guter Boden: Thüringer Becken, Goldene Aue und Grabfeld als Ellipsen [Länge, Breite, Stauchung x, y, Radius]; bis zu welcher Höhe es Sumpferz gibt; holz: Ertrag je Waldfeld neben einem Ort (im Becken gibt es wenig Wald, darum mehr als in Sachsen) */
-  holz: 3.5, gutboden: [[10.95, 51.13, 0.55, 1, 5.5], [10.95, 51.44, 0.45, 1, 2.6], [10.5, 50.42, 0.8, 1, 3]], niederung: 235,
+  holz: 3.5, gutboden: [[10.95, 51.13, 0.55, 1, 5.5], [10.95, 51.44, 0.45, 1, 2.6], [10.5, 50.42, 0.8, 1, 3]], niederung: 235, kohlweit: 4,
   urwald: 'Im großen Wald siedelt noch lange niemand. Die Hänge sind steil, der Boden ist karg.', wildroden: 'So tief im Gebirge rodet noch niemand.', felsen: 'Dieser Platz vor den Bergen bleibt frei.', wallfehlt: 'Dafür muss gleich nebenan eine Wallburg stehen.',
   fern: 'Pfad zu den Alamannen', gaben: 'Geschenke an die Verbündeten', abgaben: 'Abgaben an die Franken', beginn: 'König Bisin gibt das Unstrutland in deine Hand.',
   notiz: { wall: 'Eine neue Wallburg schützt das Land.', hain: 'Ein Hain wird geweiht.', koppel: 'Die erste Stute bekommt ein Fohlen.', stufe: n => `${n} wird zum Fürstensitz.`, wild: 'Zeidler ziehen in den großen Wald.', bund: n => `Bündnis geschlossen: ${n}.` },
