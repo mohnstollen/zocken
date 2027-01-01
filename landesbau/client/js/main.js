@@ -3,6 +3,7 @@ import { Karte, einwohner, name, feld } from './karte.js';
 import { Welt } from './welt.js';
 import { bauwerk, bilder } from './bilder.js';
 import { sehenswert } from './sehenswert.js';
+import { Album } from './album.js';
 import { Schilder } from './schilder.js';
 import { Fruehzeit } from './fruehzeit/spiel.js';
 import { Mittelalter } from './mittelalter/spiel.js';
@@ -13,13 +14,14 @@ import { Gegenwart } from './gegenwart/spiel.js';
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
 const PFAD = { f: 'fruehzeit', m: 'mittelalter', i: 'industriezeit', d: 'ddr', g: 'gegenwart' }, FLUSS = { Elbe: 'Elbe', 'Vereinigte Mulde': 'Mulde', 'Zwickauer Mulde': 'Zwickauer Mulde', 'Freiberger Mulde': 'Freiberger Mulde', Spree: 'Spree', 'Lausitzer Neiße': 'Neiße', 'Weiße Elster': 'Weiße Elster', Pleiße: 'Pleiße', Zschopau: 'Zschopau', 'Schwarze Elster': 'Schwarze Elster', 'Große Röder': 'Röder' };
-let EP, K, welt, schilder, partie, partien, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
+let EP, K, welt, schilder, partie, partien, album, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
 
 const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
-  partien = Object.fromEntries([[Fruehzeit, 0], [Mittelalter, 1], [Industriezeit, 2], [DDR, 3], [Gegenwart, 4]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf(), neuling: () => !Object.values(partien).some(p => p.stand) })])); partie = partien.m;
+  album = new Album(K.orte, EP, { bild: bauwerk, karte: (id, o) => hinzu(id, o), hier: id => partie?.auf ? partie.epoche.id === id : true, neu: sammelknopf });
+  partien = Object.fromEntries([[Fruehzeit, 0], [Mittelalter, 1], [Industriezeit, 2], [DDR, 3], [Gegenwart, 4]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, album, ende: m => zurueck(m), neuerStand: () => startknopf(), neuling: () => !Object.values(partien).some(p => p.stand) })])); partie = partien.m;
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
@@ -32,18 +34,18 @@ function schub() {
 
 // ---------- Bedienfelder ----------
 function oberflaeche() {
-  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); const zuletzt = Object.values(partien).filter(p => p.stand).sort((a, b) => (b.stand.wann || 0) - (a.stand.wann || 0))[0]?.epoche.id || 'f'; setTimeout(() => $('wahl').querySelector(`[data-e=${zuletzt}]`).scrollIntoView({ inline: 'center', block: 'nearest' }));
+  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); sammelknopf(); const zuletzt = Object.values(partien).filter(p => p.stand).sort((a, b) => (b.stand.wann || 0) - (a.stand.wann || 0))[0]?.epoche.id || 'f'; setTimeout(() => $('wahl').querySelector(`[data-e=${zuletzt}]`).scrollIntoView({ inline: 'center', block: 'nearest' }));
   $('zeit').innerHTML = EP.map(e => `<button data-e="${e.id}"><b>${h(e.name)}</b>${h(e.jahr)}</button>`).join('');
   $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['nord', 'Norden nach oben drehen', '<g class="nadel"><path d="M12 2.500 15.500 12h-7z" fill="var(--red)" stroke="var(--red)" stroke-width="1"/><path d="M12 21.500 8.500 12h7z" fill="var(--paper)" stroke-width="1.400"/></g>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
   $('ebenen').innerHTML = [['orte', 'Orte', '<path d="M4 11 12 5l8 6v8H4zM10 19v-5h4v5"/>'], ['wege', 'Wege', '<path d="M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2"/>'], ['gebiete', 'Namen', '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>']].map(([a, t, d]) => `<button data-s="${a}" aria-pressed="true">${icon(d)}${t}</button>`).join('');
   addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.closest('#partie')) return; const d = b.dataset; if (partie.auf && b.closest('#labels')) return partie.schild(d);
-    if (b.closest('#wahl')) return partien[d.e] ? spiele(d.e) : beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.seh) return zeigeBauwerk(d.seh); if (d.o) return zeigeOrt(d.o);
+    if (b.closest('#wahl')) return partien[d.e] ? spiele(d.e) : beginne(EP.find(e => e.id === d.e)); if (b.closest('#zeit')) return sprung(EP.find(e => e.id === d.e)); if (d.album) return album.zeige(d.album === '1' ? ep?.id || 'g' : ep.id, d.album); if (d.seh) return zeigeBauwerk(d.seh); if (d.o) return zeigeOrt(d.o);
     if (d.s) { sicht[d.s] = !sicht[d.s]; b.setAttribute('aria-pressed', sicht[d.s]); welt.zeige(d.s, sicht[d.s]); welt.neu = true; return; }
     ({ nah: () => welt.zoom(0.66), fern: () => welt.zoom(1.5), dreh: () => welt.dreh(Math.PI / 4), nord: () => welt.norden(), ganz: () => welt.ganz(), klapp: () => klapp(!$('epoche').classList.contains('zu')), menue, quellen, spiele: () => spiele(ep.id), zu: () => schliesse(), ende: () => $('quellen').close(), hin: () => { const o = ort; if (o) welt.flieg(o.x, o.y, 20); } })[d.a]?.();
   });
   addEventListener('keydown', e => {
-    if ($('quellen').open || !offen || partie.auf && partie.taste(e)) return; if (e.key === 'Escape') return ort ? schliesse() : menue(); const i = EP.indexOf(ep), z = welt.ziel, s = z.d * 0.08;
+    if ($('quellen').open || $('album').open || !offen || partie.auf && partie.taste(e)) return; if (e.key === 'Escape') return ort ? schliesse() : menue(); const i = EP.indexOf(ep), z = welt.ziel, s = z.d * 0.08;
     const t = { ',': () => !partie.auf && EP[i - 1] && sprung(EP[i - 1]), '.': () => !partie.auf && EP[i + 1] && sprung(EP[i + 1]), '+': () => welt.zoom(0.8), '-': () => welt.zoom(1.25), q: () => welt.dreh(-Math.PI / 8), e: () => welt.dreh(Math.PI / 8), n: () => welt.norden(), ArrowLeft: () => ruck(-s, 0), ArrowRight: () => ruck(s, 0), ArrowUp: () => ruck(0, -s), ArrowDown: () => ruck(0, s) }[e.key]; if (t && !e.ctrlKey && !e.metaKey) { e.preventDefault(); t(); }
   });
   addEventListener('resize', () => { const d = welt.weite(); setTimeout(() => { schub(); if (Math.abs(welt.ziel.d - d) < 1) welt.ganz(); }, 60); }); addEventListener('hashchange', () => { const e = EP.find(e => '#' + PFAD[e.id] === location.hash); if (e && (e !== ep || partie.auf)) { if (partie.auf) partie.verlasse(); beginne(e); } }); zeiger();
@@ -52,6 +54,9 @@ const ruck = (x, y) => { const z = welt.ziel, c = Math.cos(z.yaw), s = Math.sin(
 const klapp = zu => { $('epoche').classList.toggle('zu', zu); $('epoche').querySelector('.kopf').setAttribute('aria-expanded', !zu); const ganz = Math.abs(welt.ziel.d - welt.weite()) < 1; schub(); if (ganz) welt.ganz(); };
 /** Das Spiel einer Epoche starten oder fortsetzen */
 function spiele(id) { partie = partien[id]; schliesse(); offen = true; document.body.classList.remove('start'); $('hud').hidden = true; $('blick').hidden = false; adresse(''); partie.start(); schub(); }
+/** Vom Album auf die Karte: im Spiel dort bleiben, sonst in den Atlas der Epoche */
+function hinzu(id, o) { if (!partie.auf) { const e = EP.find(e => e.id === id); if (!offen || ep !== e) beginne(e); schliesse(); } else partie.schliess(); welt.flieg(o.x, o.y + (welt.w < 700 ? 1 : 0), Math.max(9, Math.min(24, welt.h / 34))); }
+function sammelknopf() { const [n, von] = album.stand(); $('sammel').innerHTML = `${icon('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/>')}Sammelalbum <b>${n} von ${von}</b>`; }
 /** Vom Spiel zurück: zum Startbild oder in den Atlas */
 function zurueck(m) { partie.verlasse(); $('blick').hidden = true; schilder.leer(); ep = null; const e = partie.epoche; welt.setze(e, true); if (m === 'ansehen') return beginne(e); ep = e; startknopf(); menue(); }
 function startknopf() { for (const [id, p] of Object.entries(partien)) { const b = $('wahl').querySelector(`[data-e=${id}] .los`); if (b) b.textContent = p.stand ? `Weiterspielen (${p.jahr})` : 'Spielen'; } }
@@ -60,7 +65,7 @@ function beginne(e) { offen = true; document.body.classList.remove('start'); $('
 function menue() { offen = false; schliesse(); document.body.classList.add('start'); $('hud').hidden = true; schub(); welt.ganz(); $('wahl').querySelector(`[data-e=${ep.id}]`).focus({ preventScroll: true }); adresse(''); }
 function sprung(e) {
   const zu = ep ? $('epoche').classList.contains('zu') : innerWidth <= 600 || innerHeight <= 560; ep = e; welt.setze(e); for (const b of $('zeit').children) b.dataset.e === e.id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
-  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button>${partien[e.id] ? `<button class="knopf rot spielen" data-a="spiele">${partien[e.id].stand ? 'Weiterspielen' : `${h(e.name)} spielen`}</button>` : ''}<div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button></div></div>`; klapp(zu);
+  $('epoche').innerHTML = `<button class="kopf" data-a="klapp"><span><h2>${h(e.name)}</h2><span class="jahr">${h(e.jahr)}</span></span>${icon('<path d="m6 15 6-6 6 6"/>')}</button>${partien[e.id] ? `<button class="knopf rot spielen" data-a="spiele">${partien[e.id].stand ? 'Weiterspielen' : `${h(e.name)} spielen`}</button>` : ''}<div class="mehr"><p>${h(e.text)}</p><ul>${e.fakten.map(f => `<li>${h(f)}</li>`).join('')}</ul><div class="fuss"><button class="knopf" data-a="menue">Zum Start</button><button class="knopf" data-a="quellen">Quellen</button><button class="knopf" data-album="1">Album</button></div></div>`; klapp(zu);
   if (location.hash !== '#' + PFAD[e.id]) adresse('#' + PFAD[e.id]);
   beschriften(); if (ort) { const o = welt.orte.find(o => o.id === ort.id); o ? zeigeOrt(o.id, true) : schliesse(); }
 }
@@ -76,7 +81,7 @@ function beschriften() {
   for (const s of welt.seen) if (s.n && s.a > 1.6 && !welt.orte.some(o => name(o, ep.id) === s.n)) el('fluss', s.n, { x: s.x, y: s.y, dy: 0, w: 2e3 + s.a, nah: 52 });
   for (const w of welt.spur) el('strasse', w.n, { ...mitte(w.l), dy: 0, w: 6e4, nah: 210, weg: true }); schilder.fertig();
 }
-const stelle = () => partie?.auf ? schilder.stelle(['leiste', 'auftrag', 'blatt', 'werke', 'bau', 'blick'], () => true, l => partie.aktiv(l)) : schilder.stelle(['epoche', 'knoepfe', 'ebenen', 'zeit', 'karte'], l => l.o ? sicht.orte : l.weg ? sicht.wege && sicht.gebiete : sicht.gebiete, l => !!l.o && l.o === ort);
+const stelle = () => partie?.auf ? schilder.stelle(['leiste', 'auftrag', 'blatt', 'werke', 'bau', 'blick', 'zurueck'], () => true, l => partie.aktiv(l)) : schilder.stelle(['epoche', 'knoepfe', 'ebenen', 'zeit', 'karte'], l => l.o ? sicht.orte : l.weg ? sicht.wege && sicht.gebiete : sicht.gebiete, l => !!l.o && l.o === ort);
 
 // ---------- Infokarte ----------
 function zeigeOrt(id, still) {
@@ -84,14 +89,14 @@ function zeigeOrt(id, still) {
   $('karte').innerHTML = `<button class="zu" data-a="zu" aria-label="Schließen">${X}</button><h2>${h(n)}</h2>${n !== heute ? `<p class="sub">${/^(Burg|Siedlung|Felsen)/.test(n) ? 'später' : 'heute'} ${h(heute)}</p>` : ''}
     ${p ? `<p class="zahl">${zahl(p[1])} <span>Menschen (${p[0]})</span></p>` : ''}${t ? `<p class="text">${h(t)}</p>` : ''}
     ${p ? `<div class="chart"></div><p class="fein">Einwohner seit ${Object.keys(o.pop)[0]}. Durch Eingemeindungen ändert sich dabei auch die Fläche.</p>` : ''}
-    ${kennt ? `<p class="fein">Zum ersten Mal schriftlich erwähnt: ${jahr}${form && form !== o.name ? ` als „${h(form)}“` : ''}.${jahr > ep.stand ? ' Das liegt hier noch in der Zukunft.' : ''}</p>` : ''}<div class="rows"><button class="knopf" data-a="hin">Näher ansehen</button>${o.punkt ? '' : welt.sehen.filter(s => s.ort === o.id).map(s => `<button class="knopf" data-seh="${s.ort}:${s.art}">${h(sehenswert(o, s.art, ep.id).name)}</button>`).join('')}</div>`;
+    ${kennt ? `<p class="fein">Zum ersten Mal schriftlich erwähnt: ${jahr}${form && form !== o.name ? ` als „${h(form)}“` : ''}.${jahr > ep.stand ? ' Das liegt hier noch in der Zukunft.' : ''}</p>` : ''}<div class="rows"><button class="knopf" data-a="hin">Näher ansehen</button>${o.punkt ? '' : welt.sehen.filter(s => s.ort === o.id).map(s => `<button class="knopf" data-seh="${s.ort}:${s.art}">${h(sehenswert(o, s.art, ep.id).name)}</button>`).join('')}</div>${album.zeile(ep.id, still ? null : album.ort(ep.id, o.id), true)}`;
   $('karte').hidden = false; $('karte').scrollTop = 0; if (p) diagramm($('karte').querySelector('.chart'), o, p[0]); welt.neu = true;
   if (!still) { const [x, y] = welt.bild(o.x, o.y), k = $('karte').getBoundingClientRect(); if (x < 40 || x > welt.w - 60 || y < 90 || y > welt.h - 110 || x > k.left - 20 && x < k.right + 20 && y > k.top - 20) welt.flieg(o.x, o.y + (welt.w < 700 ? Math.cos(welt.ziel.yaw) * welt.ziel.d * 0.1 : 0)); }
 }
 /** Kurze Infos zu einem Bauwerk, etwa der Frauenkirche */
 function zeigeBauwerk(k) {
   const s = welt.sehen.find(s => s.ort + ':' + s.art === k), o = s && welt.orte.find(o => o.id === s.ort); if (!o) return; if (s.punkt) return zeigeOrt(o.id); schliesse(); const w = sehenswert(o, s.art, ep.id), n = name(o, ep.id);
-  $('karte').innerHTML = `<button class="zu" data-a="zu" aria-label="Schließen">${X}</button><img class="bauwerk" src="${bauwerk(s.art)}" alt=""><h2>${h(w.name)}</h2><p class="sub">${h(n)}</p><p class="text">${h(w.text)}</p><div class="rows"><button class="knopf" data-o="${o.id}">${h(n)} ansehen</button></div>`; $('karte').hidden = false; $('karte').scrollTop = 0; welt.neu = true;
+  $('karte').innerHTML = `<button class="zu" data-a="zu" aria-label="Schließen">${X}</button><img class="bauwerk" src="${bauwerk(s.art)}" alt=""><h2>${h(w.name)}</h2><p class="sub">${h(n)}</p><p class="text">${h(w.text)}</p><div class="rows"><button class="knopf" data-o="${o.id}">${h(n)} ansehen</button></div>${album.zeile(ep.id, album.finde(ep.id, k))}`; $('karte').hidden = false; $('karte').scrollTop = 0; welt.neu = true;
   if (welt.ziel.d > 45) welt.flieg(s.x, s.y + (welt.w < 700 ? 1.5 : 0), 22); else { const [x, y] = welt.bild(s.x, s.y), q = $('karte').getBoundingClientRect(); if (x > q.left - 20 && x < q.right + 20 && y > q.top - 20) welt.flieg(s.x, s.y + (welt.w < 700 ? Math.cos(welt.ziel.yaw) * welt.ziel.d * 0.1 : 0)); }
 }
 function schliesse() { ort = null; $('karte').hidden = true; for (const l of schilder.L) l.e.classList.remove('wahl'); welt.neu = true; }

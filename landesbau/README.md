@@ -29,6 +29,7 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 | Drehen | rechte Maustaste, `Q` `E` | zwei Finger drehen |
 | Nach Norden ausrichten | Kompass, `N` | Kompass |
 | Bauwerk ansehen | anklicken | antippen |
+| Im Spiel: letzten Bau zurücknehmen | „Rückgängig“ oder `Z` | „Rückgängig“ |
 | Epoche wechseln | Zeitleiste, `,` `.` | Zeitleiste |
 | Im Spiel: bauen | unten auswählen oder `1` bis `9`, dann Feld anklicken | unten auswählen, Feld antippen |
 | Im Spiel: Pause | Leertaste | Pausenknopf |
@@ -40,6 +41,10 @@ Die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelal
 Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Jedes neue Spiel beginnt mit einem kurzen Flug über das Land. Beim allerersten Mal folgt eine Einführung in neun Schritten: Karte bewegen, Vorräte, Auftrag, bauen. Sie lässt sich überspringen und steht später im Menü unter „So wird gespielt“.
 
 Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+
+**Rückgängig** nimmt den letzten Bau, Ausbau, Abriss oder Einkauf zurück, auch mehrere nacheinander (bis zu zwölf). Das Spiel springt dabei genau zu dem Moment davor, auch das Datum. Der Knopf bleibt zwei Spieljahre lang stehen. Nach einer Entscheidung bei einem Ereignis, einem Erzfund oder einem Neustart der Seite geht es nicht mehr.
+
+Das **Sammelalbum** hat je Epoche eine Seite, zusammen sind es 103 Bauwerke. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
 
 ## Die Frühzeit spielen
 
@@ -148,9 +153,10 @@ Vereinfacht oder geschätzt sind:
 | `client/karte/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
 | `client/karte/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt |
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
-| `client/js/sehenswert.js` | Namen und kurze Texte der Bauwerke, die man antippen kann |
+| `client/js/sehenswert.js` | Namen und kurze Texte der Bauwerke, die man antippen kann, und die Liste fürs Album |
+| `client/js/album.js` | Sammelalbum: Funde, Anzeige, Speichern |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
-| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Flug und Einführung (`lehre.js`), Wegsuche und Aufträge (`kern.js`) |
+| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Flug und Einführung (`lehre.js`), Rückgängig (`zurueck.js`), Wegsuche und Aufträge (`kern.js`) |
 | `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
 | … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere oder alte Tagebaue |
