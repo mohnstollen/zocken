@@ -4,11 +4,13 @@ import { bauwerk, werkbilder } from '../bilder.js';
 import { feld } from '../karte.js';
 import { sehenswert } from '../sehenswert.js';
 import { Lehre } from './lehre.js';
+import { rat } from './rat.js';
 import { Zurueck } from './zurueck.js';
 
 export const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => Math.round(n).toLocaleString('de-DE'), svg = (d, k = 'i') => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = { schloss: svg('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'), x: svg('<path d="M6 6l12 12M18 6 6 18"/>'), pause: svg('<path d="M9 6v12M15 6v12"/>'), eins: svg('<path d="M9 6l8 6-8 6z" fill="currentColor"/>'), drei: svg('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z" fill="currentColor"/>'), menue: svg('<path d="M5 7h14M5 12h14M5 17h14"/>'), zurueck: svg('<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H8"/>'), auf: svg('<path d="m6 15 6-6 6 6"/>'), haken: svg('<path d="M5 13l4.500 4.500L19 7"/>'), schild: svg('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>') };
 export const zeile = (n, v, k = '') => `<li class="${k}"><span>${n}</span><b>${v}</b></li>`, plus = v => (Math.round(v) >= 0 ? '+' : '−') + zahl(Math.abs(v));
+const T_BEZIRK = 'Mit mehr Orten im Schutz verbünden sich neue Nachbarn mit dir.';
 const MONAT = 2.2; // Sekunden je Monat; eine Epoche kann mit R.MONAT davon abweichen
 
 export class Spiel {
@@ -178,8 +180,19 @@ export class Spiel {
   ereignis() { const o = this.st.offen, e = this.EREIGNISSE.find(e => e.id === o?.id); if (!e) return; const wahl = e.wahl(o); if (this.werk) this.wahl(null); this.dann(() => this.fenster(e.bild, e.titel(o), `<p>${h(e.text(o))}</p>${e.wissen ? `<p class="wissen">${h(e.wissen)}</p>` : ''}`, wahl.map((w, i) => [w.t, () => { const r = this.tu({ t: 'wahl', w: i }); if (!r.fehler && r.folge) this.melde(r.folge, 'gut'); }, { leise: i > 0, aus: w.kosten && !this.R.reicht(this.st, w.kosten), preis: w.kosten || w.gibt ? `<span class="preis">${w.kosten ? '<b>−</b>' + this.preis(w.kosten, this.st) : ''}${w.gibt && Object.values(w.gibt).every(v => v > 0) ? '<b>+</b>' + this.preis(w.gibt) : ''}</span>` : '' }]))); }
   sieg() { this.dann(() => this.fenster(this.SIEGBILD || 'stadt', ...this.siegtext(), [['Weiterbauen', () => {}]])); }
   menue() { this.fenster(null, 'Pause', `<div class="liste"><button class="knopf" data-m="lehre">So wird gespielt</button><button class="knopf" data-m="album">Sammelalbum</button><button class="knopf" data-m="chronik">Chronik</button><button class="knopf" data-m="ansehen">Karte und Epochen ansehen</button><button class="knopf" data-m="start">Zum Startbild</button><button class="knopf" data-m="neu">Neu anfangen</button></div><p class="fein">Dein Land ist gesichert. Du kannst die Seite jederzeit schließen und später weiterspielen.</p>`, [['Weiterspielen', () => {}]]); }
-  zeigMir() { const { st, land } = this, a = this.AUFTRAEGE[st.auftrag]; if (!a) return; const [w, ...p] = a.hin, W = this.welt; let z = null; if (w === 'ort') { const o = st.orte.find(o => o.k === p[0]); z = [o.x, o.y]; } if (w === 'lage') z = feld(...p); if (w === 'fund' && st.funde.length) { if (this.werk) this.wahl(null); this.fund(land.erz.find(e => e.id === st.funde[0]).f); return this.geh(this.platz); } const o = this.hin(w, ...p); if (o?.gebiet !== undefined) { if (this.werk) this.wahl(null); const [x, y] = feld(...this.GEBIETE[o.gebiet].schild); W.flieg(x, y, this.nah(15)); return this.zeigBlatt({ gebiet: o.gebiet }); } if (o?.blatt) { W.flieg(o.x, o.y, this.nah()); return this.zeigBlatt(o.art ? { bau: o.i } : { ort: o.i }); } if (o) z = [o.x, o.y];
-    const wz = a.werkzeug || o?.werk; if (wz && st.frei.includes(wz)) { this.gerodet = false; this.wahl(wz); } if (z) W.flieg(z[0], z[1], this.nah(wz === 'weg' ? 24 : 38)); else if (w === 'ganz' && !wz) W.ganz(); if (innerWidth < 700 && wz) { this.zu = true; this.auftrag(); } }
+  /** Aufträge ohne festen Ort: der nächste Schritt, der am meisten bringt, mit einem Satz dazu */
+  rat(ziel) {
+    const { st, d, land, R } = this, r = rat(R, st, land, ziel, { guete: w => this.guete(w), reihe: this.REIHE }), ort = i => d.orte.find(o => o.i === i); if (!r) return { text: 'Im Moment gibt es hier nichts zu bauen. Lass etwas Zeit vergehen.' };
+    if (r.t === 'gebiet') return { gebiet: r.g, text: 'Hier ist schon viel gebaut. Neues Land bringt dich weiter.' }; if (r.t === 'warte') return { ...ort(r.i), blatt: true, text: `${ort(r.i).name} kann bald ausgebaut werden. ${r.grund}` };
+    const mehr = r.ziel === 'bezirke' ? T_BEZIRK : ziel === 'menschen' ? `Das schafft Platz für etwa ${zahl(r.plus)} Menschen.` : `Das bringt im Jahr etwa ${zahl(r.plus)} ${this.GUT[ziel]}.`, danach = r.dann ? ` Danach kannst du ${ort(r.dann)?.name || 'den Ort'} ausbauen.` : '', spar = r.geht === false ? ' Spare dafür noch etwas.' : '';
+    if (r.t === 'ausbau') return { ...ort(r.i), blatt: true, text: `Baue ${ort(r.i).name} aus. ${mehr}${spar}` };
+    if (r.t === 'weg') { const a = ort(r.a), b = ort(r.b); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, werk: 'weg', von: a, nach: b, text: `Verbinde ${a.name} mit ${b.name}.${danach || ` ${mehr}`}${spar}` }; }
+    const [x, y] = land.mitte(r.f); if (r.art === 'roden') return { x, y, werk: 'roden', text: `Rode hier Wald, dann ist Platz für einen neuen Ort. ${mehr}` }; return { x, y, platz: [x, y], werk: r.art, text: `Hier passt: ${R.ART[r.art].name}. ${r.dann ? danach.trim() : mehr}${spar}` };
+  }
+  /** Das nächste Gebiet, oder was fehlt, um es zu gewinnen */
+  land1() { const p = this.R.gebietpreis(this.st), g = this.GEBIETE.findIndex((_, i) => !this.st.gebiete.includes(i)); return p && g > 0 && this.d.ew >= p.ew ? { gebiet: g } : this.rat('menschen'); }
+  zeigMir() { const { st, land } = this, a = this.AUFTRAEGE[st.auftrag]; if (!a) return; const [w, ...p] = a.hin, W = this.welt; let z = null; if (w === 'ort') { const o = st.orte.find(o => o.k === p[0]); z = [o.x, o.y]; } if (w === 'lage') z = feld(...p); if (w === 'fund' && st.funde.length) { if (this.werk) this.wahl(null); this.fund(land.erz.find(e => e.id === st.funde[0]).f); return this.geh(this.platz); } const o = w === 'rat' ? this.rat(p[0]) : w === 'land' ? this.land1() : this.hin(w, ...p); if (o?.text) this.melde(o.text); if (o?.gebiet !== undefined) { if (this.werk) this.wahl(null); const [x, y] = feld(...this.GEBIETE[o.gebiet].schild); W.flieg(x, y, this.nah(15)); return this.zeigBlatt({ gebiet: o.gebiet }); } if (o?.blatt) { W.flieg(o.x, o.y, this.nah()); return this.zeigBlatt(o.art ? { bau: o.i } : { ort: o.i }); } if (o) z = [o.x, o.y];
+    const wz = a.werkzeug || o?.werk; if (wz && st.frei.includes(wz)) { this.gerodet = false; this.wahl(wz, o?.von); if (o?.nach) this.tippOrt(o.nach); else if (o?.platz) this.tippFeld(o.platz); } if (z) W.flieg(z[0], z[1], this.nah(wz === 'weg' ? 24 : 38)); else if (w === 'ganz' && !wz) W.ganz(); if (innerWidth < 700 && wz) { this.zu = true; this.auftrag(); } }
 
   klick(e) {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;

@@ -18,6 +18,7 @@ export class Fruehzeit extends Spiel {
   constructor(m) { super({ ...m, R, AUFTRAEGE, EREIGNISSE, GEBIETE, GUT, IK, Welt: Fruehwelt, ablage: new Stand('fruehzeit', 'spielfrueh', 'ware') }); }
   ANFANG = T.start;
   TEXT = T.text;
+  REIHE = T.reihe;
   GUTTEXT = T.gut;
   kurzstand() { const n = this.d.bezirke; return `${zahl(this.d.ew)} Menschen${innerWidth < 400 ? '' : `, ${n} ${T.bezirk[n === 1 ? 0 : 1]}`}`; }
   mass() { return this.d.bezirke; }

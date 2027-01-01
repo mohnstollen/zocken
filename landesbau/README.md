@@ -61,7 +61,7 @@ Sachsen-Anhalt und Thüringen haben eigene Adressen: `http://localhost:8500/sach
 
 Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Jedes neue Spiel beginnt mit einem kurzen Flug über das Land. Beim allerersten Mal folgt eine Einführung in neun Schritten: Karte bewegen, Vorräte, Auftrag, bauen. Sie lässt sich überspringen und steht später im Menü unter „So wird gespielt“.
 
-Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Hat ein Auftrag keinen festen Ort, zum Beispiel „180 Tauschwaren im Jahr“, schlägt es den Schritt vor, der gerade am meisten bringt, und sagt, was er bringt. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
 
 **Rückgängig** nimmt den letzten Bau, Ausbau, Abriss oder Einkauf zurück, auch mehrere nacheinander (bis zu zwölf). Das Spiel springt dabei genau zu dem Moment davor, auch das Datum. Der Knopf bleibt zwei Spieljahre lang stehen. Nach einer Entscheidung bei einem Ereignis, einem Erzfund oder einem Neustart der Seite geht es nicht mehr.
 
