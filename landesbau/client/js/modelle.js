@@ -1,6 +1,7 @@
 // Alle Modelle der Landkarte. Gezeichnet wird in "Hausmaß", MASS verkleinert auf Feldmaß.
 import { Kit, mix } from './kit.js';
 import { anhalt } from './modelle-sachsen-anhalt.js';
+import { mark } from './modelle-brandenburg.js';
 export const MASS = 0.25;
 const mk = (seed, fn, s = MASS) => { const k = new Kit(seed); k.at(0, 0, 0, 0, s, () => fn(k)); return k.geometry(); };
 const pick = (k, l) => l[Math.floor(k.R() * l.length)], Z = Math.PI;
@@ -154,7 +155,7 @@ Object.assign(BAU, {
   // Kaliwerk: Förderturm und der weiße Berg aus Salz
   kali: k => { k.cyl(-0.55, 0, -0.35, 0.85, 0.7, 10, '#ddd8cc', 0.34, '#ece8de'); k.cyl(-0.45, 0.68, -0.35, 0.36, 0.36, 9, '#ece8de', 0.03); k.at(-0.12, 0, 0.12, 0.55, 1, () => { for (let i = 0; i < 9; i++) k.box(0.1 - i * 0.07, 0.15 + i * 0.1, -0.12 - i * 0.01, 0.12, 0.05, 0.09, '#8d8f88'); }); for (const [x, z] of [[0.3, 0.1], [0.56, 0.1], [0.3, -0.16], [0.56, -0.16]]) k.box(x, 0, z, 0.05, 1.3, 0.05, '#4f6b78'); for (const y of [0.45, 0.9]) k.box(0.43, y, -0.03, 0.3, 0.04, 0.3, '#4f6b78'); k.box(0.43, 1.3, -0.03, 0.4, 0.06, 0.4, '#4f6b78'); for (const z of [-0.12, 0.06]) k.at(0.43, 1.5, z, 0, 1, () => { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, b = (i + 1) / 10 * 6.283, p = (w, r) => [Math.cos(w) * r, Math.sin(w) * r, 0]; for (const s of [0, 1]) { const q = [p(a, 0.18), p(b, 0.18), p(b, 0.13), p(a, 0.13)]; k.quad(...(s ? q.reverse() : q), '#33373a'); } } }); k.box(0.5, 0, 0.5, 1.1, 0.42, 0.46, '#c9c0aa', '#8f9288'); k.wins(0.5, 0.5, 1.1, 0.46, 0.14, 1, 0.24, 7, 2, 0.1, 0.16, '#6f93a0', '#f5efe0'); schlot(k, 0.75, -0.6, 1.5, '#b9aa98'); for (let i = 0; i < 3; i++) k.box(-0.35 + i * 0.22, 0.03, 0.78, 0.19, 0.11, 0.12, '#8a8d88', '#f4f1ea'); },
 });
-const { BAUTEN, GROESSE } = anhalt({ win, turm, schlot, mensch, baum, eiche, zaun, bunt, HAUS, BAU, KITTEL }); Object.assign(BAU, BAUTEN); export const NEU = new Set(Object.keys(BAUTEN));
+const mittel = { win, turm, schlot, mensch, baum, eiche, zaun, bunt, HAUS, BAU, KITTEL }, { BAUTEN, GROESSE, HELFER } = anhalt(mittel), bb = mark({ ...mittel, ...HELFER }); Object.assign(BAU, BAUTEN, bb.BAUTEN); Object.assign(GROESSE, bb.GROESSE); export const NEU = new Set(Object.keys(GROESSE));
 export const KLEIN = {
   einbaum: mk(31, k => { k.hip(0, 0.07, 0, 0.13, -0.07, 0.66, '#7a5836', 0.06, 0.5); k.flat(0, 0.066, 0, 0.08, 0.56, '#4e3822'); mensch(k, 0, -0.12, KITTEL[0], 0.03); k.box(0.07, 0.05, 0, 0.015, 0.3, 0.015, '#b48f5e'); k.box(0, 0.06, 0.14, 0.08, 0.06, 0.12, '#d8cba6'); }),
   traeger: [0, 1, 2].map(i => mk(41 + i, k => { mensch(k, 0, 0, KITTEL[i]); k.cyl(0, 0.09, -0.08, 0.05, 0.13, 6, '#b48f5e', 0.06); mensch(k, 0.05, -0.28, KITTEL[i + 2]); k.box(0.11, 0, -0.26, 0.015, 0.32, 0.015, '#8a6a45'); })),

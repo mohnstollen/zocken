@@ -31,14 +31,14 @@
   "text": "Seit 1952 gibt es kein Land Brandenburg mehr, nur noch die Bezirke Potsdam, Frankfurt und Cottbus. An der Oder wachsen ein Stahlwerk und eine Raffinerie aus dem Wald. In der Lausitz raucht jedes zweite Kraftwerk der DDR. Und mitten im Land liegt Westberlin hinter einer Mauer.",
   "fakten": ["Die Stadt Eisenhüttenstadt gab es vor 1950 nicht. Sie wurde für die Arbeiter im Stahlwerk neu gebaut.", "Im Bezirk Cottbus entsteht mehr als die Hälfte vom Strom der DDR.", "Rund um Westberlin stehen 155 Kilometer Mauer, Zaun und Türme. Der größte Teil davon liegt zum Bezirk Potsdam hin."],
   "gebiete": [["Bezirk Potsdam", 12.85, 52.72], ["Bezirk Frankfurt", 14.1, 52.6], ["Bezirk Cottbus", 13.95, 51.72], ["Bezirk Schwerin", 11.95, 53.1], ["Bezirk Neubrandenburg", 13.75, 53.22], ["Westberlin", 13.22, 52.47], ["Ostberlin", 13.5, 52.53]],
-  "nachbarn": {"s": "Bezirk Dresden", "o": "Volksrepublik\nPolen", "n": "Bezirk\nNeubrandenburg", "w": "Bezirk\nMagdeburg"}
+  "nachbarn": {"s": "Bezirk Dresden", "o": "Volksrepublik\nPolen", "w": "Bezirk\nMagdeburg"}
  },
  {
   "id": "g", "name": "Gegenwart", "jahr": "heute", "spiel": "1990 bis heute", "stand": 2026,
   "kurz": "Seen statt Gruben, Kraniche, Elektroautos und ein Flughafen mit Verspätung.",
   "text": "Seit 1990 gibt es das Land Brandenburg wieder. Rund um Berlin wird gebaut, in der Lausitz entstehen aus Kohlegruben Seen. Draußen im Land ist viel Platz: Dort leben Wölfe, Kraniche und Seeadler, und überall drehen sich Windräder.",
   "fakten": ["Kein anderes Bundesland hat so viel Wasser: Es gibt rund 3.000 Seen und 33.000 Kilometer Flüsse und Bäche.", "1996 stimmten die Menschen ab, ob Berlin und Brandenburg ein Land werden. In Brandenburg sagte die Mehrheit Nein.", "Die Sorben und Wenden sprechen in der Lausitz ihre eigene Sprache. Auf den Schildern steht darum auch Chóśebuz, das ist Cottbus."],
-  "gebiete": [["Prignitz", 12.1, 53.1], ["Uckermark", 13.8, 53.22], ["Havelland", 12.72, 52.56], ["Hoher Fläming", 12.72, 52.1], ["Barnim", 13.72, 52.7], ["Oderbruch", 14.3, 52.66], ["Lausitz", 14.25, 51.72], ["Spreewald", 14.0, 51.92], ["Schorfheide", 13.58, 52.94], ["Berlin", 13.4, 52.5]],
+  "gebiete": [["Prignitz", 12.1, 53.1], ["Uckermark", 13.8, 53.22], ["Havelland", 12.72, 52.56], ["Hoher Fläming", 12.72, 52.1], ["Barnim", 13.72, 52.7], ["Oderbruch", 14.3, 52.66], ["Lausitz", 14.25, 51.72], ["Spreewald", 14.0, 51.92]],
   "nachbarn": {"s": "Sachsen", "o": "Polen", "n": "Mecklenburg-\nVorpommern", "w": "Sachsen-\nAnhalt"}
  }
 ]

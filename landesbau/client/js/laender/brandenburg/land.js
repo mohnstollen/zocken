@@ -3,6 +3,8 @@ export const LAND = {
   id: 'brandenburg', name: 'Brandenburg', vorsatz: 'brandenburg.',
   /** UTM-Zone und linke obere Ecke der Karte in Metern, wie in werkzeug/laender.py */
   netz: { meridian: 15, ost: 247500, nord: 5937500 },
+  /** Das Land ist breit und hoch zugleich: So viel weiter weg steht die Kamera beim Blick auf die ganze Karte */
+  weit: 1.17,
   /** An der unteren Oder liegt das Land kaum höher als das Meer */
   sockel: -5,
   /** So viele Jahre darf eine Einwohnerzahl neben 1910, 1990 und 2024 liegen */
