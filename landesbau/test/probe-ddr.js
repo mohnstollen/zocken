@@ -1,7 +1,6 @@
 // Spielt die DDR-Zeit nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/ddr/regeln.js';
-import { AUFTRAEGE } from '../client/js/laender/sachsen/ddr/auftraege.js';
-import { EREIGNISSE } from '../client/js/laender/sachsen/ddr/ereignisse.js';
+import { AUFTRAEGE, EREIGNISSE, TEXTE as T } from '../client/js/ddr/inhalt.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d } zurück. */
 export function spiele(L, seed, { fleiss = 0.6, jahre = 45, nach } = {}) {
@@ -17,20 +16,20 @@ export function spiele(L, seed, { fleiss = 0.6, jahre = 45, nach } = {}) {
   // Was der Bau an einer Stelle wert ist
   const W = {
     neubau: f => { const o = R.stadtBei(L, d, 'neubau', f), j = J(o), n = R.WOHNEN[o.st], fehlt = o.ew - j.wohnen; return fehlt > 0 ? Math.min(1, fehlt / n) * n : -1; }, betonwerk: f => { const o = R.stadtBei(L, d, 'betonwerk', f), j = J(o); return (j.wege ? 5 : 0) + (j.strom ? 3 : 0) + o.st; }, betrieb: f => { const o = R.stadtBei(L, d, 'betrieb', f), j = J(o); return (j.wege ? 5 : 0) + (j.strom ? 3 : 0) + o.st * 4; }, tagebau: f => -dreck(f, R.SCHMUTZ.tagebau),
-    kraftwerk: f => d.orte.filter(o => !J(o).strom && L.weit(o.f, f) <= 8).reduce((s, o) => s + Math.sqrt(o.ew) + J(o).fabriken * 60, 0) - dreck(f, R.SCHMUTZ.kraftwerk) / 400, see: () => 1,
+    kraftwerk: f => d.orte.filter(o => !J(o).strom && L.weit(o.f, f) <= 8).reduce((s, o) => s + Math.sqrt(o.ew) + J(o).fabriken * 60, 0) - dreck(f, R.SCHMUTZ.kraftwerk) / 400, see: () => 1, kali: f => { const o = R.stadtBei(L, d, 'kali', f), j = J(o); return (j.wege ? 5 : 0) + (j.strom ? 3 : 0); },
   }; for (const art of ['kultur', 'talsperre']) W[art] = f => d.orte.filter(o => !J(o).freizeit && L.weit(o.f, f) <= R.reichweite(art)).reduce((s, o) => s + o.ew, 0);
   const in_ = (art, k) => { const o = st.orte.find(o => o.k === k); return f => R.stadtBei(L, d, art, f) === o ? 1 : -1; };
   for (let m = 0; m < 12 * jahre && !st.sieg; m++) {
     R.monat(st, L); d = R.rechne(st, L); nach?.(st, d); if (st.offen) { const w = EREIGNISSE.find(e => e.id === st.offen.id).wahl(st.offen); tu({ t: 'wahl', w: w.findIndex(x => !x.kosten || R.reicht(st, x.kosten)) }); }
     kraft = Math.min(3, kraft + fleiss); const a = AUFTRAEGE[st.auftrag]; if (kraft < 1 || !a) continue; let spar = 0;
-    if (a.titel === 'Ein Auto mit Baumwolle' && st.gebiete.includes(2)) { spar = 60; setz('betrieb', in_('betrieb', 'zwickau'), 0, 0); } else if (a.titel === 'Stadt aus dem Baukasten' && st.gebiete.includes(3)) { spar = 60; setz('neubau', in_('neubau', 'hoyerswerda'), 0, 0); }
+    if (a.werkzeug && a.hin[0] === 'stadt' && st.gebiete.includes(a.hin[2])) { spar = a.werkzeug === 'kali' ? 90 : 60; setz(a.werkzeug, a.werkzeug === 'kali' ? W.kali : in_(a.werkzeug, a.hin[1]), 0, a.werkzeug === 'kali' ? -1e9 : 0); }
     else if (a.werkzeug && a.werkzeug !== 'weg' && a.hin[0] !== 'stadt') { spar = R.kosten(st, a.werkzeug).geld; setz(a.werkzeug, W[a.werkzeug], 0, a.werkzeug === 'neubau' ? 0 : -1e9); }
     const froh = a.titel === 'Zufriedene Städte'; if (froh) { setz('kultur', W.kultur, 0, 3000); setz('neubau', W.neubau, 0, 1500); }
     if (a.bild === 'tram') setz('kraftwerk', W.kraftwerk, 0, 60); if (a.bild === 'zentrum') spar = 420; if (a.bild === 'tram') spar = 160;
-    const p = R.gebietpreis(st), g = [2, 3, 1].find(g => !st.gebiete.includes(g)); if (p && g && st.frei.includes('gebiet') && d.neubau >= p.ew) { spar = Math.max(spar, p.geld); tu({ t: 'gebiet', g }); } else if (p && g && /Bezirk|Baukasten/.test(a.titel)) { spar = Math.max(spar, 60); setz('neubau', W.neubau, 0, 1500); }
+    const p = R.gebietpreis(st), g = T.reihe.find(g => !st.gebiete.includes(g)); if (p && g && st.frei.includes('gebiet') && d.neubau >= p.ew) { spar = Math.max(spar, p.geld); tu({ t: 'gebiet', g }); } else if (p && g && /Bezirk|Baukasten/.test(a.titel) || p && g && a.hin[0] === 'stadt') { spar = Math.max(spar, 60); setz('neubau', W.neubau, 0, 1500); }
     if (d.jahr.kohle < 6) setz('tagebau', W.tagebau); if (d.jahr.waren < 5 || st.auftrag > 6 && d.jahr.geld < 150 * st.gebiete.length) setz('betrieb', W.betrieb, d.jahr.waren < 5 ? 0 : spar / 2); if (d.jahr.beton < 40 + st.gebiete.length * 40) setz('betonwerk', W.betonwerk, spar);
-    if (st.frei.includes('stadt')) for (const o of [...d.orte].sort((p, q) => froh ? p.st - q.st || q.ew - p.ew : q.st - p.st || q.ew - p.ew)) { const x = R.ausbau(st, L, d, o); if (a.bild === 'tram' && !o.st || a.bild === 'zentrum' && o.st < 2) continue; if (x && !x.grund && hole(x.kosten, /stadt|tram|zentrum/.test(a.bild) ? 0 : spar)) { tu({ t: 'ausbau', i: o.i }); break; } }
-    if (st.frei.includes('weg') && d.jahr.beton > 0) naechste(spar); setz('neubau', W.neubau, spar, 1500); setz('kraftwerk', W.kraftwerk, spar + 20, 60); for (const art of ['kultur', 'talsperre']) setz(art, W[art], spar, 20000); if (st.frei.includes('see')) setz('see', W.see, spar); setz('betrieb', W.betrieb, spar + 40);
+    if (st.frei.includes('stadt')) for (const o of [...d.orte].sort((p, q) => froh ? p.st - q.st || q.ew - p.ew : q.st - p.st || q.ew - p.ew)) { const x = R.ausbau(st, L, d, o); if (a.bild === 'tram' && !o.st && (o.ew < 18000 || d.orte.filter(o => o.st && o.ew >= 18000).length >= 3) || a.bild === 'zentrum' && o.st < 2) continue; if (x && !x.grund && hole(x.kosten, /stadt|tram|zentrum/.test(a.bild) ? 0 : spar)) { tu({ t: 'ausbau', i: o.i }); break; } }
+    if (st.frei.includes('weg') && d.jahr.beton > 0) naechste(spar); setz('neubau', W.neubau, spar, 1500); setz('kraftwerk', W.kraftwerk, spar + 20, 60); if (T.art.kali && zahl('kali') < 4 && st.auftrag > 10) setz('kali', W.kali, spar); for (const art of ['kultur', 'talsperre']) setz(art, W[art], spar, 20000); if (st.frei.includes('see')) setz('see', W.see, spar); setz('betrieb', W.betrieb, spar + 40);
   }
   return { st, d };
 }
