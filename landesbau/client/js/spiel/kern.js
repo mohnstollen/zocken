@@ -1,6 +1,7 @@
 // Gemeinsamer Kern der spielbaren Epochen: Land in Feldern, Wegsuche, Aufträge und Ereignisse.
 // Ohne Grafik und ohne Browser, damit Tests (und später ein Server für mehrere Leute) dieselben Regeln benutzen können.
-import { feld } from '../karte.js';
+import { feld, imSee } from '../karte.js';
+import { LAND } from '../land.js';
 
 export const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 const dreh = (a, b, c, d, e, f) => (c - a) * (f - b) - (e - a) * (d - b);
@@ -17,9 +18,16 @@ export class Grund {
       const f = y * W + x, cx = x + 0.5, cy = y + 0.5; if (!k.innen(cx, cy)) continue; this.drin[f] = 1; this.hoch[f] = k.meter(cx, cy); let w = 0; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (k.decke[wald][(y * 2 + b) * k.gw + x * 2 + a] === 'w') w++; this.wald0[f] = w >= 2 ? 1 : 0;
       let d = 1e9; for (const [a, b, g] of seed) { const e = Math.hypot(a - cx, b - cy); if (e < d) { d = e; this.gebiet[f] = g; } }
     }
+    // In Ländern mit vielen alten Seen: see je Feld (1: ein Stück See, 2: die Mitte ist Wasser), tief je Gitterpunkt für die Wegsuche. Seen aus Tagebauen gehören nicht dazu.
+    this.see = new Uint8Array(n); this.seen = LAND.seen ? k.d.see.filter(s => s.j <= (wald === 'f' || wald === 'm' ? 1300 : LAND.seen)) : []; this.tief = this.seen.length ? new Uint8Array((k.gw + 1) * (k.gh + 1)) : null;
+    for (const s of this.seen) { let a = 1e9, b = 1e9, c = 0, d = 0; for (let i = 0; i < s.t.length; i += 2) { a = Math.min(a, s.t[i]); c = Math.max(c, s.t[i]); b = Math.min(b, s.t[i + 1]); d = Math.max(d, s.t[i + 1]); }
+      for (let y = Math.floor(b); y < d; y++) for (let x = Math.floor(a); x < c; x++) { let z = 0; for (let q = 0; q < 25; q++) if (imSee(s, x + 0.1 + q % 5 * 0.2, y + 0.1 + Math.floor(q / 5) * 0.2)) z++; const f = y * W + x; if (z && this.drin[f]) this.see[f] = Math.max(this.see[f], z >= 11 || imSee(s, x + 0.5, y + 0.5) ? 2 : 1); }
+      for (let y = Math.floor(b * k.S); y <= d * k.S; y++) for (let x = Math.floor(a * k.S); x <= c * k.S; x++) if (imSee(s, x / k.S, y / k.S)) this.tief[y * (k.gw + 1) + x] = 1; }
     // Große Flüsse je Feld, damit die Wegsuche Brücken vermeidet, wo es geht
     this.strom = new Map(); for (const f of k.d.fluss) if (f.b >= 3) for (let i = 0; i + 3 < f.l.length; i += 2) { const s = [f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3], f.b]; for (let y = Math.floor(Math.min(s[1], s[3]) - 0.6); y <= Math.max(s[1], s[3]) + 0.6; y++) for (let x = Math.floor(Math.min(s[0], s[2]) - 0.6); x <= Math.max(s[0], s[2]) + 0.6; x++) { const t = y * W + x; if (!this.strom.has(t)) this.strom.set(t, []); this.strom.get(t).push(s); } }
   }
+  /** Ist die Stelle im See? */
+  imWasser(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); return !!this.see[f] && this.seen.some(s => imSee(s, x, y)); }
   mitte(f) { return [f % this.W + 0.5, Math.floor(f / this.W) + 0.5]; }
   /** Felder im Quadrat mit Abstand r */
   um(f, r) { const o = [], x = f % this.W, y = Math.floor(f / this.W); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if ((a || b) && x + a >= 0 && x + a < this.W && y + b >= 0 && y + b < this.H) { const t = (y + b) * this.W + x + a; if (this.drin[t]) o.push(t); } return o; }
@@ -28,7 +36,7 @@ export class Grund {
   pfad(x0, y0, x1, y1) {
     const { k } = this, S = k.S, w = k.gw + 1, h = k.d.hoehe, a = Math.round(y0 * S) * w + Math.round(x0 * S), b = Math.round(y1 * S) * w + Math.round(x1 * S), best = new Map([[a, 0]]), von = new Map(), q = [[0, a]], fest = i => { const x = i % w, y = Math.floor(i / w); for (const [c, d] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const m = x + c, n = y + d; if (m >= 0 && n >= 0 && m < k.gw && n < k.gh && k.maske[n * k.gw + m]) return true; } return false; }, zx = b % w, zy = Math.floor(b / w);
     const N = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]], rein = e => { let i = q.length; q.push(e); while (i) { const p = (i - 1) >> 1; if (q[p][0] <= e[0]) break; q[i] = q[p]; i = p; } q[i] = e; }, raus = () => { const t = q[0], e = q.pop(); if (q.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= q.length) break; if (c + 1 < q.length && q[c + 1][0] < q[c][0]) c++; if (q[c][0] >= e[0]) break; q[i] = q[c]; i = c; } q[i] = e; } return t; };
-    while (q.length) { const [, i] = raus(); if (i === b) break; const x = i % w, y = Math.floor(i / w), c = best.get(i); for (const [dx, dy] of N) { const X = x + dx, Y = y + dy, j = Y * w + X; if (X < 0 || Y < 0 || X > k.gw || Y > k.gh || j !== b && !fest(j)) continue; const d = Math.hypot(dx, dy), m = c + d * (1 + (Math.abs(h[j] - h[i]) / d / 22) ** 1.5) + (this.strom.get(Math.floor((y + Y) / 2 / S) * k.W + Math.floor((x + X) / 2 / S))?.some(s => quert(s, x / S, y / S, X / S, Y / S)) ? 9 : 0); if (m < (best.get(j) ?? 1e9)) { best.set(j, m); von.set(j, i); rein([m + Math.hypot(X - zx, Y - zy), j]); } } }
+    while (q.length) { const [, i] = raus(); if (i === b) break; const x = i % w, y = Math.floor(i / w), c = best.get(i); for (const [dx, dy] of N) { const X = x + dx, Y = y + dy, j = Y * w + X; if (X < 0 || Y < 0 || X > k.gw || Y > k.gh || j !== b && !fest(j)) continue; const d = Math.hypot(dx, dy), m = c + d * (1 + (Math.abs(h[j] - h[i]) / d / 22) ** 1.5) + (this.strom.get(Math.floor((y + Y) / 2 / S) * k.W + Math.floor((x + X) / 2 / S))?.some(s => quert(s, x / S, y / S, X / S, Y / S)) ? 9 : 0) + (this.tief?.[j] ? 5 * d : 0); if (m < (best.get(j) ?? 1e9)) { best.set(j, m); von.set(j, i); rein([m + Math.hypot(X - zx, Y - zy), j]); } } }
     if (!von.has(b)) return null; let l = [], i = b; while (i !== a) { l.push([i % w / S, Math.floor(i / w) / S]); i = von.get(i); } l.push([x0, y0]); l.reverse(); l[l.length - 1] = [x1, y1];
     for (let r = 0; r < 2; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } o.push(l[l.length - 1]); l = o; }
     return l.filter((p, i) => i % 2 === 0 || i === l.length - 1).flat().map(v => Math.round(v * 100) / 100);

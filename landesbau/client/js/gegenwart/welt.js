@@ -1,6 +1,7 @@
 // Die Gegenwart auf der Landkarte: sanierte Häuser, Gewerbeparks, Seen, Windräder, Autobahnen und schnelle Züge
 import * as THREE from 'three';
 import { rng } from '../kit.js';
+import { imSee } from '../karte.js';
 import { modell } from '../modelle.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
 import { PLATTE, TEXTE as T, WAHRZEICHEN } from './inhalt.js';
@@ -16,7 +17,7 @@ export class GegenwartWelt extends Spielwelt {
   radius(o) { return radius(o); }
   /** Stauseen und Badeseen, die es 1990 schon gab */
   get seen() { return this.gewaesser ||= this.k.d.see.filter(s => s.j <= 1990 && s.a > 0.8); }
-  wasser(x, y) { return this.seen.some(s => { if (Math.hypot(s.x - x, s.y - y) > Math.sqrt(s.a) + 0.5) return false; for (let i = 0; i < s.t.length; i += 6) { const t = s.t, q = (a, b, c, d) => (c - a) * (y - b) - (d - b) * (x - a), u = q(t[i], t[i + 1], t[i + 2], t[i + 3]), v = q(t[i + 2], t[i + 3], t[i + 4], t[i + 5]), w = q(t[i + 4], t[i + 5], t[i], t[i + 1]); if (u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) return true; } return false; }); }
+  wasser(x, y) { return this.seen.some(s => imSee(s, x, y)); }
 
   /** Häuser, Bauwerke und Rauch: setz(Schlüssel, Modell, Variante, x, y, Drehung, Größe) */
   besetze(setz, rauch, Y) {
@@ -44,8 +45,7 @@ export class GegenwartWelt extends Spielwelt {
   platz(art, f) { const [x, y] = this.l.mitte(f); if (art === 'deich') { const [a, b] = this.ufer(x, y), r = this.ufer(x, y, true)[2]; return [a, b, r + Math.PI / 2]; } return [x, y, STADT.test(art) ? 0.35 : art === 'tagebau' || art === 'see' ? f * 1.3 % 6 : art === 'sonne' ? 0.2 : art === 'wind' ? 0.7 : f * 1.7 % 0.8 - 0.4]; }
   /** Seen, Landstraßen, Eisenbahn und alte Autobahnen: einmal je Stand der Regionen bauen und behalten */
   alt() {
-    const { w, k, d, l, st } = this, key = st.gebiete.join(); if (key === this.altkey) return this.altnetz; this.altkey = key; this.altweg(); const mein = L => { const n = L.length, m = [0, Math.floor(n / 4) * 2, n - 2]; return m.some(i => d.mein(Math.floor(L[i + 1]) * l.W + Math.floor(L[i]))); }, neu = () => ({ p: [], c: [] }), [see, pfad, gl, rand, bahn] = [neu(), neu(), neu(), neu(), neu()], blau = new THREE.Color('#58acd2');
-    for (const s of this.seen) for (let i = 0; i < s.t.length; i += 6) { const t = s.t.slice(i, i + 6), um = (t[2] - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (t[3] - t[1]) > 0; for (const q of um ? [0, 4, 2] : [0, 2, 4]) { see.p.push(t[q] - w.cx, k.hoehe(t[q], t[q + 1]) + 0.014, t[q + 1] - w.cz); see.c.push(blau.r, blau.g, blau.b); } }
+    const { w, k, d, l, st } = this, key = st.gebiete.join(); if (key === this.altkey) return this.altnetz; this.altkey = key; this.altweg(); const mein = L => { const n = L.length, m = [0, Math.floor(n / 4) * 2, n - 2]; return m.some(i => d.mein(Math.floor(L[i + 1]) * l.W + Math.floor(L[i]))); }, neu = () => ({ p: [], c: [] }), [see, pfad, gl, rand, bahn] = [neu(), neu(), neu(), neu(), neu()]; w.seeflaeche(see, this.seen);
     for (const s of k.d.strasse) if (mein(s)) w.band(pfad, s, 0.065, 0.016, '#efe6cd'); this.gleise = k.d.bahn.g.filter(mein); for (const s of this.gleise) w.band(gl, s, 0.078, 0.024, ['#4c4f4e', '#eceae0']); this.auto = [...k.d.autobahn.d, ...k.d.autobahn.zu].filter(mein); for (const s of this.auto) { w.band(rand, s, 0.25, 0.026, '#84888a'); w.band(bahn, s, 0.03, 0.03, '#f4f1e6'); }
     return this.altnetz = [[see, 2], [pfad, 3], [gl, 4], [rand, 5], [bahn, 6]].filter(e => e[0].p.length).map(([o, n]) => { const m = w.netz(o, n); m.userData.geteilt = 1; return m; });
   }

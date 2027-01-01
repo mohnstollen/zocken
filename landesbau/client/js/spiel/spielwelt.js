@@ -14,7 +14,7 @@ const JAHRESZEIT = [[1.0, 1.05, 1.14], [1.0, 1.04, 0.96], [1.03, 1.0, 0.94], [1.
 export class Spielwelt {
   constructor(welt, land) {
     const k = welt.k; this.w = welt; this.l = land; this.k = k; this.t = 0; this.alter = new Map(); this.I = new Map(); this.faellt = []; this.misch = 1; const G = this.G = new THREE.Group(); this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    this.flach = new THREE.Group(); this.marke = new THREE.Group(); this.lose = new THREE.Group(); G.add(this.flach, this.marke, this.lose); const m = welt.mitte; this.tt = new Int32Array(m.length / 2); for (let i = 0; i < m.length; i += 2) this.tt[i / 2] = this.feldvon(m[i], m[i + 1]);
+    this.flach = new THREE.Group(); this.marke = new THREE.Group(); this.lose = new THREE.Group(); this.blau = new THREE.Group(); G.add(this.flach, this.marke, this.lose, this.blau); const m = welt.mitte; this.tt = new Int32Array(m.length / 2); for (let i = 0; i < m.length; i += 2) this.tt[i / 2] = this.feldvon(m[i], m[i + 1]);
     // Bäume: je Gebiet ein eigener Satz, der beim Gewinnen des Gebiets aus dem Boden wächst
     this.grow = [0, 1, 2, 3, 4].map(() => ({ value: 0 })); this.mehr(); this.gmat = this.grow.map(g => [wachs(THREE.MeshLambertMaterial, g, { vertexColors: true }), wachs(THREE.MeshDepthMaterial, g, { depthPacking: THREE.RGBADepthPacking })]); const R = rng(31), satz = new Map(); this.baum = [];
     for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) for (let q = 0; q < (welt.klein ? 1 : 2); q++) { const x = (i + 0.5) / k.S + (R() - 0.5) * 0.5, y = (j + 0.5) / k.S + (R() - 0.5) * 0.5, z = R(), v = Math.floor(R() * 3), rot = R() * 6.28, gr = 0.8 + R() * 0.45; if (!k.innen(x, y)) continue; const f = this.feldvon(x, y), w = land.wald0[f]; if (land.gebiet[f] < 0 || !w && z > 0.03) continue; /* ganz am Rand gibt es Punkte ohne Feld */ const nadel = R() < 0.3 + klemme((land.hoch[f] - 300) / 450, 0, 0.6) + (LAND.kiefern(x, y) ? 0.3 : 0), id = land.gebiet[f] + (nadel ? 'nadel|' : 'laub|') + v; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot, s: (w ? 1.05 : 0.75) * gr * (welt.klein ? 1.25 : 1), f, id, i: satz.get(id).length, da: true }; satz.get(id).push(b); this.baum.push(b); }
@@ -22,7 +22,11 @@ export class Spielwelt {
     welt.beweg.forEach(b => welt.szene.remove(b.m)); welt.beweg = []; welt.rauch = [];
   }
   /** Liegt hier ein See? Dort wachsen keine Bäume. */
-  wasser() { return false; }
+  wasser(x, y) { return this.l.imWasser(x, y); }
+  /** Das Jahr im Spiel: Danach richtet sich, welche Kanäle es schon gibt */
+  get jahr() { return 0; }
+  /** Alte Seen und Kanäle. Neu gebaut wird nur, wenn ein Kanal dazukommt. */
+  gewaesserbau() { const { w, k } = this, jahr = this.jahr, n = (k.d.kanal || []).filter(f => f.j <= jahr).length; if (this.nassbau === n || !n && !this.l.seen.length) return; this.nassbau = n; this.raeum(this.blau); const o = { p: [], c: [] }; if (!this.seen) w.seeflaeche(o, this.l.seen); w.kanaele(o, jahr); if (o.p.length) this.blau.add(w.netz(o, 2)); }
   /** Was eine Epoche zusätzlich vorbereitet */
   mehr() {}
   /** Feld zu einem Punkt, mit leicht verbogenen Rändern, damit man kein Raster sieht */
@@ -31,15 +35,20 @@ export class Spielwelt {
 
   /** An die Stelle der Epochenkarte treten bzw. sie wieder freigeben */
   zeig() { const w = this.w; if (w.lage) w.weg(w.lage); w.gehend?.forEach(a => w.weg(a)); w.gehend = []; w.lage = { ep: { id: 'spiel' }, G: this.G, grow: { value: 1 }, flach: [], meshes: [], rein: 1 }; this.G.wege = this.flach; w.szene.add(this.G); w.fluegel = null; const s = document.documentElement.style; s.setProperty('--tisch', this.F.tisch); s.setProperty('--fern', this.F.fern); w.schatten = w.neu = true; }
-  ende() { const w = this.w; w.szene.remove(this.G); this.fahre([]); w.steg = null; w.sehen = []; w.rauch = []; w.lage = null; w.misch.value = 1; w.boden.material.color.set('#fff'); this.G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.raeum(this.flach); this.raeum(this.marke); for (const m of this.gmat.flat()) m.dispose(); this.mat.dispose(); }
+  ende() { const w = this.w; w.szene.remove(this.G); this.fahre([]); w.steg = null; w.sehen = []; w.rauch = []; w.lage = null; w.misch.value = 1; w.boden.material.color.set('#fff'); this.G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.raeum(this.flach); this.raeum(this.marke); this.raeum(this.blau); for (const m of this.gmat.flat()) m.dispose(); this.mat.dispose(); }
   raeum(g) { for (const m of [...g.children]) { g.remove(m); if (!m.userData.geteilt) { m.geometry.dispose(); m.material.dispose(); } } }
 
   /** Nächste Stelle am Fluss: [x, y, Drehung]; eine Staumauer steht quer darin, alles andere daneben */
   ufer(x, y, mauer) { let n = [x, y, 0], d = 9; for (const s of this.k.d.fluss) for (let i = 0; i + 3 < s.l.length; i += 2) { const [p, q, r, u] = [s.l[i], s.l[i + 1], s.l[i + 2], s.l[i + 3]], L = (r - p) ** 2 + (u - q) ** 2 || 1, t = klemme(((x - p) * (r - p) + (y - q) * (u - q)) / L, 0, 1), a = p + (r - p) * t, b = q + (u - q) * t, e = Math.hypot(a - x, b - y); if (e < d) { d = e; const w = Math.atan2(r - p, u - q), h = this.k.meter(p, q) >= this.k.meter(r, u); n = mauer ? [a, b, h ? w : w + Math.PI] : (v => [a + (x - a) / v * (0.24 + s.b * 0.026), b + (y - b) / v * (0.24 + s.b * 0.026), Math.atan2(a - x, b - y)])(Math.max(0.01, e)); } } return n; }
 
+  /** Stelle am Rand eines Sees in diesem Feld: [x, y, Drehung zum Wasser] oder null */
+  seeufer(f) {
+    if (!this.l.see?.[f]) return null; const [x, y] = this.l.mitte(f); let b = null, bw = 9; for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const a = x + (i - 4) * 0.11, c = y + (j - 4) * 0.11; if (this.wasser(a, c) || !this.k.innen(a, c)) continue; for (let q = 0; q < 8; q++) { const t = q * 0.7854, e = Math.hypot(a - x, c - y); if (e < bw && this.wasser(a + Math.sin(t) * 0.2, c + Math.cos(t) * 0.2)) { bw = e; b = [a, c, t]; } } } return b;
+  }
+
   // ---------- Stand des Spiels zeichnen ----------
   zeichne(st, d, erst) {
-    this.st = st; this.d = d; this.boden(erst); this.orte(erst); this.strassen(); this.baumstand(erst); this.loses(); for (const g of st.gebiete) if (erst) this.grow[g].value = 1; this.w.schatten = this.w.neu = true;
+    this.st = st; this.d = d; this.gewaesserbau(); this.boden(erst); this.orte(erst); this.strassen(); this.baumstand(erst); this.loses(); for (const g of st.gebiete) if (erst) this.grow[g].value = 1; this.w.schatten = this.w.neu = true;
   }
   /** Vor dem Zurücknehmen: Fallende Bäume sofort hinlegen (baumstand richtet sie danach wieder auf), zurückgegebene Gebiete verlieren ihre Wälder */
   zurueck(st) { for (const [b] of this.faellt) this.stellBaum(b); this.faellt = []; this.grow.forEach((g, i) => { if (!st.gebiete.includes(i)) g.value = 0; }); }
@@ -54,7 +63,7 @@ export class Spielwelt {
     b.needsUpdate = true; this.misch = erst ? 1 : 0; w.misch.value = this.misch;
   }
   orte(erst) {
-    const { w, k } = this, L = new Map(), jetzt = this.t, sah = new Set(), Y = (x, y) => k.hoehe(x, y), sehen = w.sehen = [], bei = new Map(this.d.orte.map(o => [String(o.i), o.k])), setz = (key, art, v, x, y, rot = 0, s = 1) => { this.merke(sehen, bei, key, art, x, y, s); const q = art + '|' + v; if (!L.has(q)) L.set(q, []); if (!this.alter.has(key)) this.alter.set(key, erst ? -9 : jetzt + (this.verzug || 0) * Math.random()); sah.add(key); L.get(q).push([x - w.cx, Y(x, y), y - w.cz, rot, s, this.alter.get(key)]); };
+    const { w, k } = this, L = new Map(), jetzt = this.t, sah = new Set(), Y = (x, y) => k.hoehe(x, y), sehen = w.sehen = [], bei = new Map(this.d.orte.map(o => [String(o.i), o.k])), setz = (key, art, v, x, y, rot = 0, s = 1) => { if (/^\d+h\d/.test(key) && this.wasser(x, y)) return; /* kein Haus im See */ this.merke(sehen, bei, key, art, x, y, s); const q = art + '|' + v; if (!L.has(q)) L.set(q, []); if (!this.alter.has(key)) this.alter.set(key, erst ? -9 : jetzt + (this.verzug || 0) * Math.random()); sah.add(key); L.get(q).push([x - w.cx, Y(x, y), y - w.cz, rot, s, this.alter.get(key)]); };
     const rauch = []; this.besetze(setz, rauch, Y); this.alle = rauch;
     for (const q of this.alter.keys()) if (!sah.has(q)) this.alter.delete(q); this.rauchNah(true);
     for (const [q, i] of this.I) if (!L.has(q)) i.m.count = 0;

@@ -58,6 +58,12 @@ export class Welt {
       if (i && !(strich && i % strich === 0)) { const f = c[(i >> 1) % c.length]; o.p.push(...vl, ...nl, ...nr, ...vl, ...nr, ...vr); for (let q = 0; q < 6; q++) o.c.push(f.r, f.g, f.b); } vl = nl; vr = nr; }
   }
   netz(o, n) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); const N = new Float32Array(o.p.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); const m = new THREE.Mesh(g, versatz(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }), n)); m.receiveShadow = true; m.renderOrder = n; return m; }
+  /** Seen als Dreiecke in eine Liste legen, die mit netz() zur Fläche wird */
+  seeflaeche(o, L) { const c = new THREE.Color('#58acd2'), { k } = this; for (const s of L) for (let i = 0; i < s.t.length; i += 6) { const t = s.t.slice(i, i + 6), um = (t[2] - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (t[3] - t[1]) > 0; for (const q of um ? [0, 4, 2] : [0, 2, 4]) { o.p.push(t[q] - this.cx, k.hoehe(t[q], t[q + 1]) + 0.014, t[q + 1] - this.cz); o.c.push(c.r, c.g, c.b); } } }
+  /** Kanäle, die es in diesem Jahr schon gibt */
+  kanaele(o, jahr) { let n = 0; for (const f of this.k.d.kanal || []) if (f.j <= jahr) { n++; this.band(o, f.l, 0.05 + f.b * 0.052, 0.013, WASSER); } return n; }
+  /** Die Grenze in der Mitte des Landes: art 'mauer' zeigt die Mauer um Westberlin, 'stadt' die heutige Stadtgrenze von Berlin */
+  mitte0(o, art) { const { k } = this; if (!k.d.innen) return; if (art === 'mauer') { const l = k.mauer(); this.band(o, l, 0.2, 0.03, '#8f8a80'); this.band(o, l, 0.11, 0.036, ['#f3f0e6', '#dcd7ca']); } else this.band(o, k.d.innen, 0.1, 0.03, '#a3493c', 3); }
   fluesse() { const o = { p: [], c: [] }; for (const f of this.k.d.fluss) this.band(o, f.l, 0.05 + f.b * 0.052, 0.012, WASSER); this.fest.add(this.netz(o, 2)); }
 
   // ---------- Epoche ----------
@@ -75,12 +81,12 @@ export class Welt {
     const G = new THREE.Group(), grow = { value: sofort ? 1 : 0 }, sehen = this.sehen = [], merke = (p, art, x, y, s = 1) => { if (sehenswert(p, art, id)) sehen.push({ art, x, y, s, ort: p.id, punkt: !!p.punkt }); }, mat = wachs(THREE.MeshLambertMaterial, grow, { vertexColors: true }), tief = wachs(THREE.MeshDepthMaterial, grow, { depthPacking: THREE.RGBADepthPacking }), inst = new Map(), R = rng(31), Y = (x, y) => k.hoehe(x, y);
     const setz = (art, v, x, y, rot = 0, s = 1, dy = 0) => { const q = art + '|' + v; if (!inst.has(q)) inst.set(q, []); inst.get(q).push([x, Y(x, y) + dy, y, rot, s]); };
     // Seen
-    const o = { p: [], c: [] }, sf = new THREE.Color('#58acd2'); this.seen = k.seen(ep); for (const s of this.seen) for (let i = 0; i < s.t.length; i += 6) { const t = s.t.slice(i, i + 6), um = (t[2] - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (t[3] - t[1]) > 0; for (const q of um ? [0, 4, 2] : [0, 2, 4]) { o.p.push(t[q] - this.cx, Y(t[q], t[q + 1]) + 0.014, t[q + 1] - this.cz); o.c.push(sf.r, sf.g, sf.b); } } const flach = []; if (o.p.length) flach.push(this.netz(o, 3));
+    const o = { p: [], c: [] }; this.seen = k.seen(ep); this.seeflaeche(o, this.seen); this.kanaele(o, ep.stand); const flach = []; if (o.p.length) flach.push(this.netz(o, 3));
     // Wege: Handelsstraßen, Straßen, Autobahnen, Bahnen
     const w = { p: [], c: [] }, w2 = { p: [], c: [] }; this.spur = [];
     for (const l of k.d.wege[id] || []) { this.band(w, l.l, 0.25, 0.018, id === 'f' ? '#b7a06a' : '#8a6234', id === 'f' ? 3 : 0); if (id === 'm') this.band(w2, l.l, 0.15, 0.02, '#ecd49a'); this.spur.push({ l: l.l, n: l.n }); }
     if (id === 'd') for (const l of k.d.autobahn.zu) this.band(w, l, 0.24, 0.022, '#a7a596'); if (id === 'd' || id === 'g') { for (const l of k.d.strasse) this.band(w, l, 0.065, 0.018, '#f1e7cb'); for (const l of k.d.autobahn[id]) { this.band(w, l, 0.24, 0.022, id === 'd' ? '#8f8f86' : '#d98a2b'); this.band(w2, l, 0.145, 0.024, id === 'd' ? '#dcd8ca' : '#ffe08a'); } }
-    const gl = { p: [], c: [] }; if (id !== 'f' && id !== 'm') for (const l of k.d.bahn[id === 'g' ? 'g' : 'i']) this.band(gl, l, id === 'i' ? 0.11 : 0.075, 0.028, ['#33383a', '#f2eee2']);
+    if (id === 'd' || id === 'g') this.mitte0(w2, id === 'd' ? 'mauer' : 'stadt'); const gl = { p: [], c: [] }; if (id !== 'f' && id !== 'm') for (const l of k.d.bahn[id === 'g' ? 'g' : 'i']) this.band(gl, l, id === 'i' ? 0.11 : 0.075, 0.028, ['#33383a', '#f2eee2']);
     const wege = new THREE.Group(); for (const [q, n] of [[w, 4], [w2, 5], [gl, 6]]) if (q.p.length) { const m = this.netz(q, n); flach.push(m); wege.add(m); } wege.visible = this.sicht.wege; G.add(wege); if (o.p.length) G.add(flach[0]); G.wege = wege;
     // Orte
     const nass = (x, y) => this.seen.some(s => Math.hypot(s.x - x, s.y - y) < Math.sqrt(s.a / 6.25 / Math.PI) * 0.95 + 0.05), rauch = [], rand = [] /* Bauten am Stadtrand: Dort stehen keine Bäume im Weg */, naechst = (x, y, d) => this.orte.some(p => Math.hypot(p.x - x, p.y - y) < p.r + d);

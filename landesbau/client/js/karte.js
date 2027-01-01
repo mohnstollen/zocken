@@ -30,6 +30,11 @@ export class Karte {
   }
   innen(x, y) { let o = false; const u = this.umriss; for (let i = 0, j = u.length - 1; i < u.length; j = i++) { const [a, b] = u[i], [c, d] = u[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; }
   seen(ep) { return this.d.see.filter(s => s.j <= ep.stand); }
+  /** Die Grenze um Westberlin: der westliche Teil der Stadtgrenze und die Linie mitten durch die Stadt (LAND.mauer), als geschlossene Linie */
+  mauer() {
+    const u = this.d.innen, L = LAND.mauer; if (!u || !L) return null; const P = L.map(p => feld(...p)), n = u.length / 2, nah = ([x, y]) => { let b = 0, d = 1e9; for (let i = 0; i < n; i++) { const e = Math.hypot(u[i * 2] - x, u[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }, a = nah(P.at(-1)), b = nah(P[0]);
+    const bogen = s => { const o = []; for (let i = a; ; i = (i + s + n) % n) { o.push([u[i * 2], u[i * 2 + 1]]); if (i === b) return o; } }, west = [bogen(1), bogen(-1)].map(l => [l.reduce((s, p) => s + p[0], 0) / l.length, l]).sort((p, q) => p[0] - q[0])[0][1]; return [...west, ...P, west[0]].flat();
+  }
 }
 
 /** Einwohnerzahl, die zur Epoche passt: [Jahr, Zahl] oder null */
@@ -51,4 +56,6 @@ export function plaetze(o, ep) {
   const da = innen.map(ort); let kirche = [o.x + 0.3, o.y + 0.15], best = -1; if (da.length) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * 0.5236 + 0.5) * 0.72, y = o.y + Math.sin(i * 0.5236 + 0.5) * 0.72, d = Math.min(...da.map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > best + 0.01) { best = d; kirche = [x, y]; } }
   return { kirche, bau: bauten(o, ep).map(b => { const q = art(b), [x, y] = ort(q); return { b, x, y, aussen: aussen(b), dreh: (w(alle.indexOf(q)) * 3) % 6.28 * (aussen(b) ? 1 : 0.06) }; }) };
 }
+/** Liegt ein Punkt im See? */
+export const imSee = (s, x, y) => { if (Math.hypot(s.x - x, s.y - y) > Math.sqrt(s.a) * 2 + 0.5) return false; const t = s.t; for (let i = 0; i < t.length; i += 6) { const q = (a, b, c, d) => (c - a) * (y - b) - (d - b) * (x - a), u = q(t[i], t[i + 1], t[i + 2], t[i + 3]), v = q(t[i + 2], t[i + 3], t[i + 4], t[i + 5]), w = q(t[i + 4], t[i + 5], t[i], t[i + 1]); if (u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) return true; } return false; };
 export const name = (o, ep) => o.namen?.[ep] || o.name;
