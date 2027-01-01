@@ -8,6 +8,7 @@ export const GEBIETE = [
   { name: 'Miriquidi', orte: ['chemnitz', 'freiberg', 'annaberg', 'aue', 'plauen', 'zwickau', 'reichenbach', 'klingenthal', 'marienberg', 'altenberg', 'sayda', 'crimmitschau', 'oelsnitz', 'mittweida', 'schellenberg', 'seiffen', [12.52, 50.62]], schild: [13.05, 50.7], text: 'Ein riesiger dunkler Wald bis hinüber nach Böhmen. Hier wohnt fast niemand. Aber es gibt Honig, Wachs und Felle, und ein Pfad führt nach Böhmen.', art: 'Zeidler ziehen in den Urwald' },
 ];
 export const START = {
+  namen: { leipzig: 'Dorf an der Parthe' },
   // Ort, Stufe, Menschen: frei geschätzt. Die Burgen gab es, die Dörfer tragen heutige Namen aus der Gegend.
   burgen: [['gana', 2, 360], ['zschaitz', 1, 150], ['loebsal', 1, 140], ['coschuetz', 1, 170], ['leipzig', 0, 110], ['puechau', 1, 160], ['koellmichen', 1, 130], ['doeben', 1, 150], ['rochlitz', 1, 170], ['bautzen', 2, 420], ['goeda', 1, 180], ['ostro', 1, 150], ['landeskrone', 1, 180]],
   doerfer: [['Canitz', 70], ['Pulsitz', 60], ['Lonnewitz', 55], ['Technitz', 55], ['Boritz', 70], ['Lommatzsch', 80], ['Loschwitz', 60], ['Birkwitz', 60], ['Nischwitz', 60], ['Kaditzsch', 60], ['Bockelwitz', 55], ['Zetteritz', 50], ['Connewitz', 60], ['Kreckwitz', 70], ['Singwitz', 60], ['Medewitz', 60], ['Schmerlitz', 60], ['Räckelwitz', 60], ['Tauchritz', 55]],

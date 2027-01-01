@@ -1,0 +1,28 @@
+// Alle Texte und Werte der Frühzeit, die nur zu Thüringen passen. Die Regeln in fruehzeit/ sind für alle Länder gleich.
+export const TEXTE = {
+  art: {
+    koppel: { name: 'Koppel', kosten: { nahrung: 30, holz: 25 }, kurz: 'Pferde zum Tauschen', tipp: 'Pferde brauchen freies Grasland. Tippe auf ein helles Feld nah bei einem Ort, das niemand beackert.' },
+    roden: { gibt: { holz: 20 } }, fischer: { tipp: 'Tippe auf ein Flussfeld nah bei einem Ort. Breite Flüsse geben mehr.' }, ofen: { tipp: 'Erz liegt in feuchten Wiesen am Fluss. Für die Holzkohle muss Wald in der Nähe sein.' },
+    wall: { name: 'Wallburg', kurz: 'schützt die Orte ringsum', tipp: 'Drei Orte im Kreis müssen mitbauen. Zusammen sind sie ein Burgbezirk.' },
+  },
+  stufen: ['Weiler', 'Großes Dorf', 'Fürstensitz'], ausbau: ['Handwerker ansiedeln', 'Zum Fürstensitz ausbauen'],
+  /** Besonders guter Boden: Thüringer Becken, Goldene Aue und Grabfeld als Ellipsen [Länge, Breite, Stauchung x, y, Radius]; bis zu welcher Höhe es Sumpferz gibt; holz: Ertrag je Waldfeld neben einem Ort (im Becken gibt es wenig Wald, darum mehr als in Sachsen) */
+  holz: 3.5, gutboden: [[10.95, 51.13, 0.55, 1, 5.5], [10.95, 51.44, 0.45, 1, 2.6], [10.5, 50.42, 0.8, 1, 3]], niederung: 235,
+  urwald: 'Im großen Wald siedelt noch lange niemand. Die Hänge sind steil, der Boden ist karg.', wildroden: 'So tief im Gebirge rodet noch niemand.', felsen: 'Dieser Platz vor den Bergen bleibt frei.', wallfehlt: 'Dafür muss gleich nebenan eine Wallburg stehen.',
+  fern: 'Pfad zu den Alamannen', gaben: 'Geschenke an die Verbündeten', abgaben: 'Abgaben an die Franken', beginn: 'König Bisin gibt das Unstrutland in deine Hand.',
+  notiz: { wall: 'Eine neue Wallburg schützt das Land.', hain: 'Ein Hain wird geweiht.', koppel: 'Die erste Stute bekommt ein Fohlen.', stufe: n => `${n} wird zum Fürstensitz.`, wild: 'Zeidler ziehen in den großen Wald.', bund: n => `Bündnis geschlossen: ${n}.` },
+  orakel: { voll: 'Die Holzstäbchen fallen günstig, und die weißen Pferde wiehern. Das wird ein gutes Jahr!', blut: 'Die Stäbchen warnen, und die weißen Pferde scheuen! Im Herbst droht ein Überfall. Schützt eure Orte mit Wallburgen.', still: 'Die Stäbchen sagen nichts Besonderes. Ein gewöhnliches Jahr beginnt.' },
+  quelle: { bild: 'moor', sub: 'Heiliger See bei Niederdorla', voll: 'günstig', blut: 'Gefahr im Herbst', still: 'nichts Besonderes', text: 'Viele Jahrhunderte lang brachten Menschen hier ihren Göttern Opfer. In kleinen Kreisen aus Haselruten standen Götter aus Holz. Wie man die Zukunft las, weiß man nur allgemein: Der Römer Tacitus schrieb um 98, die Germanen würfen Stäbchen mit Zeichen und achteten auf das Wiehern heiliger weißer Pferde.' },
+  ende: {
+    sitz: 'tretenburg', sitzname: 'Tretenburg', burgname: 'Hof der Franken', notiz: 'In Arnstadt lässt sich ein Verwalter der Franken nieder.',
+    brand: ['Zerstört im Herbst 531', 'Wo die Könige wirklich wohnten, weiß niemand. Die Tretenburg bei Gebesee blieb aber ein wichtiger Ort: Noch im Mittelalter traf sich hier das Land zu Versammlungen.'],
+    burg: ['Hof der neuen Herren', '704 steht der Name Arnstadt zum ersten Mal in einer Urkunde. Ein Herzog, der den Franken dient, verschenkt dort einen Hof. Dein Land gibt jetzt jedes Jahr ein Fünftel seiner Tauschwaren ab.'],
+  },
+  start: { bild: 'koppel', titel: 'Willkommen im Königreich der Thüringer', lage: [10.93, 51.12], nah: 26, text: 'Es ist das Jahr 483. König Bisin herrscht über die Thüringer, und dir vertraut er das Land an der Unstrut an. Ringsum stehen kleine Weiler, dazwischen grasen Pferde. Achte auf das Opfermoor: Jeden März lesen die Alten dort, was das Jahr bringt.', tipp: '<b>Tippe</b> dann auf ein leuchtendes Feld.' },
+  text: { zweiter: 'Tippe auf den zweiten Ort.', wegfertig: 'Der Pfad ist frei.', gebietknopf: 'Geschenke schicken', gebietda: n => n === 'Der große Wald' ? 'Zeidler ziehen in den großen Wald.' : `${n} und Unstrutland sind nun Verbündete.`, menschen: 'Burgbezirke', fremd: 'Gehört noch nicht zu deinem Bündnis', kauf: 'Händler aus der Ferne sind da. Tippe oben auf Nahrung, Holz oder Eisen, um etwas einzutauschen.', kaufen: 'eintauschen', kasse: 'zum Tauschen', bruecke: ['eine Furt', 'Furten'] },
+  gut: { nahrung: 'Weiler ernten auf den Feldern ringsum, Fischer helfen. Eine gute Ernte kündigt sich im März am Opfermoor an. Was nicht in den Speicher passt, tauschen Händler ein.', holz: 'Roden bringt sofort Holz. Orte am Waldrand holen sich dort jedes Jahr welches, solange der Wald steht.', eisen: 'Eisen kommt aus Rennöfen. Erz gibt es nur in feuchten Wiesen an den Flüssen.', ware: 'Münzen sind hier selten. Getauscht wird mit Pferden, Honig, Wachs, Fellen, Töpfen und Spangen.' },
+  /** In dieser Reihenfolge schlägt der Hinweis neue Gebiete vor. bezirke: So viele Burgbezirke braucht es für das nächste */
+  reihe: [2, 3, 1, 4], bezirke: [4, 5, 7, 9], bezirk: ['Bezirk', 'Bezirke'], wallda: 'Die Wallburg steht. Hier seid ihr sicher.', wallnah: 'Wallburg in der Nähe', ausgebaut: n => `${n} ist jetzt ein Fürstensitz.`,
+  heute: 'Diesen alten Namen gibt es hier noch heute.', echt: j => `Der Name ist sehr alt. In einer Urkunde steht er zuerst ${j}.`, alt: 'Diesen Namen gibt es hier noch heute. Namen auf -leben, -stedt, -ungen oder -mar gehören zu den ältesten im Land. Wie alt der Ort wirklich ist, weiß man nicht genau.',
+  sieg: (ew, n) => ['Das Königreich endet, die Dörfer bleiben', `<p>${ew} Menschen leben in ${n} Orten. Sie ernten weiter ihre Gerste, züchten Pferde und erzählen am Feuer von König Herminafried.</p><p>Der Name der Thüringer verschwand nicht. Nach ihnen heißt das Land noch heute, fast 1.500 Jahre später.</p><p>Du kannst weiterbauen, so lange du magst.</p>`],
+};
