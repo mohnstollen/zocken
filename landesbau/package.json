@@ -1,6 +1,6 @@
 {
   "name": "landesbau",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Aufbauspiel auf einer 3D-Landkarte von Sachsen in fünf Epochen: Frühzeit, Mittelalter, Industriezeit, DDR und Gegenwart",
   "type": "module",
