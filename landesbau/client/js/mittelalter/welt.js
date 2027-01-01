@@ -2,12 +2,13 @@
 import * as THREE from 'three';
 import { rng } from '../kit.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
+import { TEXTE as T } from './inhalt.js';
 import { bau, haeuser, radius } from './regeln.js';
 
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Mittelwelt extends Spielwelt {
   F = { tisch: '#d9c9a0', fern: '#efe3c2', wald: '#4b8440', hoch: '#7d9a6a', wiese: ['#a5c263', '#9cbc5c', '#adc86a'], acker: ['#dcc55c', '#c3b84c', '#a9ba4b', '#e2cf74', '#b9a94a'], stadt: '#b7ad98', stein: 0.45, papier: ['#e2d7b6', '#ddd1ad', '#e6dcbf'], papierwald: '#cfc59d' };
-  BILD = { forst: 'forst', stein: 'steinbruch', muehle: 'muehle', burg: 'burg', kloster: 'kloster', mine: 'silber', dorf: 'haus:m', erz: 'sucher' };
+  BILD = { forst: 'forst', stein: 'steinbruch', muehle: 'muehle', burg: 'burg', kloster: 'kloster', mine: 'silber', dorf: 'haus:m', erz: 'sucher', waid: 'waid' };
   AB = 0;
   radius(o) { return radius(o); }
   mehr() { this.mauern = new Map(); }
@@ -24,7 +25,7 @@ export class Mittelwelt extends Spielwelt {
       if (o.st >= 2) { mauern.add(o.i); const alt = this.mauern.get(o.i); if (!alt || Math.abs(alt.r - r) > 0.06) { if (alt) { this.G.remove(alt.m); alt.m.geometry.dispose(); alt.m.material.dispose(); } const m = w.mauer({ x: o.x, y: o.y, r: Math.max(r, 0.55) }); this.G.add(m); this.mauern.set(o.i, { r, m }); } }
     }
     for (const [i, m] of this.mauern) if (!mauern.has(i)) { this.G.remove(m.m); m.m.geometry.dispose(); m.m.material.dispose(); this.mauern.delete(i); }
-    for (const b of d.bauten) { const [x, y, rot] = this.platz(b.art, b.f, b), s = { mine: 1.05, stein: 1.15, muehle: 1.25, forst: 1.2 }[b.art] || 1; setz('b' + b.i, this.BILD[b.art], 0, x, y, rot, s); if (b.art === 'mine') rauch.push([x + 0.1, Y(x, y) + 0.3, y - 0.05, 0.6, 0.5]); }
+    for (const b of d.bauten) { const [x, y, rot] = this.platz(b.art, b.f, b), s = { mine: 1.05, stein: 1.15, muehle: 1.25, forst: 1.2 }[b.art] || 1; setz('b' + b.i, T.bild[b.k] || this.BILD[b.art], 0, x, y, rot, s); if (b.art === 'mine') rauch.push([x + 0.1, Y(x, y) + 0.3, y - 0.05, 0.6, 0.5]); }
   }
   /** Genaue Stelle im Feld; Mühlen rücken ans Ufer */
   platz(art, f, b) {

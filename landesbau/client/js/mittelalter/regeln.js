@@ -1,7 +1,7 @@
 // Spielregeln fürs Mittelalter: Land, Wirtschaft, Bauen, Zeit. Ohne Grafik und ohne Browser,
 // damit Tests (und später ein Server für mehrere Leute) dieselben Regeln benutzen können.
 import { feld } from '../karte.js';
-import { AUFTRAEGE, EREIGNISSE, ERZ, GEBIETE, NAMEN, START } from './inhalt.js';
+import { AUFTRAEGE, EREIGNISSE, ERZ, GEBIETE, NAMEN, START, TEXTE as T } from './inhalt.js';
 import { Grund, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle, zufall } from '../spiel/kern.js';
 export { klemme, laenge, reicht };
 
@@ -20,24 +20,26 @@ export const ART = {
   kloster: { name: 'Kloster', kosten: { holz: 40, stein: 45, silber: 50 }, kurz: 'bessere Ernte, rodet Wald', tipp: 'Klöster brauchen Abstand voneinander.' },
   muehle: { name: 'Mühle', kosten: { holz: 25, stein: 10, silber: 15 }, kurz: 'mehr Nahrung am Fluss', tipp: 'Tippe auf ein Feld am Fluss in der Nähe von Äckern.' },
 };
+// Ein Land kann Werkzeuge anders nennen oder eigene mitbringen
+for (const [art, t] of Object.entries(T.art)) ART[art] = { ...ART[art], ...t };
 export const AUSBAU = [null,
   { kosten: { holz: 50, stein: 30, silber: 40 }, ew: 300, name: 'Stadtrecht verleihen' },
   { kosten: { holz: 40, stein: 100, silber: 60 }, ew: 1400, name: 'Stadtmauer bauen' },
   { kosten: { holz: 80, stein: 160, silber: 150 }, ew: 3500, name: 'Zur großen Stadt ausbauen' }];
-export const GEBIET_PREIS = [null, { silber: 160, ew: 15000 }, { silber: 320, ew: 34000 }, { silber: 480, ew: 44000 }, { silber: 640, ew: 56000 }];
+export const GEBIET_PREIS = [null, ...T.gebietab.map((ew, i) => ({ silber: 160 * (i + 1), ew }))];
 export const ERNTE = 4.6, HAENDLER = [0, 2, 3, 4];
 /** Beim Händler: 20 Stück kosten so viel Silber */
 export const MENGEN = [20], KAUF = { nahrung: 12, holz: 18, stein: 28 };
-const WEITE = { burg: 7, mauer: 5, muehle: 2.6, kloster: 3.6 }, PLATZ = [0, 2000, 5000, 12000], WEG_MAX = 17;
+const WAID = 9, WEITE = { burg: 7, mauer: 5, muehle: 2.6, kloster: 3.6 }, PLATZ = [0, 2000, 5000, 12000], WEG_MAX = 17;
 
 /** Das Land mit allem, was im Mittelalter zählt: Boden, Stein, Erz, alte Straßen */
 export class Land extends Grund {
   constructor(karte, epoche) {
     super(karte, GEBIETE, 'm'); const k = karte, { W, H } = this, n = W * H; this.gut = new Float32Array(n); this.steinig = new Uint8Array(n);
-    const [lx, ly] = feld(13.27, 51.2), [sx, sy] = feld(14.12, 50.93), [rx, ry] = feld(12.77, 51.03);
-    for (let f = 0; f < n; f++) if (this.drin[f]) { const [cx, cy] = this.mitte(f), m = this.hoch[f]; this.gut[f] = klemme(1.2 - (m - 130) / 720 + (Math.hypot(cx - lx, (cy - ly) * 1.2) < 5 ? 0.25 : 0) - (this.wald0[f] && m < 180 ? 0.3 : 0), 0.3, 1.3); this.steinig[f] = m >= 270 || Math.hypot(cx - sx, cy - sy) < 5 || Math.hypot(cx - rx, cy - ry) < 1.6 ? 1 : 0; }
+    const reich = T.gutboden.map(([a, b, u, v, r]) => [...feld(a, b), u, v, r]), steine = T.steinorte.map(([a, b, r]) => [...feld(a, b), r]);
+    for (let f = 0; f < n; f++) if (this.drin[f]) { const [cx, cy] = this.mitte(f), m = this.hoch[f]; this.gut[f] = klemme(1.2 - (m - 130) / 720 + (reich.some(([x, y, u, v, r]) => Math.hypot((cx - x) * u, (cy - y) * v) < r) ? 0.25 : 0) - (this.wald0[f] && m < 180 ? 0.3 : 0), 0.3, 1.3); this.steinig[f] = m >= T.steinhoehe || steine.some(([x, y, r]) => Math.hypot(cx - x, cy - y) < r) ? 1 : 0; }
     this.erz = ERZ.map(e => { const [x, y] = feld(e.lon, e.lat); return { ...e, f: Math.floor(y) * W + Math.floor(x) }; });
-    this.alt = this.altwege(epoche); this.stadtnamen = k.orte.filter(o => !o.ep.includes('m') && !o.punkt && o.erst && o.id !== 'freital');
+    this.alt = this.altwege(epoche); this.stadtnamen = k.orte.filter(o => !o.ep.includes('m') && !o.punkt && o.erst && !T.ohne.includes(o.id));
   }
   boden(f) { const g = this.gut[f]; return g >= 1.1 ? 'sehr gut' : g >= 0.85 ? 'gut' : g >= 0.6 ? 'mittel' : 'karg'; }
 }
@@ -48,8 +50,9 @@ export function neu(land, seed = Math.floor(Math.random() * 1e9)) {
   for (const [id, stufe, ew] of START.orte) { const o = land.k.orte.find(o => o.id === id); st.orte.push({ i: st.nr++, k: id, name: o.namen?.m || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2), st: stufe, ew }); }
   for (const [name, lon, lat, ew] of START.doerfer) { const [x, y] = feld(lon, lat); st.orte.push({ i: st.nr++, name, f: Math.floor(y) * land.W + Math.floor(x), x: +x.toFixed(2), y: +y.toFixed(2), st: 0, ew }); }
   for (const id of START.kloester) { const o = land.k.orte.find(o => o.id === id); st.bauten.push({ i: st.nr++, k: id, art: 'kloster', name: o.namen?.m || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2) }); }
+  for (const id of START.burgen || []) { const o = land.k.orte.find(o => o.id === id), g = Math.floor(o.y) * land.W + Math.floor(o.x); st.bauten.push({ i: st.nr++, k: id, art: 'burg', name: o.name, f: land.drin[g] ? g : land.um(g, 1).find(f => land.drin[f]), x: +o.x.toFixed(2), y: +o.y.toFixed(2) }); }
   const nr = id => id ? st.orte.find(o => o.k === id)?.i : 0; for (const w of land.alt) st.wege.push({ i: st.nr++, n: w.n, a: nr(w.a) ?? 0, b: nr(w.b) ?? 0, l: w.l.map(v => +v.toFixed(2)) });
-  notiz(st, 'Du übernimmst die Mark Meißen.'); return st;
+  notiz(st, T.beginn); return st;
 }
 export const datum = m => `${jahreszeit(m)} ${1200 + Math.floor(m / 12)}`, jahrzahl = m => 1200 + Math.floor(m / 12), KASSE = 'silber', AB = 0;
 
@@ -59,15 +62,15 @@ export function rechne(st, land) {
   for (const o of st.orte) voll.set(o.f, o); for (const b of st.bauten) voll.set(b.f, b);
   for (const o of orte) for (const f of land.um(o.f, 1)) { if (wald(f) || voll.has(f) || !mein(f)) continue; const v = acker.get(f); if (!v || land.weit(o.f, f) < land.weit(v.f, f) - 0.01) acker.set(f, o); }
   const kl = bauten.filter(b => b.art === 'kloster'), mu = bauten.filter(b => b.art === 'muehle'), nah = (l, f, r) => l.some(b => land.weit(b.f, f) <= r), wehr = [...bauten.filter(b => b.art === 'burg').map(b => [b.f, WEITE.burg]), ...orte.filter(o => o.st >= 2 || /burg|dom/.test(bau(land, o))).map(o => [o.f, WEITE.mauer])], sicher = f => wehr.some(([w, r]) => land.weit(w, f) <= r);
-  const wege = st.wege.filter(w => [w.a, w.b].every(i => !i || orte.some(o => o.i === i)) && (w.a || w.b)), P = { nahrung: [0, 0], holz: 0, stein: 0, steuer: 0, handel: 0, mine: 0, fern: 0, burg: 0 }, finde = new Map(st.orte.map(o => [o.i, o]));
+  const wege = st.wege.filter(w => [w.a, w.b].every(i => !i || orte.some(o => o.i === i)) && (w.a || w.b)), P = { nahrung: [0, 0], holz: 0, stein: 0, steuer: 0, handel: 0, mine: 0, fern: 0, burg: 0, waid: 0 }, finde = new Map(st.orte.map(o => [o.i, o]));
   for (const o of orte) je.set(o.i, { acker: 0, ernte: 0, wege: 0, handel: 0, sicher: sicher(o.f), muehle: nah(mu, o.f, WEITE.muehle), kloster: nah(kl, o.f, WEITE.kloster), platz: 0 });
   for (const [f, o] of acker) { const j = je.get(o.i); j.acker++; j.ernte += land.gut[f] * ERNTE; }
   const handel = new Map(), nutzt = new Map(), L = []; for (const w of wege) { const a = finde.get(w.a), b = finde.get(w.b), lang = laenge(w.l); for (const o of [a, b]) if (o) je.get(o.i).wege++; if (!a || !b) { handel.set(w.i, 6); P.fern += 6; continue; } if (!a.st || !b.st) { handel.set(w.i, 0); continue; } const s = sicher(a.f) && sicher(b.f), v = (2 + 0.11 * Math.sqrt(Math.min(a.ew, b.ew)) * Math.min(lang, 14) / 7) * (s ? 1 : 0.6); L.push([v, w, a, b]); }
   // Jede Stadt kann nur begrenzt viele Handelswege nutzen: die besten zählen
   for (const [v, w, a, b] of L.sort((p, q) => q[0] - p[0])) { const na = nutzt.get(a) || 0, nb = nutzt.get(b) || 0; if (na >= HAENDLER[a.st] || nb >= HAENDLER[b.st]) { handel.set(w.i, 0); continue; } nutzt.set(a, na + 1); nutzt.set(b, nb + 1); handel.set(w.i, v); P.handel += v; for (const o of [a, b]) { const j = je.get(o.i); j.handel += v / 2; j.nutzt = (j.nutzt || 0) + 1; } }
   let ew = 0; for (const o of orte) { const j = je.get(o.i); j.ernte *= (j.muehle ? 1.25 : 1) * (j.kloster ? 1.15 : 1) * Math.min(1, o.ew / Math.max(1, 45 * j.acker)); j.isst = o.ew / 40; P.nahrung[0] += j.ernte; P.nahrung[1] -= j.isst; P.steuer += o.ew * (o.st ? 0.005 : 0.0025); j.platz = o.st ? PLATZ[o.st] : 160 + 55 * j.acker; ew += o.ew; if (bau(land, o).includes('silber')) P.mine += 28; }
-  const ertrag = new Map(); for (const b of bauten) { let v = 0; if (b.art === 'forst') P.holz += v = 2 * land.um(b.f, 1).filter(wald).length; else if (b.art === 'stein') P.stein += v = 14; else if (b.art === 'mine') P.mine += v = land.erz.find(e => e.id === b.erz).ertrag + 4 * st.extra.mine; else if (b.art === 'burg') P.burg -= v = 3; ertrag.set(b.i, v); }
-  const posten = { nahrung: [['Ernte', P.nahrung[0]], ['Essen', P.nahrung[1]]], holz: [['Holzfäller', P.holz]], stein: [['Steinbrüche', P.stein]], silber: [['Steuern', P.steuer], ['Handel auf den Wegen', P.handel], ['Fernhandel', P.fern], ['Bergwerke', P.mine], ['Burgen erhalten', P.burg]] }, jahr = {}; for (const g of GUETER) { posten[g] = posten[g].filter(p => Math.round(p[1])); jahr[g] = posten[g].reduce((s, p) => s + p[1], 0); }
+  const ertrag = new Map(); for (const b of bauten) { let v = 0; if (b.art === 'forst') P.holz += v = 2 * land.um(b.f, 1).filter(wald).length; else if (b.art === 'stein') P.stein += v = 14; else if (b.art === 'mine') P.mine += v = land.erz.find(e => e.id === b.erz).ertrag + 4 * st.extra.mine; else if (b.art === 'burg') P.burg -= v = 3; else if (b.art === 'waid') P.waid += v = WAID * land.gut[b.f]; ertrag.set(b.i, v); }
+  const posten = { nahrung: [['Ernte', P.nahrung[0]], ['Essen', P.nahrung[1]]], holz: [['Holzfäller', P.holz]], stein: [['Steinbrüche', P.stein]], silber: [['Steuern', P.steuer], ['Handel auf den Wegen', P.handel], ['Fernhandel', P.fern], ['Bergwerke', P.mine], ['Waid', P.waid], ['Burgen erhalten', P.burg]] }, jahr = {}; for (const g of GUETER) { posten[g] = posten[g].filter(p => Math.round(p[1])); jahr[g] = posten[g].reduce((s, p) => s + p[1], 0); }
   return { mein, wald, orte, bauten, voll, acker, je, wege, handel, sicher, ertrag, posten, jahr, ew: Math.round(ew), staedte: orte.filter(o => o.st).length };
 }
 /** Überlieferte Bauwerke eines Ortes, z. B. 'dom mauer' */
@@ -82,7 +85,8 @@ export function warumNicht(st, land, d, art, f) {
   if (art === 'dorf') { if (d.wald(f)) return 'Hier steht Wald. Rode ihn zuerst.'; if (st.orte.some(o => Math.max(Math.abs(o.f % land.W - f % land.W), Math.abs(Math.floor(o.f / land.W) - Math.floor(f / land.W))) < 2)) return 'Zu nah am nächsten Ort.'; return aecker(land, d, f).length < 2 ? 'Zu wenig freies Ackerland ringsum.' : null; }
   if (art === 'forst') return um.filter(d.wald).length < 3 ? 'Zu wenig Wald ringsum.' : null; if (art === 'stein') return land.steinig[f] ? null : 'Hier liegt kein guter Stein.';
   if (art === 'muehle') return !land.fluss[f] ? 'Eine Mühle braucht einen Fluss.' : d.orte.some(o => land.weit(o.f, f) <= WEITE.muehle && !d.je.get(o.i).muehle) ? null : 'Kein Ort in der Nähe, der eine Mühle braucht.';
-  if (art === 'kloster') return st.bauten.some(b => b.art === 'kloster' && land.weit(b.f, f) < 6) ? 'Zu nah am nächsten Kloster.' : null; if (art === 'erz') return land.hoch[f] < 220 ? 'Suche weiter oben im Bergland.' : st.sucher.length ? 'Der Sucher ist noch unterwegs.' : null;
+  if (art === 'kloster') return st.bauten.some(b => b.art === 'kloster' && land.weit(b.f, f) < 6) ? 'Zu nah am nächsten Kloster.' : null; if (art === 'erz') return land.hoch[f] < T.erzhoehe ? 'Suche weiter oben im Bergland.' : st.sucher.length ? 'Der Sucher ist noch unterwegs.' : null;
+  if (art === 'waid') return d.wald(f) ? 'Hier steht Wald. Rode ihn zuerst.' : land.gut[f] < 0.85 ? 'Waid braucht besseren Boden.' : st.bauten.some(b => b.art === 'waid' && land.weit(b.f, f) < 3) ? 'Zu nah am nächsten Waidfeld.' : d.orte.some(o => o.st && land.weit(o.f, f) <= 4.3) ? null : 'In der Nähe fehlt eine Stadt, die den Waid verkauft.';
   if (art === 'mine') return st.funde.some(id => land.erz.find(e => e.id === id).f === f) ? null : 'Hier wurde kein Erz gefunden.'; return null;
 }
 export const aecker = (land, d, f) => land.um(f, 1).filter(t => !d.wald(t) && !d.voll.has(t) && d.mein(t) && (!d.acker.has(t) || land.weit(d.acker.get(t).f, t) > land.weit(f, t)));
@@ -91,7 +95,7 @@ export function vorschau(st, land, d, art, f) {
   if (art === 'dorf') { const a = aecker(land, d, f), e = a.reduce((s, t) => s + land.gut[t] * ERNTE, 0); return `Boden: ${land.boden(f)}. ${a.length} Äcker geben später bis zu ${Math.round(e)} Nahrung im Jahr.`; } if (art === 'roden') return `Boden: ${land.boden(f)}. Bringt sofort 15 Holz.`;
   if (art === 'forst') return `${2 * land.um(f, 1).filter(d.wald).length} Holz im Jahr.`; if (art === 'stein') return '14 Stein im Jahr.'; if (art === 'mine') return `${land.erz.find(e => e.f === f)?.ertrag} Silber im Jahr.`;
   if (art === 'burg') { const n = d.orte.filter(o => !d.je.get(o.i).sicher && land.weit(o.f, f) <= WEITE.burg).length; return `Schützt ${n} ${n === 1 ? 'Ort' : 'Orte'} neu. Kostet 3 Silber im Jahr.`; } if (art === 'muehle') return `${d.orte.filter(o => land.weit(o.f, f) <= WEITE.muehle).map(o => o.name).join(', ')}: ein Viertel mehr Ernte.`;
-  if (art === 'kloster') { const n = d.orte.filter(o => land.weit(o.f, f) <= WEITE.kloster).length; return `Bessere Ernte für ${n} ${n === 1 ? 'Ort' : 'Orte'}. Die Mönche roden jedes Jahr ein Feld.`; } if (art === 'erz') return 'Dauert zwei Monate.'; return '';
+  if (art === 'kloster') { const n = d.orte.filter(o => land.weit(o.f, f) <= WEITE.kloster).length; return `Bessere Ernte für ${n} ${n === 1 ? 'Ort' : 'Orte'}. Die Mönche roden jedes Jahr ein Feld.`; } if (art === 'erz') return 'Dauert zwei Monate.'; if (art === 'waid') return `${Math.round(WAID * land.gut[f])} Silber im Jahr.`; return '';
 }
 export const reichweite = art => WEITE[art] || 0;
 /** Plan für einen Weg zwischen zwei Orten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */

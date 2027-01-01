@@ -6,7 +6,7 @@
   "fakten": ["Ein römischer Schriftsteller lobt um 400 die Pferde der Thüringer. Das ist das älteste Zeugnis ihres Namens.", "531 besiegen die Franken die Thüringer an der Unstrut. Danach gibt es nie wieder einen König von Thüringen.", "Aus dieser Zeit ist wenig überliefert. So könnte es gewesen sein. Die Namen der Gaue sind erst später aufgeschrieben worden."],
   "gebiete": [["Altgau", 10.74, 51.17], ["Engilin", 11.22, 51.24], ["Helmegau", 10.78, 51.45], ["Husitingau", 11.42, 50.93], ["Westergau", 10.3, 50.95], ["Grabfeld", 10.52, 50.46], ["Der große Wald", 10.85, 50.62, 1]],
   "nachbarn": {"s": "Alamannen", "o": "", "n": "Sachsen", "w": "Franken"},
-  "wege": [["Weg nach Süden (vermutet)", "opfermoor", "tretenburg", "erfurt", "arnstadt", [10.88, 50.63], "steinsburg"]]
+  "wege": [["Weg nach Süden (vermutet)", "opfermoor", "tretenburg", "erfurt", "arnstadt", "steinsburg"]]
  },
  {
   "id": "m", "name": "Mittelalter", "jahr": "um 1200", "stand": 1207,
@@ -15,7 +15,7 @@
   "fakten": ["Die Landgrafen herrschen nur über einen Teil des Landes. Daneben gibt es viele Grafen, Vögte, freie Städte und den Erzbischof von Mainz.", "Erfurt liegt an der Via Regia, die vom Rhein bis nach Schlesien führt.", "Auf der Wartburg sollen um 1207 die besten Sänger um die Wette gesungen haben. Ob es diesen Sängerkrieg wirklich gab, ist unsicher."],
   "gebiete": [["Landgrafschaft Thüringen", 10.9, 51.13], ["Eichsfeld", 10.25, 51.33], ["Henneberger Land", 10.5, 50.53], ["Schwarzburger Land", 11.12, 50.66], ["Vogtland", 11.95, 50.67], ["Pleißenland", 12.33, 50.96]],
   "nachbarn": {"s": "Franken", "o": "Mark Meißen", "n": "Sachsen", "w": "Hessen"},
-  "wege": [["Via Regia", "vacha", "eisenach", "gotha", "erfurt", [11.53, 51.12]], ["Kupferstraße", [11.42, 51.33], "erfurt", "arnstadt", [10.9, 50.67], "eisfeld"], ["Via Imperii", [12.45, 51.08], "altenburg", [12.42, 50.86]]]
+  "wege": [["Via Regia", "vacha", "eisenach", "gotha", "erfurt", [11.53, 51.12]], ["Kupferstraße", [11.42, 51.33], "erfurt", "arnstadt", "eisfeld", [10.955, 50.385]], ["Via Imperii", [12.45, 51.08], "altenburg", [12.42, 50.86]]]
  },
  {
   "id": "i", "name": "Industriezeit", "jahr": "um 1910", "spiel": "1835 bis 1910", "stand": 1910,

@@ -47,8 +47,8 @@ export class Welt {
     const rand = new THREE.Mesh(kit.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); rand.castShadow = true; this.fest.add(rand);
     const t = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.2 })); t.position.y = -BODEN - 0.02; t.receiveShadow = true; this.fest.add(t);
   }
-  /** Höhe der Fahrbahn: das Gelände oder, wo eine große Brücke steht (steg: Mitte x/y, Richtung u/v, halbe Länge l, Höhe h), deren Oberkante */
-  bahnhoehe(x, y) { const g = this.k.hoehe(x, y), s = this.steg; if (!s) return g; const a = Math.abs((x - s.x) * s.u + (y - s.y) * s.v), q = Math.abs((x - s.x) * s.v - (y - s.y) * s.u), t = (s.l + 0.7 - a) / 0.7; return q > 0.4 || t <= 0 ? g : Math.max(g, g + (s.h - g) * Math.min(1, t)); }
+  /** Höhe der Fahrbahn: das Gelände oder, wo eine große Brücke steht (steg: Mitte x/y, Richtung u/v, halbe Länge l, Höhe h), deren Oberkante. In einem Tunnel (tunnel: Höhe der beiden Eingänge) geht es unter dem Berg hindurch. */
+  bahnhoehe(x, y) { const g = this.k.hoehe(x, y), s = this.steg; if (!s) return g; const e = (x - s.x) * s.u + (y - s.y) * s.v, a = Math.abs(e), q = Math.abs((x - s.x) * s.v - (y - s.y) * s.u); if (s.tunnel) return q > 0.4 || a >= s.l ? g : Math.min(g, s.tunnel[0] + (s.tunnel[1] - s.tunnel[0]) * (e / s.l + 1) / 2) - 0.3 * Math.min(1, (s.l - a) / 0.35); const t = (s.l + 0.7 - a) / 0.7; return q > 0.4 || t <= 0 ? g : Math.max(g, g + (s.h - g) * Math.min(1, t)); }
   /** Band entlang einer Linie, das genau auf dem Gelände liegt */
   band(o, l, b, dy, farbe, strich) {
     const p = []; for (let i = 0; i + 3 < l.length; i += 2) { const [a, c, d, e] = l.slice(i, i + 4), L = Math.hypot(d - a, e - c), n = Math.max(1, Math.ceil(L / 0.16)); for (let q = 0; q < n; q++) p.push([a + (d - a) * q / n, c + (e - c) * q / n]); } p.push([l[l.length - 2], l[l.length - 1]]);
