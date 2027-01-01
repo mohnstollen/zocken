@@ -49,11 +49,15 @@ export class Grund {
       for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1], z = l.slice(a.i * 2, b.i * 2 + 2); if (a.q) z.unshift(a.q.x, a.q.y); if (b.q) z.push(b.q.x, b.q.y); o.push({ n, a: a.id, b: b.id, l: z }); }
     }); return o;
   }
+  /** Kanäle je Feld: das Jahr, in dem der erste fertig war */
+  kanaljahre() { this.kanal = new Uint16Array(this.W * this.H); for (const f of this.k.d.kanal || []) for (let i = 0; i + 3 < f.l.length; i += 2) { const [a, b, c, d] = f.l.slice(i, i + 4), m = Math.ceil(Math.hypot(c - a, d - b) / 0.15); for (let q = 0; q <= m; q++) { const t = Math.floor(b + (d - b) * q / m) * this.W + Math.floor(a + (c - a) * q / m); if (this.drin[t] && (!this.kanal[t] || f.j < this.kanal[t])) this.kanal[t] = f.j; } } }
   /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
   fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
   bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o; }
 }
+/** Große Nachbarstadt mitten im Land (TEXTE.haupt): Man baut sie nicht selbst, aber Wege führen hin. Sie wächst nach den echten Zahlen. */
+export function hauptstadt(land, id, ep, i, jahr) { const o = land.k.orte.find(o => o.id === id), ew = einwohnerUm(o.pop, jahr); return { i, k: id, name: o.namen?.[ep] || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2), st: 3, ew, ew0: ew, haupt: 1 }; }
 /** Land mit Kohlerevieren: kohle ist eine Liste von Kreisen { name, lon, lat, r } aus inhalt.js */
 export class Revier extends Grund {
   constructor(karte, gebiete, wald, kohle) {
