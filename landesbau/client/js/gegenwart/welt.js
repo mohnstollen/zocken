@@ -3,15 +3,15 @@ import * as THREE from 'three';
 import { rng } from '../kit.js';
 import { modell } from '../modelle.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
-import { PLATTE, WAHRZEICHEN } from './inhalt.js';
+import { PLATTE, TEXTE as T, WAHRZEICHEN } from './inhalt.js';
 import { AB, am, haeuser, leer, radius } from './regeln.js';
 
-const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /gewerbe|werk|institut/, KUPPEL = am(2005, 10), TRABI = am(1994, 1), ICE = am(2000, 1);
+const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /gewerbe|werk|institut/, DOM = /ruine|dom|frauenkirche/, TRABI = am(1994, 1), ICE = am(2000, 1);
 /** Drei Windräder je Windpark */
 const RAD = [[-0.34, 0.16], [0.04, -0.24], [0.34, 0.2]];
 export class GegenwartWelt extends Spielwelt {
   F = { tisch: '#c8d3d2', fern: '#e9edea', wald: '#4f8a45', hoch: '#7d9a6a', wiese: ['#a3bf62', '#98b55a', '#adc66c'], leer: '#fffbe6', voll: '#ff9d1e', acker: ['#dcc968', '#c5c360', '#a5bd58', '#e3d58a', '#b8c264'], stadt: '#b9b3a4', stein: 0.55, papier: ['#dfe0d4', '#d8dacd', '#e4e5da'], papierwald: '#c6cfb6' };
-  BILD = { gewerbe: 'gewerbe', see: 'see', institut: 'institut', werk: 'chipwerk', wind: 'wind', kultur: 'museum', deich: 'deich', sonne: 'solar' };
+  BILD = { gewerbe: 'gewerbe', see: 'see', institut: 'institut', werk: 'chipwerk', wind: 'wind', kultur: 'museum', deich: 'deich', sonne: 'solar', park: 'park', halde: 'kegel' };
   AB = AB;
   radius(o) { return radius(o); }
   /** Stauseen und Badeseen, die es 1990 schon gab */
@@ -23,10 +23,10 @@ export class GegenwartWelt extends Spielwelt {
     const { k, d, l, st } = this, bau = d.bauten.map(b => { const [x, y, rot] = this.platz(b.art, b.f, b); return { b, x, y, rot }; }), gross = this.breit ||= k.d.fluss.filter(f => f.b >= 3), fluss = (x, y, r) => gross.some(f => { for (let i = 0; i + 1 < f.l.length; i += 2) if (Math.abs(f.l[i] - x) < r && Math.hypot(f.l[i] - x, f.l[i + 1] - y) < r) return true; return false; }) || this.wasser(x, y);
     const an = (x, y, rot, m, u, h, v, ton, gr) => { const c = Math.cos(rot), t = Math.sin(rot); rauch.push([x + (u * c + v * t) * m, Y(x, y) + h * m, y + (-u * t + v * c) * m, ton, gr * 0.75, 7]); };
     for (const o of d.orte) {
-      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), neu = o.st > 0, belegt = [], fest = [[o.k === 'dresden' ? st.monat >= KUPPEL ? 'frauenkirche' : 'ruine' : o.k === 'meissen' ? 'dom' : o.k === 'schellenberg' || o.k === 'muskau' ? 'schloss' : 'kirche', o.ew > 30000 && !/dresden|meissen/.test(o.k) ? 1.25 : 0.85]]; for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1.5) belegt.push([b.x, b.y, STADT.test(b.b.art) && b.b.art !== 'institut' ? 0.95 : 0.42, 1]);
-      if (o.k === 'chemnitz') fest.push(['marx', 0.8]); if (o.k === 'leipzig') fest.push(['uniriese', 1], ['voelki', 0.8]); if (o.st >= 2) fest.push(['mast', 1]); if (o.st >= 3) fest.push(['hoch', 0.95]);
+      const R = rng(o.i * 97 + 13), n = haeuser(o.ew), r = radius(o), neu = o.st > 0, belegt = [], m0 = T.bauten[o.k] || 'kirche', mitte = Array.isArray(m0) ? m0[st.monat >= T.wechsel ? 1 : 0] : m0, fest = [[mitte, o.ew > 30000 && !DOM.test(mitte) ? 1.25 : 0.85]]; for (const b of bau) if (Math.hypot(b.x - o.x, b.y - o.y) < r + 1.5) belegt.push([b.x, b.y, STADT.test(b.b.art) && b.b.art !== 'institut' ? 0.95 : 0.42, 1]);
+      for (const [k, b, s] of T.vorn) if (o.k === k) fest.push([b, s]); if (o.st >= 2) fest.push(['mast', 1]); if (o.st >= 3) fest.push(['hoch', 0.95]);
       if (PLATTE.includes(o.k)) for (let i = 0; i < 1 + (o.ew > 9e4) + (o.ew > 2.5e5); i++) fest.push([neu ? 'plattebunt' : 'platte', 0.8]);
-      fest.forEach(([b, s], i) => { const block = b.startsWith('platte'), a = o.x + i * 2.3, e = /mast|voelki/.test(b) || block ? r * 0.88 : i ? Math.min(0.7, r * 0.62) : 0; let x = o.x + Math.cos(a) * e, y = o.y + Math.sin(a) * e; if (!k.innen(x, y)) { x = o.x * 2 - x; y = o.y * 2 - y; } if (belegt.some(q => q[3] && Math.hypot(q[0] - x, q[1] - y) < 0.35)) return; belegt.push([x, y, { kirche: 0.24 * s, mast: 0.1, uniriese: 0.2, marx: 0.24, voelki: 0.26, hoch: 0.24 }[b] || 0.36 * s]); setz(`${o.i}b${b}${i}`, b, 0, x, y, b === 'marx' ? 0.35 : 0.35 + i, s); });
+      fest.forEach(([b, s], i) => { const block = b.startsWith('platte'), a = o.x + i * 2.3, e = /mast|voelki/.test(b) || block ? r * 0.88 : i ? Math.min(0.7, r * 0.62) : 0; let x = o.x + Math.cos(a) * e, y = o.y + Math.sin(a) * e; if (!k.innen(x, y)) { x = o.x * 2 - x; y = o.y * 2 - y; } if (belegt.some(q => q[3] && Math.hypot(q[0] - x, q[1] - y) < 0.35)) return; belegt.push([x, y, { kirche: 0.24 * s, mast: 0.1, uniriese: 0.2, jentower: 0.2, marx: 0.24, voelki: 0.26, hoch: 0.24 }[b] || 0.36 * s]); setz(`${o.i}b${b}${i}`, b, 0, x, y, b === 'marx' ? 0.35 : 0.35 + i, s); });
       const innen = o.ew > 25000 ? klemme(Math.sqrt(o.ew / 9e5), 0.25, 0.7) * r : 0; for (let i = 0, m = 0; m < n && i < n * 3; i++) { const e = Math.sqrt(i + 0.6) * 0.19 * (0.94 + R() * 0.12), a = i * 2.39996 + o.x, v = Math.floor(R() * 3), g = 0.9 + R() * 0.2, eng = e < innen, x = o.x + Math.cos(a) * e, y = o.y + Math.sin(a) * e; if (belegt.some(b => Math.hypot(b[0] - x, b[1] - y) < b[2]) || !k.innen(x, y) || fluss(x, y, 0.13)) continue; m++; if (eng && i % 3 === 2) continue; setz(`${o.i}h${i}${eng ? 'j' : ''}${neu ? 'n' : ''}`, eng ? 'haus:j' : neu ? 'haus:g' : 'haus:d', eng ? v : neu ? v % 2 : 1 + v % 2, x, y, eng ? 0.35 + o.x : a + 1.57, eng ? g * 0.98 : g * (neu ? 0.86 : 0.92)); }
     }
     this.raeder = []; for (const { b, x, y, rot } of bau) {

@@ -21,6 +21,8 @@ export const TAGEBAUE = [
   { name: 'Schleenhain', lon: 12.36, lat: 51.11, kw: 'lippendorf' }, { name: 'Nochten', lon: 14.6, lat: 51.45, kw: 'boxberg' },
   { name: 'Berzdorf', see: 'Berzdorfer See', bis: am(1997, 12) }, { name: 'Olbersdorf', see: 'Olbersdorfer See', bis: am(1991, 9) }, { name: 'Bärwalde', see: 'Bärwalder See', bis: am(1992, 12) }, { name: 'Scheibe', see: 'Scheibesee', bis: am(1996, 9) }, { name: 'Dreiweibern', see: 'Dreiweibernsee', bis: 0 }, { name: 'Skado', see: 'Partwitzer See', bis: 0 },
 ];
+/** Giftige Reste vom Bergbau, aus denen ein Park werden kann */
+export const HALDEN = [];
 /** Städte an Flüssen, die über die Ufer treten können */
 export const FLUTORTE = ['dresden', 'meissen', 'pirna', 'riesa', 'strehla', 'torgau', 'grimma', 'colditz', 'leisnig', 'doebeln', 'eilenburg', 'wurzen', 'freital', 'glashuette', 'zschopau', 'olbernhau', 'aue', 'zwickau', 'chemnitz'];
 /** Diese Städte haben große Neubaugebiete aus der DDR */
