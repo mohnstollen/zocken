@@ -33,6 +33,14 @@ export class Grund {
     for (let r = 0; r < 2; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } o.push(l[l.length - 1]); l = o; }
     return l.filter((p, i) => i % 2 === 0 || i === l.length - 1).flat().map(v => Math.round(v * 100) / 100);
   }
+  /** Überlieferte oder vermutete Wege der Epoche, zerlegt in Stücke zwischen je zwei Orten */
+  altwege(epoche) {
+    const o = [], { k } = this, linien = k.d.wege[epoche.id]; epoche.wege.forEach(([n, ...st], w) => {
+      const l = linien[w].l, m = l.length / 2, nah = (x, y, ab) => { let b = ab, d = 1e9; for (let i = ab; i < m; i++) { const e = Math.hypot(l[i * 2] - x, l[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }; let v = 0;
+      const p = st.map((s, i) => { if (typeof s !== 'string') return { i: i ? m - 1 : 0 }; const q = k.orte.find(o => o.id === s); return { id: s, i: v = i ? nah(q.x, q.y, v) : 0, q }; });
+      for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1], z = l.slice(a.i * 2, b.i * 2 + 2); if (a.q) z.unshift(a.q.x, a.q.y); if (b.q) z.push(b.q.x, b.q.y); o.push({ n, a: a.id, b: b.id, l: z }); }
+    }); return o;
+  }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
   bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o; }
 }
