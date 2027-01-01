@@ -109,5 +109,5 @@ const BAUTEN = {
 };
 /** Maßstab: Hausmaß → Feldmaß */
 const GROESSE = { himmel: 0.42, langhaus: 0.4, kreis: 0.44, giesser: 0.36, sieder: 0.38, huegel: 0.42, steingrab: 0.4, dombau: 0.42, mdom: 0.44, marktkirche: 0.42, thesen: 0.4, halberdom: 0.42, stift: 0.42, naumdom: 0.42, mersedom: 0.42, havdom: 0.42, whrschloss: 0.42, neuenburg: 0.42, doppelkapelle: 0.42, peterskirche: 0.4, nikolairuine: 0.4, saline: 0.4, gradier: 0.38, zucker: 0.36, sekt: 0.36, chemie: 0.5, kalihalde: 0.5, kkw: 0.5, scheiben: 0.4, bauhaus: 0.42, seilbahn: 0.42, brocken: 0.5, brockenmast: 0.5, woerlitz: 0.44, hubbruecke: 0.42, trogbruecke: 0.44, jahrtausendturm: 0.46, arche: 0.44, kkwruine: 0.48, bogen: 0.42, rennstrecke: 0.44, rosengarten: 0.4, aue: 0.46 };
-return { BAUTEN, GROESSE };
+return { BAUTEN, GROESSE, HELFER: { rund, spitz, haube, schiff, huegel, ring, balken } };
 };

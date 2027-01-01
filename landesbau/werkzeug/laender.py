@@ -53,4 +53,22 @@ SACHSEN_ANHALT = dict(
     um80=lambda t, x, feld: 'A2' in t or 'A9' in t or 'A14' in t and x > feld(12.05, 51.5)[0],   # A 2, A 9 und von der A 14 nur das Stück von Halle nach Leipzig
     gesperrt=lambda t, x, feld: False)
 
-LAENDER = {'sachsen': SACHSEN, 'thueringen': THUERINGEN, 'sachsen-anhalt': SACHSEN_ANHALT}
+BRANDENBURG = dict(
+    name='Brandenburg', E0=247500, N0=5937500, W=96, H=100, epsg=25833, innen='Berlin',   # innen: liegt mitten im Land und gehört auf der Karte dazu
+    bbox=(238000, 5675000, 497000, 5950000), dgm=((630000, 915000), (5680000, 5960000)),
+    fluss={'Elbe': 5, 'Oder': 5, 'Havel': 4, 'Spree': 3.2, 'Lausitzer Neiße': 3, 'Dahme': 2.4, 'Schwarze Elster': 2.4, 'Rhin': 1.8, 'Dosse': 1.8, 'Alte Oder': 1.8, 'Nuthe': 1.7, 'Ucker': 1.7, 'Stepenitz': 1.6, 'Löcknitz': 1.5, 'Randow': 1.3, 'Welse': 1.3, 'Plane': 1.3, 'Jäglitz': 1.2, 'Nieplitz': 1.3,
+           'Kleine Elster': 1.3, 'Malxe': 1.3, 'Berste': 1.1, 'Buckau': 1.1, 'Temnitz': 1.1, 'Karthane': 1.1, 'Panke': 1, 'Stöbber': 1, 'Strom': 1, 'Quillow': 1, 'Schlaube': 1.1, 'Erpe': 1, 'Dömnitz': 1, 'Pulsnitz': 1.2, 'Tranitz': 1}, durch=('Havel', 'Spree', 'Dahme', 'Rhin', 'Ucker', 'Nieplitz'), breit=('Elbe', 'Oder'), weit=('Havel', 'Dahme'), heisst={'Schnelle Havel': 'Havel'}, arme=0.7,
+    kanal={'Finowkanal': (1746, 1.4), 'Oder-Spree-Kanal': (1891, 1.8), 'Teltowkanal': (1906, 1.8), 'Oder-Havel-Kanal': (1914, 2), 'Havelkanal': (1952, 1.8)},
+    # Fast alle Seen sind seit der Eiszeit da. Die in der Lausitz waren Tagebaue, dazu kommen Talsperre, Karpfenteiche und Kiesgruben
+    see={'Cottbuser Ostsee': (2024, 1), 'Helenesee': (1960, 0), 'Stoßdorfer See': (1966, 0), 'Talsperre Spremberg': (1965, 0), 'Senftenberger See': (1973, 0), 'Gräbendorfer See': (2007, 1), 'Schlabendorfer See': (2012, 1), 'Drehnaer See': (2012, 1), 'Lichtenauer See': (2011, 1), 'Schönfelder See': (2005, 1), 'Bischdorfer See': (2013, 1),
+         'Bergheider See': (2014, 1), 'Partwitzer See': (2015, 1), 'Geierswalder See': (2013, 1), 'Großräschener See': (2024, 1), 'Klinger See': (2021, 1), 'Altdöberner See': (2021, 1), 'Sedlitzer See': (2025, 1), 'Ost-See': (2000, 0), 'Borschützer See': (2000, 0),
+         'Neuendorfer Teich': (1500, 0), 'Hälterteich': (1500, 0), 'Teufelsteich': (1500, 0), 'Unterteich': (1500, 0)}, sonst=(-9000, 0), klein=0.15,
+    namenlos=lambda x, y: 2000, grube80=('Tagebau Jänschwalde', 'Tagebau Welzow Süd'), grube26=('Tagebau Jänschwalde', 'Tagebau Welzow Süd'),     # Braunkohle um 1980: Meuro, Greifenhain, Seese, Cottbus-Nord, dazu die damalige Lage von Jänschwalde und Welzow
+    loch80=[(13.97, 51.55, 1.3), (14.03, 51.62, 1.2), (13.92, 51.79, 1.2), (14.40, 51.79, 1.0), (14.53, 51.82, 1.3), (14.27, 51.58, 1.6)], loch26=[],
+    alt=[(12.55, 52.42, 9), (12.95, 52.42, 8), (12.85, 52.58, 7), (12.35, 52.58, 6), (13.20, 52.50, 6), (13.40, 52.42, 8), (13.58, 52.45, 6), (13.75, 52.55, 5), (14.50, 52.45, 8), (14.15, 52.55, 5), (13.90, 53.30, 13), (13.90, 53.12, 8), (14.25, 53.15, 6), (11.55, 53.08, 7), (11.95, 53.15, 7), (12.45, 53.10, 8), (12.45, 52.90, 7), (12.82, 52.93, 7),
+         (13.75, 51.85, 11), (13.95, 51.75, 8), (14.30, 51.78, 9), (13.95, 51.95, 6), (14.65, 51.95, 6), (13.50, 51.62, 6), (13.25, 51.60, 6), (12.60, 52.15, 5), (13.10, 52.00, 5), (14.20, 52.15, 5)], grenze=(300, 520),
+    # A 14, A 20 und die Berliner Stadtautobahnen gab es noch nicht
+    um80=lambda t, x, feld: not any(a in t for a in ('A14', 'A20', 'A100', 'A103', 'A104', 'A111', 'A113', 'A117')),
+    gesperrt=lambda t, x, feld: False)
+
+LAENDER = {'sachsen': SACHSEN, 'thueringen': THUERINGEN, 'sachsen-anhalt': SACHSEN_ANHALT, 'brandenburg': BRANDENBURG}

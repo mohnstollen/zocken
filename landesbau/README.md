@@ -1,6 +1,14 @@
 # Landesbau
 
-Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte. Zur Wahl stehen **Sachsen**, **Sachsen-Anhalt** und **Thüringen**, umgeschaltet wird auf dem Startbild. In allen drei Ländern sind fünf Epochen spielbar: **Frühzeit**, **Mittelalter** (ab 1200), **Industriezeit**, **DDR** (1952 bis 1989) und **Gegenwart** (ab 1990). Jedes Land hat seine eigene Karte, eigene Aufträge, Ereignisse und Texte. Auf der Karte kann man alle fünf Epochen vergleichen und durch die Zeit springen.
+Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte. Zur Wahl stehen **Brandenburg**, **Sachsen**, **Sachsen-Anhalt** und **Thüringen**, umgeschaltet wird auf dem Startbild. In allen vier Ländern sind fünf Epochen spielbar: **Frühzeit**, **Mittelalter**, **Industriezeit**, **DDR** (1952 bis 1989) und **Gegenwart** (ab 1990). Jedes Land hat seine eigene Karte, eigene Aufträge, Ereignisse und Texte. Auf der Karte kann man alle fünf Epochen vergleichen und durch die Zeit springen.
+
+**In Brandenburg**
+
+- Frühzeit (940 bis 983): bei den slawischen Hevellern an der Havel Weiler gründen, Teer schwelen, Burgwälle bauen und das schwarze Pferd auf dem Harlungerberg befragen. 19 Aufträge führen bis zum Sommer 983, in dem die Slawen die Herrschaft des Königs abschütteln.
+- Mittelalter (ab 1225): für die Markgrafen Johann und Otto Dörfer und Städte gründen, Ziegel brennen und Korn nach Hamburg verschiffen. 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
+- Industriezeit (ab 1838): die erste Eisenbahn in Preußen bauen und das hungrige Berlin mit Ziegeln, Kohle und Glas versorgen. 21 Aufträge führen bis zu einer Million Menschen, Berlin nicht mitgezählt.
+- DDR: in den Bezirken Frankfurt, Cottbus und Potsdam Stahlwerk, Chemiewerk, Kraftwerke und Wohnungen bauen. 21 Aufträge führen vom ersten Neubau bis zum Herbst 1989. Mitten auf der Karte steht ab 1961 die Mauer um Westberlin.
+- Gegenwart: neue Arbeit schaffen, aus Tagebauen Badeseen und aus Panzerplätzen Naturparks machen und den Flüssen Platz geben. 22 Aufträge führen vom Herbst 1990 bis zum Brandenburg-Tag 2025 in Perleberg.
 
 **In Sachsen**
 
@@ -32,7 +40,7 @@ Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-
 - Verlieren kann man nicht, der Spielstand sichert sich selbst, für jede Epoche einzeln
 - Gelände, Flüsse, Seen und Grenze aus amtlichen Geodaten, Orte an ihrer echten Stelle
 - Städte wachsen mit ihrer Einwohnerzahl, Wälder, Wege, Tagebaue und Stauseen passen zur Epoche
-- Rund 90 bis 120 Orte je Land zum Antippen, mit kurzer Geschichte und Einwohnern vom 19. Jahrhundert bis heute
+- Rund 90 bis 160 Orte je Land zum Antippen, mit kurzer Geschichte und Einwohnern vom 19. Jahrhundert bis heute
 - Läuft im Browser auf PC, Tablet und Handy. Nach der Installation ist kein Internet nötig.
 
 ## Starten
@@ -55,7 +63,7 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 | Im Spiel: bauen | unten auswählen oder `1` bis `9`, dann Feld anklicken | unten auswählen, Feld antippen |
 | Im Spiel: Pause | Leertaste | Pausenknopf |
 
-Sachsen-Anhalt und Thüringen haben eigene Adressen: `http://localhost:8500/sachsen-anhalt` und `http://localhost:8500/thueringen`. Auch die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelalter` oder `http://localhost:8500/thueringen#mittelalter`.
+Sachsen liegt direkt auf der Startadresse. Die anderen Länder haben eigene: `http://localhost:8500/brandenburg`, `http://localhost:8500/sachsen-anhalt` und `http://localhost:8500/thueringen`. Auch die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelalter` oder `http://localhost:8500/thueringen#mittelalter`.
 
 ## So wird gespielt
 
@@ -65,9 +73,9 @@ Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und
 
 **Rückgängig** nimmt den letzten Bau, Ausbau, Abriss oder Einkauf zurück, auch mehrere nacheinander (bis zu zwölf). Das Spiel springt dabei genau zu dem Moment davor, auch das Datum. Der Knopf bleibt zwei Spieljahre lang stehen. Nach einer Entscheidung bei einem Ereignis, einem Erzfund oder einem Neustart der Seite geht es nicht mehr.
 
-Das **Sammelalbum** hat je Epoche eine Seite, in Sachsen sind es zusammen 103 Bauwerke, in Thüringen 147 und in Sachsen-Anhalt 222. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
+Das **Sammelalbum** hat je Epoche eine Seite, in Sachsen sind es zusammen 103 Bauwerke, in Thüringen 147, in Sachsen-Anhalt 222 und in Brandenburg 307. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
 
-Die Regeln sind in allen Ländern gleich. Die Tabellen für die Epochen beschreiben Sachsen. Was anderswo anders ist, steht in den Abschnitten „Was in Sachsen-Anhalt anders ist“ und „Was in Thüringen anders ist“.
+Die Regeln sind in allen Ländern gleich. Die Tabellen für die Epochen beschreiben Sachsen. Was anderswo anders ist, steht weiter unten, je Land in einem eigenen Abschnitt.
 
 ## Die Frühzeit spielen
 
@@ -141,6 +149,16 @@ Das Spiel beginnt im Herbst 1990 in der Region Leipzig, mit den Einwohnerzahlen 
 | Wozu Schutzmauern? | 2002 und 2013 kommt Hochwasser. Städte ohne Mauer brauchen danach bis zu zwei Jahre für den Aufbau. |
 | Wie bekommt man weitere Regionen? | Genug Menschen Arbeit geben, dann auf einen Namen mit Vorhängeschloss tippen. |
 
+## Was in Brandenburg anders ist
+
+| Epoche | Anders als in Sachsen |
+| --- | --- |
+| Frühzeit | Beginnt 940 an der Havel. Statt der Quelle gibt ein schwarzes Pferd auf dem Harlungerberg im März ein Zeichen. Jedes Jahr geht ein Fünftel der Tauschwaren an den König. Neu ist der **Teerschweler** am Kiefernwald. 983 endet der Tribut. |
+| Mittelalter | Beginnt 1225 im Havelland. Es gibt kein Erz und keine Felsen, gebaut wird mit Ziegeln aus der **Ziegelhütte**. Neu sind der **Kietz**, ein Fischerdorf bei Burg oder Stadt, und der **Kornspeicher**, der Korn zu Silber macht. |
+| Industriezeit | Beginnt im Frühling 1838 mit der Strecke von Potsdam nach Berlin, danach geht es nach Westen bis Brandenburg. Berlin ist Nachbar und wächst von allein. Neu sind der **Hafen**, der Ziegel nach Berlin verkauft, die **Glashütte** und die **Zuckerfabrik**. Ein **Wasserwerk** ersetzt die Talsperre. |
+| DDR | Beginnt im Bezirk Frankfurt. Neu sind **Stahlwerk**, **Chemiewerk** und **Ferienlager** am See. Westberlin gehört nicht dazu, ab 1961 steht die Mauer. |
+| Gegenwart | Beginnt in Cottbus und im Spreewald. Neu sind der **Naturpark**, der einen alten Übungsplatz heilt, und der **Auwald**. Hochwasser kommt 1997 an der Oder und 2013 an der Elbe. |
+
 ## Was in Sachsen-Anhalt anders ist
 
 | Epoche | Anders als in Sachsen |
@@ -170,8 +188,9 @@ Der Spielstand liegt im Browser des Geräts, für jedes Land und jede Epoche ein
 | Inhalt | Herkunft |
 | --- | --- |
 | Gelände, Grenze, Flüsse, Seen, Straßen, Bahnen, heutiger Wald | © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Daten verändert |
-| Namen und Lage der alten Weiler (Sachsen -itz und -tzsch, Thüringen und Sachsen-Anhalt zum Beispiel -leben, -stedt, -ungen) | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
+| Namen und Lage der alten Weiler (Sachsen -itz und -tzsch, Brandenburg -ow, -itz und -in, Thüringen und Sachsen-Anhalt zum Beispiel -leben, -stedt, -ungen) | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
 | Sachsen: erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
+| Brandenburg: erste Erwähnungen, Einwohner | [Wikipedia](https://de.wikipedia.org/wiki/Brandenburg) (CC BY-SA 4.0) |
 | Sachsen-Anhalt: erste Erwähnungen, Einwohner | [Wikipedia](https://de.wikipedia.org/wiki/Sachsen-Anhalt) (CC BY-SA 4.0) |
 | Thüringen: erste Erwähnungen, Einwohner | [Wikipedia](https://de.wikipedia.org/wiki/Th%C3%BCringen) (CC BY-SA 4.0) und [Wikidata](https://www.wikidata.org/) (CC0) |
 | Sachsen: Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
@@ -182,16 +201,19 @@ Vereinfacht oder geschätzt sind:
 
 - **Wald vor heute:** aus Höhe, Bewuchs und Besiedlung hergeleitet, nicht überliefert.
 - **Alte Wege:** suchen sich den bequemsten Weg über das Gelände zwischen belegten Orten.
+- **Frühzeit in Brandenburg:** Fürst Tugumir, der Tribut, die Bistümer von 948 und der Aufstand von 983 sind überliefert, aber nur von Fremden. Was die Slawen selbst dachten, hat niemand aufgeschrieben. Das Pferdeorakel und der Kopf mit drei Gesichtern sind aus etwas späteren Berichten bekannt, für Brandenburg ist beides nur teilweise belegt. Wie hoch der Tribut wirklich war, weiß man nicht, das Fünftel ist für das Spiel gesetzt. Die Weiler tragen die Namen heutiger Orte.
 - **Frühzeit in Sachsen:** Aus der Zeit um 900 gibt es kaum Schriftquellen. Der Weg nach Osten und die Lage der Burg Gana sind vermutet. Die Burgen im Spiel sind durch Funde oder Berichte bekannt. Die Weiler tragen heutige slawische Ortsnamen aus der Gegend. Ob es den Ort um 900 schon gab, ist meist nicht belegt. Ein Bündnis aller Stämme gab es nie. Die Kämpfe von 906 und 929 und die Flucht des Königs nach Püchau 924 berichten Widukind von Corvey und Thietmar von Merseburg, das Jahr 906 ist unsicher.
 - **Frühzeit in Sachsen-Anhalt:** Sie spielt absichtlich viel früher als in den anderen Ländern, denn die Himmelsscheibe von Nebra ist der bekannteste Fund des Landes. Aus der Zeit um 1600 vor Christus gibt es kein geschriebenes Wort. Belegt sind die großen Hügelgräber, die Salzgewinnung, die Waffenfunde bei Dieskau und die Scheibe selbst mit ihren späteren Änderungen. Der Fürst, seine Entscheidungen, alle Jahreszahlen dazwischen und die Dorfbünde sind erfunden. Die Dörfer tragen die Namen heutiger Orte.
 - **Frühzeit in Thüringen:** Über das Königreich der Thüringer berichten nur wenige, meist fränkische Schreiber. Dass es 531 besiegt wurde, ist überliefert, auch die Namen Bisin, Herminafrid und Amalaberga. Wo die Könige wohnten, ist unbekannt. Gaunamen und Ortsnamen sind erst später aufgeschrieben worden. Viele Wallburgen sind älter, ob sie um 500 bewohnt waren, ist oft offen.
 - **Dörfer und Windräder ohne Namen:** frei verteilt.
 - **Bahnen um 1910 und 1980:** aus dem heutigen Netz abgeleitet, stillgelegte Strecken fehlen.
 - **Einwohner in Sachsen:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
-- **Einwohner in Sachsen-Anhalt und Thüringen:** Für viele kleine Städte gibt es nur einzelne Zählungen. Die Karte nimmt dann die nächste, um 1910 auch eine von 1900 oder 1925. Fehlende Startwerte in den Spielen sind zwischen zwei Zählungen gemittelt oder grob geschätzt.
+- **Einwohner in Brandenburg, Sachsen-Anhalt und Thüringen:** Für viele kleine Städte gibt es nur einzelne Zählungen. Die Karte nimmt dann die nächste, um 1910 auch eine von 1900 oder 1925. Fehlende Startwerte in den Spielen sind zwischen zwei Zählungen gemittelt oder grob geschätzt.
 - **Wartburg:** steht ein kleines Stück zu weit südwestlich, sonst verschwände sie zwischen den Häusern von Eisenach.
-- **Umriss:** immer das heutige Land. Um 1910 gehörten in Sachsen der Norden und der Osten zu Preußen. Das heutige Sachsen-Anhalt bestand aus der preußischen Provinz Sachsen und dem Herzogtum Anhalt, um den Harz lag braunschweigisches Gebiet. Thüringen bestand aus acht kleinen Staaten und preußischem Gebiet.
+- **Berlin:** Es ist heute ein eigenes Land, liegt aber mitten auf der Brandenburger Karte und wächst im Spiel von allein. Um 1980 folgt die Mauer außen der Stadtgrenze, in der Stadt ist ihr Verlauf vereinfacht.
+- **Umriss:** immer das heutige Land. Zur Mark Brandenburg gehörte früher auch Land östlich der Oder, das heute in Polen liegt. Es fehlt auf der Karte. Um 1910 gehörten in Sachsen der Norden und der Osten zu Preußen. Das heutige Sachsen-Anhalt bestand aus der preußischen Provinz Sachsen und dem Herzogtum Anhalt, um den Harz lag braunschweigisches Gebiet. Thüringen bestand aus acht kleinen Staaten und preußischem Gebiet.
 - **Spiel, am Beispiel Sachsen:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. In der DDR-Zeit sind die Einwohnerzahlen von 1950 echt. Der Zustand der Wohnungen, die Zufriedenheit und alle Mengen sind für das Spiel gesetzt. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet. In der Gegenwart sind die Einwohnerzahlen von 1990 und die Daten der großen Ereignisse echt. Die Tagebaue liegen dort, wo heute ihr See ist. Wann sie schließen, ist nur ungefähr, und das Fluten geht im Spiel sofort statt über Jahre. Arbeitsplätze, Zufriedenheit und alle Mengen sind für das Spiel gesetzt.
+- **Spiel in Brandenburg:** Auch hier gilt dasselbe. Die Lage der Tagebaue und Übungsplätze ist vereinfacht. Wie viele Ziegel Berlin kauft und was ein Naturpark bringt, ist für das Spiel gesetzt.
 - **Spiel in Thüringen:** Hier gilt dasselbe. Dazu sind die Jahre, in denen die Kiesgruben schließen, geschätzt. Die drei Heizkraftwerke laufen im Spiel mit Kohle, bis man sie abschaltet. In Wirklichkeit stellte man sie in den Neunzigerjahren auf Erdgas um. Die Kohlezüge ab 1957 sind für das Spiel vereinfacht.
 - **Spiel in Sachsen-Anhalt:** Auch hier gilt dasselbe. Die Lage der Tagebaue und der salzigen Quellen ist vereinfacht. Wie viel Platz ein Auwald dem Fluss gibt, ist für das Spiel gesetzt.
 - **Höhen:** etwa achtfach übertrieben, sonst sähe man Erzgebirge, Harz und Thüringer Wald kaum.
@@ -200,11 +222,11 @@ Vereinfacht oder geschätzt sind:
 
 | Datei | Inhalt |
 | --- | --- |
-| `client/index.html`, `client/sachsen-anhalt.html`, `client/thueringen.html` | je Land eine Seite, `data-land` im ersten Tag wählt das Land |
+| `client/index.html`, `client/brandenburg.html`, `client/sachsen-anhalt.html`, `client/thueringen.html` | je Land eine Seite, `data-land` im ersten Tag wählt das Land |
 | `client/karte/<land>/epochen.json` | Texte, Gebietsnamen, Nachbarn und Handelswege je Epoche |
 | `client/karte/<land>/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
 | `client/karte/<land>/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt. Was die Länder dabei unterscheidet, steht in `werkzeug/laender.py`. |
-| `client/js/modelle.js`, `client/js/modelle-sachsen-anhalt.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
+| `client/js/modelle.js`, `client/js/modelle-sachsen-anhalt.js`, `client/js/modelle-brandenburg.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
 | `client/js/sehenswert.js` | sucht die Bauwerke, die man antippen kann, und macht die Liste fürs Album. Namen und Texte stehen in `client/js/laender/<land>/sehenswert.js`. |
 | `client/js/album.js` | Sammelalbum: Funde, Anzeige, Speichern |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
@@ -229,6 +251,7 @@ pip install numpy shapely rasterio pyproj
 ```
 
 ```bash
+python3 werkzeug/karte.py <Ordner-für-Rohdaten> brandenburg
 python3 werkzeug/karte.py <Ordner-für-Rohdaten> sachsen
 python3 werkzeug/karte.py <Ordner-für-Rohdaten> sachsen-anhalt
 python3 werkzeug/karte.py <Ordner-für-Rohdaten> thueringen
