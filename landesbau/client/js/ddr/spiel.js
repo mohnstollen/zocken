@@ -1,8 +1,6 @@
 // Das Spiel in der DDR-Zeit: was die gemeinsame Oberfläche über diese Epoche wissen muss
 import * as R from './regeln.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
-import { GEBIETE, PRODUKT } from './inhalt.js';
+import { AUFTRAEGE, EREIGNISSE, GEBIETE, PRODUKT } from './inhalt.js';
 import { DDRwelt } from './welt.js';
 import { Spiel, h, plus, svg, zahl, zeile } from '../spiel/spiel.js';
 import { Stand } from '../spiel/stand.js';

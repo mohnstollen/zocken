@@ -1,7 +1,7 @@
 // Spielt die DDR-Zeit nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/ddr/regeln.js';
-import { AUFTRAEGE } from '../client/js/ddr/auftraege.js';
-import { EREIGNISSE } from '../client/js/ddr/ereignisse.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/ddr/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/ddr/ereignisse.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d } zurück. */
 export function spiele(L, seed, { fleiss = 0.6, jahre = 45, nach } = {}) {

@@ -1,9 +1,7 @@
 // Spielregeln fürs Mittelalter: Land, Wirtschaft, Bauen, Zeit. Ohne Grafik und ohne Browser,
 // damit Tests (und später ein Server für mehrere Leute) dieselben Regeln benutzen können.
 import { feld } from '../karte.js';
-import { ERZ, GEBIETE, NAMEN, START } from './inhalt.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
+import { AUFTRAEGE, EREIGNISSE, ERZ, GEBIETE, NAMEN, START } from './inhalt.js';
 import { Grund, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle, zufall } from '../spiel/kern.js';
 export { klemme, laenge, reicht };
 

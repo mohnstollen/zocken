@@ -1,8 +1,5 @@
 // Spielregeln für die DDR-Zeit: Wohnungen, Beton, Braunkohle, volle Läden und zufriedene Menschen. Ohne Grafik und ohne Browser.
-import { GEBIETE, KOHLE, PRODUKT, WOHNRAUM, WOHNRAUM_SONST } from './inhalt.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE, ZEITTAFEL } from './ereignisse.js';
-import { AB, am, jahrzahl } from './kalender.js';
+import { AB, AUFTRAEGE, EREIGNISSE, GEBIETE, KOHLE, PRODUKT, WOHNRAUM, WOHNRAUM_SONST, ZEITTAFEL, am, jahrzahl } from './inhalt.js';
 import { FERN, Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, wohntNah, zahle } from '../spiel/kern.js';
 export { AB, am, jahrzahl, klemme, laenge, reicht };
 

@@ -1,8 +1,5 @@
 // Spielregeln für die Gegenwart: neue Arbeit, sanierte Städte, Seen statt Tagebauen, Strom aus Wind und Sonne. Ohne Grafik und ohne Browser.
-import { FLUTORTE, GEBIETE, KRAFTWERKE, PRODUKT, TAGEBAUE } from './inhalt.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE, ZEITTAFEL } from './ereignisse.js';
-import { AB, am, jahrzahl } from './kalender.js';
+import { AB, AUFTRAEGE, EREIGNISSE, FLUTORTE, GEBIETE, KRAFTWERKE, PRODUKT, TAGEBAUE, ZEITTAFEL, am, jahrzahl } from './inhalt.js';
 import { feld } from '../karte.js';
 import { FERN, Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, wohntNah, zahle } from '../spiel/kern.js';
 export { AB, am, jahrzahl, klemme, laenge, reicht };

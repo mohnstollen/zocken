@@ -37,6 +37,6 @@ export class Industriewelt extends Spielwelt {
   }
   strassen() {
     const { w, d, k } = this, alt = { p: [], c: [] }, damm = { p: [], c: [] }, gl = { p: [], c: [] }; this.raeum(this.flach); for (const s of k.d.wege.m || []) w.band(alt, s.l, 0.09, 0.016, '#d9c79a'); for (const s of d.wege) { w.band(damm, s.l, 0.17, 0.02, '#8d8272'); w.band(gl, s.l, 0.115, 0.03, ['#33383a', '#f2eee2']); }
-    for (const [o, n] of [[alt, 3], [damm, 4], [gl, 5]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = [...d.wege].sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, w.klein ? 9 : 14); this.fahre([...L.map(s => ({ id: s.i, art: 'dampf', l: s.l, v: 0.7, s: (s.i * 0.37) % 1 })), ...this.elbe(this.st.monat < 24 ? ['kahn', 'kahn', 'kahn'] : ['dampfer', 'kahn', 'dampfer'], 0.33)]);
+    for (const [o, n] of [[alt, 3], [damm, 4], [gl, 5]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = [...d.wege].sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, w.klein ? 9 : 14); this.fahre([...L.map(s => ({ id: s.i, art: 'dampf', l: s.l, v: 0.7, s: (s.i * 0.37) % 1 })), ...this.schiffe(this.st.monat < 24 ? ['kahn', 'kahn', 'kahn'] : ['dampfer', 'kahn', 'dampfer'], 0.33)]);
   }
 }

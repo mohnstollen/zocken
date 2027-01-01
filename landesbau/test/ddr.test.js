@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte } from '../client/js/karte.js';
 import * as R from '../client/js/ddr/regeln.js';
-import { AUFTRAEGE } from '../client/js/ddr/auftraege.js';
-import { EREIGNISSE, ZEITTAFEL } from '../client/js/ddr/ereignisse.js';
-import { GEBIETE, KOHLE, PRODUKT, WOHNRAUM } from '../client/js/ddr/inhalt.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/ddr/auftraege.js';
+import { EREIGNISSE, ZEITTAFEL } from '../client/js/laender/sachsen/ddr/ereignisse.js';
+import { GEBIETE, KOHLE, PRODUKT, WOHNRAUM } from '../client/js/laender/sachsen/ddr/inhalt.js';
 import { spiele } from './probeddr.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = R.ort;
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = R.ort;
 const reich = st => { Object.assign(st.gut, { geld: 9e4, kohle: 9e4, beton: 9e4, waren: 9e4 }); st.frei = [...Object.keys(R.ART), 'stadt', 'gebiet', 'kauf']; st.gebiete = [0, 1, 2, 3]; return st; }, platz = (st, art, bei) => { const d = R.rechne(st, L), o = bei && ort(st, bei); return alle.filter(f => !R.warumNicht(st, L, d, art, f) && (!o || R.stadtBei(L, d, art, f) === o))[0]; };
 const baue = (st, art, bei) => R.handle(st, L, { t: 'bau', art, f: platz(st, art, bei) }), weg = (st, a, b) => R.handle(st, L, { t: 'weg', a: ort(st, a).i, b: ort(st, b).i }), monate = (st, n) => { for (let i = 0; i < n; i++) { R.monat(st, L); st.offen = null; } }, je = (st, k) => R.rechne(st, L).je.get(ort(st, k).i);
 

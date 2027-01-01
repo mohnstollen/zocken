@@ -1,7 +1,7 @@
 // Spielt die Industriezeit nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/industrie/regeln.js';
-import { AUFTRAEGE } from '../client/js/industrie/auftraege.js';
-import { EREIGNISSE } from '../client/js/industrie/ereignisse.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/industrie/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/industrie/ereignisse.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d } zurück. */
 export function spiele(L, seed, { fleiss = 0.6, jahre = 120, nach } = {}) {

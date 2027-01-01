@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte, einwohner, groesse, plaetze, name, feld } from '../client/js/karte.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), D = lies('karte.json'), O = lies('orte.json'), E = lies('epochen.json'), K = new Karte(D, O), ort = id => K.orte.find(o => o.id === id), ep = id => E.find(e => e.id === id);
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), D = lies('karte.json'), O = lies('orte.json'), E = lies('epochen.json'), K = new Karte(D, O), ort = id => K.orte.find(o => o.id === id), ep = id => E.find(e => e.id === id);
 
 test('Raster und Listen haben die richtige Länge', () => {
   assert.equal(D.hoehe.length, (K.gw + 1) * (K.gh + 1)); assert.equal(K.maske.length, K.gw * K.gh); for (const e of E) assert.equal(K.decke[e.id].length, K.gw * K.gh, e.id); assert.equal(D.rand.length % 6, 0); assert.ok(D.see.every(s => s.t.length % 6 === 0));

@@ -1,7 +1,7 @@
 // Spielt die Gegenwart nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/gegenwart/regeln.js';
-import { AUFTRAEGE } from '../client/js/gegenwart/auftraege.js';
-import { EREIGNISSE } from '../client/js/gegenwart/ereignisse.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/gegenwart/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/gegenwart/ereignisse.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d } zurück. */
 export function spiele(L, seed, { fleiss = 0.6, jahre = 45, nach } = {}) {

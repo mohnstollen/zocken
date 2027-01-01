@@ -1,8 +1,6 @@
 // Das Frühzeit-Spiel: was die gemeinsame Oberfläche über diese Epoche wissen muss
 import * as R from './regeln.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
-import { GEBIETE } from './inhalt.js';
+import { AUFTRAEGE, EREIGNISSE, GEBIETE } from './inhalt.js';
 import { Fruehwelt } from './welt.js';
 import { Spiel, h, plus, svg, zahl, zeile } from '../spiel/spiel.js';
 import { Stand } from '../spiel/stand.js';

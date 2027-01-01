@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte } from '../client/js/karte.js';
 import * as R from '../client/js/mittelalter/regeln.js';
-import { AUFTRAEGE } from '../client/js/mittelalter/auftraege.js';
-import { EREIGNISSE } from '../client/js/mittelalter/ereignisse.js';
-import { ERZ, GEBIETE, START } from '../client/js/mittelalter/inhalt.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/mittelalter/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/mittelalter/ereignisse.js';
+import { ERZ, GEBIETE, START } from '../client/js/laender/sachsen/mittelalter/inhalt.js';
 import { spiele } from './probespieler.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K, lies('epochen.json')[1]), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]);
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K, lies('epochen.json')[1]), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]);
 const reich = st => { Object.assign(st.gut, { nahrung: 9e3, holz: 9e3, stein: 9e3, silber: 9e3 }); st.frei = [...Object.keys(R.ART), 'stadt', 'gebiet', 'kauf']; }, platz = (st, art) => { const d = R.rechne(st, L); return alle.find(f => !R.warumNicht(st, L, d, art, f)); }, ort = (st, k) => st.orte.find(o => o.k === k);
 
 test('Jedes Feld in Sachsen gehört zu einem Gebiet', () => { for (const f of alle) assert.ok(L.gebiet[f] >= 0 && L.gebiet[f] < GEBIETE.length); for (let g = 0; g < 5; g++) assert.ok(alle.filter(f => L.gebiet[f] === g).length > 300); });

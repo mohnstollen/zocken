@@ -1,7 +1,5 @@
 // Spielregeln für die Industriezeit: Eisenbahn, Kohle, Fabriken und wachsende Städte. Ohne Grafik und ohne Browser.
-import { GEBIETE, KOHLE, SCHAETZUNG } from './inhalt.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
+import { AUFTRAEGE, EREIGNISSE, GEBIETE, KOHLE, SCHAETZUNG } from './inhalt.js';
 import { FERN, Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, wohntNah, zahle } from '../spiel/kern.js';
 export { klemme, laenge, reicht };
 

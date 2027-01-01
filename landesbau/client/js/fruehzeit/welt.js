@@ -1,4 +1,4 @@
-// Die Frühzeit auf der Landkarte: Hütten, Burgwälle, schmale Pfade durch dichten Wald, Einbäume auf der Elbe
+// Die Frühzeit auf der Landkarte: Hütten, Burgwälle, schmale Pfade durch dichten Wald, Einbäume auf dem Fluss
 import { rng } from '../kit.js';
 import { Spielwelt } from '../spiel/spielwelt.js';
 import { AB, bau, haeuser, radius } from './regeln.js';
@@ -22,6 +22,6 @@ export class Fruehwelt extends Spielwelt {
   platz(art, f, b) { const [x, y] = b?.k ? [b.x, b.y] : this.l.mitte(f); if (art === 'fischer' || art === 'markt') { const u = this.ufer(x, y); return this.k.innen(u[0], u[1]) ? u : [x, y, 0]; } return [x, y, b?.k ? 0.35 : f * 1.7 % 0.8 - 0.4]; }
   strassen() {
     const { w, d, st } = this, mein = { p: [], c: [] }, fremd = { p: [], c: [] }; this.raeum(this.flach); for (const s of st.wege) if (d.handel.has(s.i)) w.band(mein, s.l, 0.13, 0.018, '#c9ae78'); else w.band(fremd, s.l, 0.09, 0.018, '#a39a6c', 3);
-    for (const [o, n] of [[fremd, 3], [mein, 4]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = d.wege.filter(s => d.handel.get(s.i) > 0).sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, 14); this.fahre([...(L.length ? L : d.wege.slice(0, 3)).map(s => ({ id: s.i, art: 'traeger', l: s.l, v: 0.22, s: Math.random() })), ...this.elbe(['einbaum', 'einbaum', 'einbaum'], 0.25)]);
+    for (const [o, n] of [[fremd, 3], [mein, 4]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = d.wege.filter(s => d.handel.get(s.i) > 0).sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, 14); this.fahre([...(L.length ? L : d.wege.slice(0, 3)).map(s => ({ id: s.i, art: 'traeger', l: s.l, v: 0.22, s: Math.random() })), ...this.schiffe(['einbaum', 'einbaum', 'einbaum'], 0.25)]);
   }
 }

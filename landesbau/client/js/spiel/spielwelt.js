@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { modell } from '../modelle.js';
 import { rng } from '../kit.js';
 import { wachs } from '../welt.js';
+import { LAND } from '../land.js';
 
 const C = {}, col = c => C[c] ||= new THREE.Color(c), H = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler();
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), pop = t => t <= 0 ? 0 : t >= 0.7 ? 1 : 1 + 2.2 * (t / 0.7 - 1) ** 3 + 1.2 * (t / 0.7 - 1) ** 2; // wächst mit leichtem Überschwung
@@ -15,7 +16,7 @@ export class Spielwelt {
     this.flach = new THREE.Group(); this.marke = new THREE.Group(); this.lose = new THREE.Group(); G.add(this.flach, this.marke, this.lose); const m = welt.mitte; this.tt = new Int32Array(m.length / 2); for (let i = 0; i < m.length; i += 2) this.tt[i / 2] = this.feldvon(m[i], m[i + 1]);
     // Bäume: je Gebiet ein eigener Satz, der beim Gewinnen des Gebiets aus dem Boden wächst
     this.grow = [0, 1, 2, 3, 4].map(() => ({ value: 0 })); this.mehr(); this.gmat = this.grow.map(g => [wachs(THREE.MeshLambertMaterial, g, { vertexColors: true }), wachs(THREE.MeshDepthMaterial, g, { depthPacking: THREE.RGBADepthPacking })]); const R = rng(31), satz = new Map(); this.baum = [];
-    for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) for (let q = 0; q < (welt.klein ? 1 : 2); q++) { const x = (i + 0.5) / k.S + (R() - 0.5) * 0.5, y = (j + 0.5) / k.S + (R() - 0.5) * 0.5, z = R(), v = Math.floor(R() * 3), rot = R() * 6.28, gr = 0.8 + R() * 0.45; if (!k.innen(x, y)) continue; const f = this.feldvon(x, y), w = land.wald0[f]; if (!w && z > 0.03) continue; const nadel = R() < 0.3 + klemme((land.hoch[f] - 300) / 450, 0, 0.6) + (y < 26 && x > 55 ? 0.3 : 0), id = land.gebiet[f] + (nadel ? 'nadel|' : 'laub|') + v; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot, s: (w ? 1.05 : 0.75) * gr * (welt.klein ? 1.25 : 1), f, id, i: satz.get(id).length, da: true }; satz.get(id).push(b); this.baum.push(b); }
+    for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) for (let q = 0; q < (welt.klein ? 1 : 2); q++) { const x = (i + 0.5) / k.S + (R() - 0.5) * 0.5, y = (j + 0.5) / k.S + (R() - 0.5) * 0.5, z = R(), v = Math.floor(R() * 3), rot = R() * 6.28, gr = 0.8 + R() * 0.45; if (!k.innen(x, y)) continue; const f = this.feldvon(x, y), w = land.wald0[f]; if (!w && z > 0.03) continue; const nadel = R() < 0.3 + klemme((land.hoch[f] - 300) / 450, 0, 0.6) + (LAND.kiefern(x, y) ? 0.3 : 0), id = land.gebiet[f] + (nadel ? 'nadel|' : 'laub|') + v; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot, s: (w ? 1.05 : 0.75) * gr * (welt.klein ? 1.25 : 1), f, id, i: satz.get(id).length, da: true }; satz.get(id).push(b); this.baum.push(b); }
     this.satz = new Map(); for (const [id, l] of satz) { const [art, v] = id.slice(1).split('|'), g = +id[0], b = new THREE.InstancedMesh(modell(art, +v), this.gmat[g][0], l.length); b.customDepthMaterial = this.gmat[g][1]; b.castShadow = true; for (const t of l) { t.m = b; this.stellBaum(t); } b.computeBoundingSphere(); G.add(b); this.satz.set(id, b); }
     welt.beweg.forEach(b => welt.szene.remove(b.m)); welt.beweg = []; welt.rauch = [];
   }
@@ -65,8 +66,8 @@ export class Spielwelt {
     if (!w.ruhig) for (const { id, art, l, v, s, hoch = 0.03 } of L) { const b = alt.get(id); alt.delete(id); if (b) { w.beweg.push(b); continue; } let len = 0; for (let i = 0; i + 3 < l.length; i += 2) len += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); const m = new THREE.Mesh(modell(art), this.mat); m.scale.setScalar(1.25); w.szene.add(m); w.beweg.push({ id, m, l, len, v, s: s * len * 2, hoch, wege: false }); }
     for (const b of alt.values()) w.szene.remove(b.m);
   }
-  /** Schiffe auf der Elbe */
-  elbe(arten, v) { const e = this.k.d.fluss.filter(f => f.n === 'Elbe').sort((a, b) => b.l.length - a.l.length)[0]; return arten.map((art, i) => ({ id: art + i, art, l: e.l, v, s: [0.2, 0.45, 0.8][i], hoch: 0.02 })); }
+  /** Schiffe auf dem größten Fluss des Landes */
+  schiffe(arten, v) { const e = this.k.d.fluss.filter(f => f.n === LAND.strom).sort((a, b) => b.l.length - a.l.length)[0]; return arten.map((art, i) => ({ id: art + i, art, l: e.l, v, s: [0.2, 0.45, 0.8][i], hoch: 0.02 })); }
   baumstand(erst) {
     const { d, l, st } = this, nah = new Map(), wege = new Set(); for (const o of d.orte) { const r = this.radius(o) + 0.16, R = Math.ceil(r); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const f = (Math.floor(o.y) + b) * l.W + Math.floor(o.x) + a; if (!nah.has(f)) nah.set(f, []); nah.get(f).push([o.x, o.y, r]); } }
     for (const w of st.wege) if (d.handel.has(w.i)) for (let i = 0; i + 3 < w.l.length; i += 2) { const [a, b, c, e] = [w.l[i], w.l[i + 1], w.l[i + 2], w.l[i + 3]], n = Math.ceil(Math.hypot(c - a, e - b) / 0.12); for (let q = 0; q <= n; q++) wege.add(Math.floor((a + (c - a) * q / n) * 5) + Math.floor((b + (e - b) * q / n) * 5) * 1000); }

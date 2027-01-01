@@ -1,8 +1,6 @@
 // Das Spiel in der Gegenwart: was die gemeinsame Oberfläche über diese Epoche wissen muss
 import * as R from './regeln.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
-import { GEBIETE, KRAFTWERKE, PRODUKT } from './inhalt.js';
+import { AUFTRAEGE, EREIGNISSE, GEBIETE, KRAFTWERKE, PRODUKT } from './inhalt.js';
 import { GegenwartWelt } from './welt.js';
 import { Spiel, h, plus, svg, zahl, zeile } from '../spiel/spiel.js';
 import { Stand } from '../spiel/stand.js';

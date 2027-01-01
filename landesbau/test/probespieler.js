@@ -1,7 +1,7 @@
 // Spielt das Mittelalter nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/mittelalter/regeln.js';
-import { AUFTRAEGE } from '../client/js/mittelalter/auftraege.js';
-import { EREIGNISSE } from '../client/js/mittelalter/ereignisse.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/mittelalter/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/mittelalter/ereignisse.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d, funde } zurück. */
 export function spiele(L, seed, { fleiss = 0.6, jahre = 120, nach } = {}) {

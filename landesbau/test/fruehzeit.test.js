@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte } from '../client/js/karte.js';
 import * as R from '../client/js/fruehzeit/regeln.js';
-import { am } from '../client/js/fruehzeit/kalender.js';
-import { AUFTRAEGE } from '../client/js/fruehzeit/auftraege.js';
-import { EREIGNISSE } from '../client/js/fruehzeit/ereignisse.js';
-import { GEBIETE, START } from '../client/js/fruehzeit/inhalt.js';
-import { ORTSNAMEN } from '../client/js/fruehzeit/namen.js';
+import { am } from '../client/js/laender/sachsen/fruehzeit/kalender.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/fruehzeit/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/fruehzeit/ereignisse.js';
+import { GEBIETE, START } from '../client/js/laender/sachsen/fruehzeit/inhalt.js';
+import { ORTSNAMEN } from '../client/js/laender/sachsen/fruehzeit/namen.js';
 import { spiele } from './probefruehzeit.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), E = lies('epochen.json')[0], K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K, E), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]);
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), E = lies('epochen.json')[0], K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K, E), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]);
 const reich = st => { Object.assign(st.gut, { nahrung: 9e3, holz: 9e3, eisen: 9e3, ware: 9e3 }); st.frei = [...Object.keys(R.ART), 'stadt', 'gebiet', 'kauf']; }, platz = (st, art) => { const d = R.rechne(st, L); return alle.find(f => !R.warumNicht(st, L, d, art, f)); }, ort = (st, k) => st.orte.find(o => o.k === k || o.name === k), baue = (st, art, f = platz(st, art)) => R.handle(st, L, { t: 'bau', art, f });
 
 test('Kalender: Das Spiel beginnt im Frühling 881, feste Ereignisse liegen richtig', () => { assert.equal(R.datum(0), 'Frühling 881'); assert.equal(R.datum(am(906, 5)), 'Frühling 906'); assert.equal(R.datum(am(929, 2)), 'Winter 929'); assert.equal(R.jahrzahl(9), 881); assert.equal(R.jahrzahl(10), 882); assert.equal(E.spiel, '881 bis 929'); });

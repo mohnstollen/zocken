@@ -32,6 +32,6 @@ export class Mittelwelt extends Spielwelt {
   }
   strassen() {
     const { w, d, st } = this, mein = { p: [], c: [] }, hell = { p: [], c: [] }, fremd = { p: [], c: [] }; this.raeum(this.flach); for (const s of st.wege) if (d.handel.has(s.i)) { w.band(mein, s.l, 0.21, 0.018, '#8a6234'); w.band(hell, s.l, 0.12, 0.02, '#ecd49a'); } else w.band(fremd, s.l, 0.1, 0.018, '#a8926a', 3);
-    for (const [o, n] of [[fremd, 3], [mein, 4], [hell, 5]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = d.wege.filter(s => d.handel.get(s.i) > 0).sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, 12); this.fahre([...L.map(s => ({ id: s.i, art: 'ochse', l: s.l, v: 0.35, s: Math.random() })), ...(L.length ? this.elbe(['kahn', 'kahn', 'kahn'], 0.3) : [])]);
+    for (const [o, n] of [[fremd, 3], [mein, 4], [hell, 5]]) if (o.p.length) this.flach.add(w.netz(o, n)); const L = d.wege.filter(s => d.handel.get(s.i) > 0).sort((a, b) => d.handel.get(b.i) - d.handel.get(a.i)).slice(0, 12); this.fahre([...L.map(s => ({ id: s.i, art: 'ochse', l: s.l, v: 0.35, s: Math.random() })), ...(L.length ? this.schiffe(['kahn', 'kahn', 'kahn'], 0.3) : [])]);
   }
 }

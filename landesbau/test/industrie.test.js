@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte } from '../client/js/karte.js';
 import * as R from '../client/js/industrie/regeln.js';
-import { AUFTRAEGE } from '../client/js/industrie/auftraege.js';
-import { EREIGNISSE } from '../client/js/industrie/ereignisse.js';
-import { GEBIETE, KOHLE, SCHAETZUNG } from '../client/js/industrie/inhalt.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/industrie/auftraege.js';
+import { EREIGNISSE } from '../client/js/laender/sachsen/industrie/ereignisse.js';
+import { GEBIETE, KOHLE, SCHAETZUNG } from '../client/js/laender/sachsen/industrie/inhalt.js';
 import { spiele } from './probeindustrie.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = (st, k) => st.orte.find(o => o.k === k);
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = (st, k) => st.orte.find(o => o.k === k);
 const reich = st => { Object.assign(st.gut, { geld: 9e4, kohle: 9e4, eisen: 9e4, ziegel: 9e4 }); st.frei = [...Object.keys(R.ART), 'stadt', 'gebiet', 'kauf']; st.gebiete = [0, 1, 2, 3, 4]; return st; }, platz = (st, art, bei) => { const d = R.rechne(st, L), o = bei && ort(st, bei); return alle.filter(f => !R.warumNicht(st, L, d, art, f) && (!o || R.stadtBei(L, d, art, f) === o))[0]; };
 const weg = (st, a, b) => R.handle(st, L, { t: 'weg', a: ort(st, a).i, b: ort(st, b).i }), monate = (st, n) => { for (let i = 0; i < n; i++) { R.monat(st, L); st.offen = null; } };
 

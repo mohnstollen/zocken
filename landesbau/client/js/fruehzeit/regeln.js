@@ -1,11 +1,7 @@
 // Spielregeln für die Frühzeit: Weiler am Wasser, Burgbezirke, Tausch statt Geld. Ohne Grafik und ohne Browser,
 // damit Tests (und später ein Server für mehrere Leute) dieselben Regeln benutzen können.
 import { feld } from '../karte.js';
-import { FELSEN, GEBIETE, NAMEN, QUELLE, STAEDTE, START } from './inhalt.js';
-import { ORTSNAMEN } from './namen.js';
-import { AB, jahrzahl } from './kalender.js';
-import { AUFTRAEGE } from './auftraege.js';
-import { EREIGNISSE } from './ereignisse.js';
+import { AB, AUFTRAEGE, EREIGNISSE, FELSEN, GEBIETE, NAMEN, ORTSNAMEN, QUELLE, STAEDTE, START, jahrzahl } from './inhalt.js';
 import { Grund, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, zahle, zufall } from '../spiel/kern.js';
 export { AB, jahrzahl, klemme, laenge, reicht };
 

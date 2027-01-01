@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Karte } from '../client/js/karte.js';
 import * as R from '../client/js/gegenwart/regeln.js';
-import { AUFTRAEGE } from '../client/js/gegenwart/auftraege.js';
-import { EREIGNISSE, ZEITTAFEL } from '../client/js/gegenwart/ereignisse.js';
-import { FLUTORTE, GEBIETE, KRAFTWERKE, PLATTE, PRODUKT, TAGEBAUE, WAHRZEICHEN } from '../client/js/gegenwart/inhalt.js';
+import { AUFTRAEGE } from '../client/js/laender/sachsen/gegenwart/auftraege.js';
+import { EREIGNISSE, ZEITTAFEL } from '../client/js/laender/sachsen/gegenwart/ereignisse.js';
+import { FLUTORTE, GEBIETE, KRAFTWERKE, PLATTE, PRODUKT, TAGEBAUE, WAHRZEICHEN } from '../client/js/laender/sachsen/gegenwart/inhalt.js';
 import { spiele } from './probegegenwart.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = R.ort;
+const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/sachsen/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), L = new R.Land(K), neu = () => { const st = R.neu(L, 5); return { st, d: R.rechne(st, L) }; }, alle = [...L.drin.keys()].filter(f => L.drin[f]), ort = R.ort;
 const reich = st => { Object.assign(st.gut, { geld: 9e4, strom: 9e4, wissen: 9e4 }); st.frei = [...Object.keys(R.ART), 'stadt', 'gebiet', 'kauf']; st.gebiete = [0, 1, 2, 3]; return st; }, platz = (st, art, bei) => { const d = R.rechne(st, L), o = bei && ort(st, bei); return alle.filter(f => !R.warumNicht(st, L, d, art, f) && (!o || (/gewerbe|werk|institut/.test(art) ? R.stadtBei(L, d, art, f) === o : L.weit(o.f, f) <= 2.5)))[0]; };
 const baue = (st, art, bei) => R.handle(st, L, { t: 'bau', art, f: platz(st, art, bei) }), weg = (st, a, b) => R.handle(st, L, { t: 'weg', a: ort(st, a).i, b: ort(st, b).i }), je = (st, k) => R.rechne(st, L).je.get(ort(st, k).i), bau = (st, name) => st.bauten.find(b => b.name === name), monate = (st, n) => { for (let i = 0; i < n; i++) { R.monat(st, L); st.offen = null; } };
 
