@@ -3,6 +3,7 @@ import { Karte, einwohner, name, feld } from './karte.js';
 import { Welt } from './welt.js';
 import { bilder } from './bilder.js';
 import { Schilder } from './schilder.js';
+import { Fruehzeit } from './fruehzeit/spiel.js';
 import { Mittelalter } from './mittelalter/spiel.js';
 import { Industriezeit } from './industrie/spiel.js';
 import { DDR } from './ddr/spiel.js';
@@ -17,7 +18,7 @@ const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw 
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
-  partien = Object.fromEntries([[Mittelalter, 1], [Industriezeit, 2], [DDR, 3], [Gegenwart, 4]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
+  partien = Object.fromEntries([[Fruehzeit, 0], [Mittelalter, 1], [Industriezeit, 2], [DDR, 3], [Gegenwart, 4]].map(([S, i]) => [EP[i].id, new S({ welt, karte: K, epoche: EP[i], schilder, ende: m => zurueck(m), neuerStand: () => startknopf() })])); partie = partien.m;
   await new Promise(r => setTimeout(r)); welt.setze(start || EP[1], true); $('laden').remove(); oberflaeche(); requestAnimationFrame(bild); document.body.dataset.bereit = 1; if (start) beginne(start);
   const b = bilder(); for (const i of document.querySelectorAll('#wahl img')) if (b[i.dataset.e]) { i.src = b[i.dataset.e]; i.hidden = false; }
 }
@@ -30,7 +31,7 @@ function schub() {
 
 // ---------- Bedienfelder ----------
 function oberflaeche() {
-  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); setTimeout(() => $('wahl').querySelector('[data-e=m]').scrollIntoView({ inline: 'center', block: 'nearest' }));
+  $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); const zuletzt = Object.values(partien).filter(p => p.stand).sort((a, b) => (b.stand.wann || 0) - (a.stand.wann || 0))[0]?.epoche.id || 'f'; setTimeout(() => $('wahl').querySelector(`[data-e=${zuletzt}]`).scrollIntoView({ inline: 'center', block: 'nearest' }));
   $('zeit').innerHTML = EP.map(e => `<button data-e="${e.id}"><b>${h(e.name)}</b>${h(e.jahr)}</button>`).join('');
   $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
   $('ebenen').innerHTML = [['orte', 'Orte', '<path d="M4 11 12 5l8 6v8H4zM10 19v-5h4v5"/>'], ['wege', 'Wege', '<path d="M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2"/>'], ['gebiete', 'Namen', '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>']].map(([a, t, d]) => `<button data-s="${a}" aria-pressed="true">${icon(d)}${t}</button>`).join('');

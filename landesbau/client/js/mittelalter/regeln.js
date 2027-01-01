@@ -42,14 +42,6 @@ export class Land extends Grund {
     this.alt = this.altwege(epoche); this.stadtnamen = k.orte.filter(o => !o.ep.includes('m') && !o.punkt && o.erst && o.id !== 'freital');
   }
   boden(f) { const g = this.gut[f]; return g >= 1.1 ? 'sehr gut' : g >= 0.85 ? 'gut' : g >= 0.6 ? 'mittel' : 'karg'; }
-  /** Die überlieferten Handelsstraßen, zerlegt in Stücke zwischen je zwei Orten */
-  altwege(epoche) {
-    const o = [], { k } = this, linien = k.d.wege.m; epoche.wege.forEach(([n, ...st], w) => {
-      const l = linien[w].l, m = l.length / 2, nah = (x, y, ab) => { let b = ab, d = 1e9; for (let i = ab; i < m; i++) { const e = Math.hypot(l[i * 2] - x, l[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }; let v = 0;
-      const p = st.map((s, i) => { if (typeof s !== 'string') return { i: i ? m - 1 : 0 }; const q = k.orte.find(o => o.id === s); return { id: s, i: v = i ? nah(q.x, q.y, v) : 0, q }; });
-      for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1], z = l.slice(a.i * 2, b.i * 2 + 2); if (a.q) z.unshift(a.q.x, a.q.y); if (b.q) z.push(b.q.x, b.q.y); o.push({ n, a: a.id, b: b.id, l: z }); }
-    }); return o;
-  }
 }
 
 // ---------- Spielstand ----------

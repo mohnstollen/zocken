@@ -1,7 +1,8 @@
 # Landesbau
 
-Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Vier Epochen sind spielbar: das **Mittelalter** (ab 1200), die **Industriezeit** (ab 1835), die **DDR** (1952 bis 1989) und die **Gegenwart** (ab 1990). Die **Frühzeit** (um 900) kann man bisher ansehen. Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
+Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Fünf Epochen sind spielbar: die **Frühzeit** (881 bis 929), das **Mittelalter** (ab 1200), die **Industriezeit** (ab 1835), die **DDR** (1952 bis 1989) und die **Gegenwart** (ab 1990). Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
 
+- Frühzeit: einen slawischen Stamm führen, Weiler am Wasser gründen, mit Honig und Wachs tauschen, Burgwälle bauen und Verbündete gewinnen. 18 Aufträge führen vom ersten Weiler bis zum Winter 929, in dem die Burg Gana fällt.
 - Mittelalter: Wald roden, Dörfer und Städte gründen, Erz suchen, Handelswege, Burgen, Klöster und Mühlen bauen. 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
 - Industriezeit: Eisenbahnen, Zechen, Webereien und Eisenwerke bauen, Städte mit Gaslicht, Wasser und Strom versorgen. 18 Aufträge führen von der ersten Strecke bis zu zwei Millionen Menschen.
 - DDR: Neubaugebiete, Betriebe, Tagebaue und Kraftwerke bauen und die Menschen zufriedener machen. 19 Aufträge führen vom ersten Neubau bis zum Herbst 1989. Aufstand, Mauerbau und Friedliche Revolution kommen zu ihrem echten Datum.
@@ -32,9 +33,28 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 
 Die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelalter`.
 
+## So wird gespielt
+
+Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+
+## Die Frühzeit spielen
+
+Das Spiel beginnt im Frühling 881 im Land der Daleminzier zwischen Elbe und Mulde. Geld gibt es nicht, bezahlt wird mit Tauschwaren: Honig, Wachs, Felle, Töpfe.
+
+| Frage | Antwort |
+| --- | --- |
+| Wo darf ein Weiler stehen? | Auf freiem Land direkt am Wasser. Wald muss man vorher roden. Im Miriquidi, dem Urwald im Süden, siedelt niemand. |
+| Was ist ein Burgbezirk? | Eine Burg mit drei Orten im Kreis, der Ort an der Burg zählt mit. Gestrichelte Kreise zeigen, wo noch einer fehlt. |
+| Warum ist ein Name rot? | Der Ort hat keinen Burgwall in der Nähe. Er wächst langsamer und wird überfallen. |
+| Was sagt die heilige Quelle? | Jeden März zeigt sie ein Zeichen. Weizen und Hafer bedeuten eine gute Ernte, Blut und Asche einen Überfall im Herbst. |
+| Woher kommen Tauschwaren? | Von Zeidlern im Wald, aus großen Dörfern, von Tauschplätzen und Pfaden zwischen zwei großen Dörfern. |
+| Lohnt es sich, Wald stehen zu lassen? | Ja. Orte am Waldrand holen dort jedes Jahr Holz, und Zeidler brauchen alte Bäume. |
+| Wie gewinnt man Nachbarn? | Genug Burgbezirke aufbauen, dann auf einen Namen mit Vorhängeschloss tippen und Geschenke schicken. |
+| Kann man Gana retten? | Nein. 929 endet wie in Wirklichkeit. Man entscheidet aber, wie viele Menschen in Sicherheit sind, und kann danach weiterspielen. |
+
 ## Das Mittelalter spielen
 
-Auf dem Startbild bei „Mittelalter“ auf **Spielen** tippen. Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+Das Spiel beginnt im Jahr 1200 in der Mark Meißen.
 
 | Frage | Antwort |
 | --- | --- |
@@ -47,7 +67,7 @@ Auf dem Startbild bei „Mittelalter“ auf **Spielen** tippen. Oben stehen die 
 
 ## Die Industriezeit spielen
 
-Das Spiel beginnt im Sommer 1835 mit den Städten und Einwohnerzahlen von damals. Bedient wird es wie das Mittelalter. Für eine Eisenbahn tippt man nacheinander auf zwei Städte, rote Kreise zeigen, welche nah genug sind.
+Das Spiel beginnt im Sommer 1835 mit den Städten und Einwohnerzahlen von damals. Für eine Eisenbahn tippt man nacheinander auf zwei Städte, rote Kreise zeigen, welche nah genug sind.
 
 | Frage | Antwort |
 | --- | --- |
@@ -98,6 +118,7 @@ Der Spielstand liegt im Browser des Geräts. Läuft die Seite als Claude-Artifac
 | Inhalt | Herkunft |
 | --- | --- |
 | Gelände, Grenze, Flüsse, Seen, Straßen, Bahnen, heutiger Wald | © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Daten verändert |
+| Namen und Lage der Orte auf -itz und -tzsch | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
 | Erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
 | Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
 | Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
@@ -106,7 +127,7 @@ Vereinfacht oder geschätzt sind:
 
 - **Wald vor heute:** aus Höhe, Bewuchs und Besiedlung hergeleitet, nicht überliefert.
 - **Alte Wege:** suchen sich den bequemsten Weg über das Gelände zwischen belegten Orten.
-- **Frühzeit:** Aus der Zeit um 900 gibt es kaum Schriftquellen. Der Weg nach Osten und die Lage der Burg Gana sind vermutet.
+- **Frühzeit:** Aus der Zeit um 900 gibt es kaum Schriftquellen. Der Weg nach Osten und die Lage der Burg Gana sind vermutet. Die Burgen im Spiel sind durch Funde oder Berichte bekannt. Die Weiler tragen heutige slawische Ortsnamen aus der Gegend. Ob es den Ort um 900 schon gab, ist meist nicht belegt. Ein Bündnis aller Stämme gab es nie. Die Kämpfe von 906 und 929 und die Flucht des Königs nach Püchau 924 berichten Widukind von Corvey und Thietmar von Merseburg, das Jahr 906 ist unsicher.
 - **Dörfer und Windräder ohne Namen:** frei verteilt.
 - **Bahnen um 1910 und 1980:** aus dem heutigen Netz abgeleitet, stillgelegte Strecken fehlen.
 - **Einwohner:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
@@ -124,9 +145,11 @@ Vereinfacht oder geschätzt sind:
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
 | `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Wegsuche und Aufträge (`kern.js`) |
-| `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
+| `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
 | … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere oder alte Tagebaue |
+| … `kalender.js` | Zeitrechnung für feste Ereignisse, wo es sie gibt |
+| `client/js/fruehzeit/namen.js` | slawische Ortsnamen mit Lage, erzeugt von `werkzeug/namen.js` |
 | … `auftraege.js`, `ereignisse.js` | Aufträge und Ereignisse mit ihren Texten |
 | … `spiel.js`, `welt.js` | Texte, Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |
 
