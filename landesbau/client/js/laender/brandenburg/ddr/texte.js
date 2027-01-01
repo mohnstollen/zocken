@@ -1,0 +1,30 @@
+// Alle Texte und Werte der DDR-Zeit, die nur zu Brandenburg passen. Die Regeln in ddr/ sind für alle Länder gleich.
+import { am } from './kalender.js';
+import { STADTTEILE } from '../berlin.js';
+export const TEXTE = {
+  art: {
+    stahl: { name: 'Stahlwerk', knopf: 'Stahl', kosten: { geld: 120, beton: 60 }, kurz: 'bringt Geld und Stahl für Beton', tipp: 'Tippe auf ein Feld an einem großen Fluss oder Kanal, nicht weit von einer Stadt. Auf den hellen Feldern liegt danach Staub.' },
+    chemie: { name: 'Chemiewerk', knopf: 'Chemie', kosten: { geld: 130, beton: 60 }, kurz: 'viel Ware und Geld, schlechte Luft', tipp: 'Tippe auf ein Feld am Fluss, nicht weit von einer Stadt. Auf den hellen Feldern stinkt es danach.' },
+    talsperre: { name: 'Ferienlager', knopf: 'Ferien', kosten: { geld: 60, beton: 30 }, kurz: 'Baden und Zelten am See', tipp: 'Tippe auf ein Feld an einem See. Der Kreis zeigt, wer hier Urlaub macht.' },
+  },
+  beginn: 'Das Land Brandenburg wird aufgelöst. An seine Stelle treten die Bezirke Potsdam, Frankfurt und Cottbus.',
+  /** So viele Menschen müssen in neuen Wohnungen leben, bevor das nächste Gebiet dazukommt. Ab gross Einwohnern gibt es schon eine Kaufhalle, ab truemmer stehen nach dem Krieg noch Ruinen. mitte: So viele Menschen braucht eine Stadt für ein neues Zentrum. abgaben: So viele Menschen bringen ein Geld im Jahr */
+  gebietab: [20000, 80000, 150000], gross: 100000, mitte: 50000, abgaben: 7000, truemmer: 6000, sperrhoehe: 0, ohne: ['berlin'], schaetzung: { golzow: 1200 },
+  /** So heißen Orte am Anfang */
+  namen: { eisenhuettenstadt: 'Fürstenberg' },
+  /** In dieser Reihenfolge schlägt die Karte neue Gebiete vor; berge: dort gibt es Seen */
+  reihe: [1, 2, 3], berge: [2, 3], ohnesperre: 'Dafür fehlt freies Ufer an einem See. Übernimm ein Gebiet mit mehr Seen.',
+  wasser: { grund: 'Ein Ferienlager gehört an einen See.', nah: 'Zu nah am nächsten Ferienlager.', posten: 'Kulturhäuser und Ferienlager', notiz: 'Ein Ferienlager wird eröffnet.' },
+  /** Die große Stadt in der Mitte: waren kommen im Jahr je Straße dazu. tabu: Grund, warum man dort nicht baut (östlich und westlich der Mauer) */
+  haupt: { ort: 'berlin', waren: 3, posten: 'Einkaufen in Berlin', titel: 'Hauptstadt der DDR und Westberlin', text: 'Hier baust du nicht selbst. Im Osten der Stadt sind die Läden voller als anderswo. Wer eine Fernstraße nach Berlin hat, fährt samstags zum Einkaufen hin.', tabu: ['', 'Das ist Ostberlin, die Hauptstadt der DDR. Hier planen andere.', 'Das ist Westberlin. Es gehört zum Westen.'], teile: STADTTEILE },
+  /** Mitte der Stadt (sonst eine Kirche), neues Zentrum, Wahrzeichen [Ort, Modell, Größe, ab Monat] */
+  bauten: { berlin: 'bertor', potsdam: 'sanssouci', brandenburg: 'havelmark', cottbus: 'spremturm', frankfurt: 'frankmarien', prenzlau: 'prenzmarien', oranienburg: 'oranschloss', rheinsberg: 'rheinsbergschloss', doberlug: 'schlossdob', wilsnack: 'wunderblut', belzig: 'eisenhardt', luebbenau: 'schloss', luebben: 'schloss', finsterwalde: 'schloss', freienwalde: 'schloss', senftenberg: 'festung', ziesar: 'bischofsburg', perleberg: 'roland', koenigswusterhausen: 'funkturm', golzow: 'lpg', buckow: 'brecht', schoenefeld: 'flughafen', seelow: 'mahnmal' },
+  zentrum: { frankfurt: ['oderturm', 1] }, vorn: [['berlin', 'fernsehturm', 1.1, am(1969, 10)], ['eisenhuettenstadt', 'eko', 0.9, 0], ['schwedt', 'erdoel', 0.9, am(1964, 4)], ['lauchhammer', 'biotuerme', 0.8, am(1959, 1)], ['ruedersdorf', 'zement', 0.8, 0], ['eberswalde', 'eberkran', 0.8, am(1954, 1)], ['hennigsdorf', 'eisenwerk', 0.75, 0], ['brandenburg', 'eisenwerk', 0.85, 0], ['schwarzheide', 'chemie', 0.8, 0], ['guben', 'chemie', 0.75, am(1964, 9)], ['premnitz', 'chemie', 0.75, 0], ['wittenberge', 'uhrenturm', 0.9, 0], ['potsdam', 'filmstadt', 0.8, 0]], hinten: [],
+  /** Autobahnen, die erst später fertig werden: Nummer auf der Karte, ab diesem Monat */
+  autobahn: 0, neubahn: { 2: am(1978, 10), 8: am(1982, 11), 10: am(1973, 10), 14: am(1979, 11), 17: am(1978, 10) },
+  werkbild: { talsperre: 'zeltplatz' }, fertig: { talsperre: 'Die Zelte stehen. Der erste Bus hupt schon.' },
+  start: { bild: 'neubau', titel: 'Aus Trümmern und Sand', lage: [14.35, 52.35], nah: 25, film: ['Es ist der Sommer 1952. An der Oder hat der Krieg fast jede Stadt zerstört. Seit knapp drei Jahren gibt es die DDR. Eine einzige Partei bestimmt, frei wählen darf niemand.', 'Du planst den Bezirk Frankfurt. Hier soll im Kiefernwald ein riesiges Stahlwerk wachsen, und daneben eine ganz neue Stadt.'] },
+  text: { zweiter: 'Tippe auf die zweite Stadt.', wegfertig: 'Die Straße ist frei. Die ersten Lastwagen rollen.', gebietknopf: 'Gebiet übernehmen', gebietda: n => `${n}: Hier planst du jetzt auch.`, menschen: 'Menschen in neuen Wohnungen', kauf: 'Kohle, Beton und Waren kannst du jetzt auch zukaufen. Tippe dafür oben auf den Vorrat.', fremd: 'Hier planst du noch nicht' },
+  gut: { geld: 'Geld kommt aus Betrieben, Stahlwerken, Chemiewerken und Abgaben. Mieten bringen nichts ein, sie sind zu billig. Was nicht mehr ins Lager passt, wird verkauft.', kohle: 'Braunkohle kommt aus Tagebauen. Kraftwerke, Betriebe und Öfen verbrennen sie. Reicht sie nicht, bringen ab 1957 Züge welche aus Sachsen, aber das kostet Geld. Ist gar keine da, laufen die Betriebe nur halb.', beton: 'Beton kommt aus Betonwerken. In jeder Platte steckt Stahl, darum hilft auch ein Stahlwerk. Du brauchst Beton für Wohnungen, Straßen und fast alle großen Bauten.', waren: 'Waren kommen aus Betrieben und Chemiewerken und füllen die Läden. Sind die Regale leer, werden die Menschen unzufrieden.' },
+  sieg: (datum, staedte, ew, neubau, doerfer) => ['Die Mauer ist offen', `<p>Es ist der ${datum}. In deinen ${staedte} Städten leben ${ew} Menschen, ${neubau} davon in neuen Wohnungen. Für die Kohle mussten ${doerfer} verschwinden.</p><p class="wissen">Am 3. Oktober 1990 wurde Deutschland wieder ein Land, und Brandenburg gab es auch wieder. Aus Ostberlin und Westberlin wurde eine Stadt. Sie ist heute ein eigenes Bundesland, mitten in Brandenburg.</p><p>Du kannst weiterbauen, so lange du magst.</p>`],
+};

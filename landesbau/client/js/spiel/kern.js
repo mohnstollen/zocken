@@ -1,6 +1,6 @@
 // Gemeinsamer Kern der spielbaren Epochen: Land in Feldern, Wegsuche, Aufträge und Ereignisse.
 // Ohne Grafik und ohne Browser, damit Tests (und später ein Server für mehrere Leute) dieselben Regeln benutzen können.
-import { feld, imSee } from '../karte.js';
+import { feld, imRing, imSee } from '../karte.js';
 import { LAND } from '../land.js';
 
 export const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -51,6 +51,8 @@ export class Grund {
   }
   /** Kanäle je Feld: das Jahr, in dem der erste fertig war */
   kanaljahre() { this.kanal = new Uint16Array(this.W * this.H); for (const f of this.k.d.kanal || []) for (let i = 0; i + 3 < f.l.length; i += 2) { const [a, b, c, d] = f.l.slice(i, i + 4), m = Math.ceil(Math.hypot(c - a, d - b) / 0.15); for (let q = 0; q <= m; q++) { const t = Math.floor(b + (d - b) * q / m) * this.W + Math.floor(a + (c - a) * q / m); if (this.drin[t] && (!this.kanal[t] || f.j < this.kanal[t])) this.kanal[t] = f.j; } } }
+  /** Die große Nachbarstadt mitten im Land: Auf diesen Feldern baut man nicht. tabu[f] ist 1, westlich der Mauer 2 */
+  nachbarland(gebiete) { const { k } = this, paare = l => l && Array.from({ length: l.length / 2 }, (_, i) => [l[i * 2], l[i * 2 + 1]]), ganz = paare(k.d.innen), west = paare(k.mauer()); if (!ganz) return; this.tabu = new Uint8Array(this.W * this.H); for (let f = 0; f < this.tabu.length; f++) { const [x, y] = this.mitte(f); if (this.drin[f] && imRing(ganz, x, y)) this.tabu[f] = west && imRing(west, x, y) ? 2 : 1; } for (const g of gebiete) for (const o of g.orte) if (typeof o === 'string') { const q = k.orte.find(p => p.id === o); this.tabu[this.fest(q.x, q.y)] = 0; } }
   /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
   fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */

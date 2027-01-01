@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { modell } from '../modelle.js';
 import { rng } from '../kit.js';
 import { wachs } from '../welt.js';
+import { feld } from '../karte.js';
 import { LAND } from '../land.js';
 import { sehenswert } from '../sehenswert.js';
 
@@ -29,6 +30,9 @@ export class Spielwelt {
   gewaesserbau() { const { w, k } = this, jahr = this.jahr, n = (k.d.kanal || []).filter(f => f.j <= jahr).length; if (this.nassbau === n || !n && !this.l.seen.length) return; this.nassbau = n; this.raeum(this.blau); const o = { p: [], c: [] }; if (!this.seen) w.seeflaeche(o, this.l.seen); w.kanaele(o, jahr); if (o.p.length) this.blau.add(w.netz(o, 2)); }
   /** Platz am Wasser: am Fluss, am See oder an einem Kanal, den es schon gibt */
   kai(f) { const { l } = this, [x, y] = l.mitte(f); return l.fluss[f] ? this.ufer(x, y) : this.seeufer(f) || (l.kanal?.[f] ? this.ufer(x, y, false, this.k.d.kanal) : [x, y, 0]); }
+  /** Stadtteile der großen Nachbarstadt als [Länge, Breite, Häuser], damit sie so breit ist wie in echt */
+  get teile() { return this.stadtkreise ||= (this.TEILE || []).map(([lon, lat, n]) => [...feld(lon, lat), n, Math.sqrt(n) * 0.19]); }
+  stadtteile(setz, art) { const o = this.d.haupt?.[0]; if (o) this.teile.forEach(([x, y, n], t) => { for (let i = 0; i < n; i++) { const e = Math.sqrt(i + 0.6) * 0.19, a = i * 2.39996 + x; setz(`${o.i}h${1000 * (t + 1) + i}`, i % 4 ? art : 'haus:d', i % 3, x + Math.cos(a) * e, y + Math.sin(a) * e, 0.35 + x, 0.95); } }); }
   /** Was eine Epoche zusätzlich vorbereitet */
   mehr() {}
   /** Feld zu einem Punkt, mit leicht verbogenen Rändern, damit man kein Raster sieht */
@@ -59,7 +63,7 @@ export class Spielwelt {
     for (let i = 0; i < this.tt.length; i++) {
       const f = this.tt[i], z = R(), x = w.mitte[i * 2], y = w.mitte[i * 2 + 1], mein = d.mein(f), wald = d.wald(f);
       if (!mein && !this.l.tabu?.[f]) H.copy(wald ? col(F.papierwald) : col(F.papier[Math.floor(z * 3)])); else if (wald) H.copy(col(F.wald)).lerp(col(F.hoch), klemme((l.hoch[f] - 700) / 900, 0, 0.4)); else if (d.acker.has(f)) H.copy(col(F.acker[(Math.floor(x * 2.2) * 7 + Math.floor(y * 1.5) * 13 + Math.floor(z * 1.3)) % F.acker.length])); else H.copy(col(F.wiese[(Math.floor(x) * 3 + Math.floor(y) * 5 + Math.floor(z * 1.5)) % 3]));
-      H.multiplyScalar(mein ? 0.94 + z * 0.1 : 0.97 + z * 0.05); if (mein) for (const o of dicht) { const e = this.radius(o); if (Math.hypot(o.x - x, o.y - y) < e + 0.2) { H.lerp(col(F.stadt), F.stein); break; } }
+      H.multiplyScalar(mein ? 0.94 + z * 0.1 : 0.97 + z * 0.05); if (mein || this.l.tabu?.[f]) if (dicht.some(o => Math.hypot(o.x - x, o.y - y) < this.radius(o) + 0.2) || this.teile.some(([a, b, , r]) => Math.hypot(a - x, b - y) < r + 0.1)) H.lerp(col(F.stadt), F.stein);
       for (let q = 0; q < 3; q++) b.setXYZ(i * 3 + q, H.r, H.g, H.b);
     }
     b.needsUpdate = true; this.misch = erst ? 1 : 0; w.misch.value = this.misch;
@@ -85,7 +89,7 @@ export class Spielwelt {
   /** Schiffe auf dem größten Fluss des Landes */
   schiffe(arten, v) { const e = this.k.d.fluss.filter(f => f.n === LAND.strom).sort((a, b) => b.l.length - a.l.length)[0]; return arten.map((art, i) => ({ id: art + i, art, l: e.l, v, s: [0.2, 0.45, 0.8][i], hoch: 0.02 })); }
   baumstand(erst) {
-    const { d, l, st } = this, nah = new Map(), wege = new Set(); for (const o of d.knoten || d.orte) { const r = this.radius(o) + 0.16, R = Math.ceil(r); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const f = (Math.floor(o.y) + b) * l.W + Math.floor(o.x) + a; if (!nah.has(f)) nah.set(f, []); nah.get(f).push([o.x, o.y, r]); } }
+    const { d, l, st } = this, nah = new Map(), wege = new Set(); for (const o of d.knoten || d.orte) { const r = this.radius(o) + 0.16, R = Math.ceil(r); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const f = (Math.floor(o.y) + b) * l.W + Math.floor(o.x) + a; if (!nah.has(f)) nah.set(f, []); nah.get(f).push([o.x, o.y, r]); } } for (const [x, y, , q] of this.teile) for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const f = (Math.floor(y) + b) * l.W + Math.floor(x) + a; if (!nah.has(f)) nah.set(f, []); nah.get(f).push([x, y, q + 0.16]); }
     for (const w of st.wege) if (d.handel.has(w.i)) for (let i = 0; i + 3 < w.l.length; i += 2) { const [a, b, c, e] = [w.l[i], w.l[i + 1], w.l[i + 2], w.l[i + 3]], n = Math.ceil(Math.hypot(c - a, e - b) / 0.12); for (let q = 0; q <= n; q++) wege.add(Math.floor((a + (c - a) * q / n) * 5) + Math.floor((b + (e - b) * q / n) * 5) * 1000); }
     const neben = new Map(); for (const q of d.bauten) { const [x, y] = this.platz(q.art, q.f, q); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const f = (Math.floor(y) + b) * l.W + Math.floor(x) + a; if (!neben.has(f)) neben.set(f, []); neben.get(f).push([x, y]); } } for (const b of this.baum) {
       const f = Math.floor(b.y) * l.W + Math.floor(b.x);

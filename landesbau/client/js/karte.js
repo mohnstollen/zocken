@@ -28,7 +28,7 @@ export class Karte {
     const lies = (x, y) => { const i = Math.floor(x * this.S), j = Math.floor(y * this.S); return i < 0 || j < 0 || i >= this.gw || j >= this.gh ? '.' : this.decke[ep][j * this.gw + i]; };
     const g = lies(x + 0.3 * Math.sin(y * 3.1 + x) + 0.16 * Math.sin(y * 7.7), y + 0.3 * Math.sin(x * 2.7 - y) + 0.16 * Math.sin(x * 8.3)); return g === '.' ? lies(x, y) : g; // leicht verbogen, damit Waldränder nicht am Raster kleben
   }
-  innen(x, y) { let o = false; const u = this.umriss; for (let i = 0, j = u.length - 1; i < u.length; j = i++) { const [a, b] = u[i], [c, d] = u[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; }
+  innen(x, y) { return imRing(this.umriss, x, y); }
   seen(ep) { return this.d.see.filter(s => s.j <= ep.stand); }
   /** Die Grenze um Westberlin: der westliche Teil der Stadtgrenze und die Linie mitten durch die Stadt (LAND.mauer), als geschlossene Linie */
   mauer() {
@@ -56,6 +56,8 @@ export function plaetze(o, ep) {
   const da = innen.map(ort); let kirche = [o.x + 0.3, o.y + 0.15], best = -1; if (da.length) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * 0.5236 + 0.5) * 0.72, y = o.y + Math.sin(i * 0.5236 + 0.5) * 0.72, d = Math.min(...da.map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > best + 0.01) { best = d; kirche = [x, y]; } }
   return { kirche, bau: bauten(o, ep).map(b => { const q = art(b), [x, y] = ort(q); return { b, x, y, aussen: aussen(b), dreh: (w(alle.indexOf(q)) * 3) % 6.28 * (aussen(b) ? 1 : 0.06) }; }) };
 }
+/** Liegt ein Punkt in einer Fläche? u: Ecken als Paare */
+export const imRing = (u, x, y) => { let o = false; for (let i = 0, j = u.length - 1; i < u.length; j = i++) { const [a, b] = u[i], [c, d] = u[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; };
 /** Liegt ein Punkt im See? */
 export const imSee = (s, x, y) => { if (Math.hypot(s.x - x, s.y - y) > Math.sqrt(s.a) * 2 + 0.5) return false; const t = s.t; for (let i = 0; i < t.length; i += 6) { const q = (a, b, c, d) => (c - a) * (y - b) - (d - b) * (x - a), u = q(t[i], t[i + 1], t[i + 2], t[i + 3]), v = q(t[i + 2], t[i + 3], t[i + 4], t[i + 5]), w = q(t[i + 4], t[i + 5], t[i], t[i + 1]); if (u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) return true; } return false; };
 export const name = (o, ep) => o.namen?.[ep] || o.name;
