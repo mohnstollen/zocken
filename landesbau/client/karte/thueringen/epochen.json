@@ -13,16 +13,16 @@
   "kurz": "Burgen, Klöster, reiche Städte. Auf der Wartburg singen die Dichter.",
   "text": "Die Landgrafen von Thüringen bauen Burgen und laden Dichter an ihren Hof ein. Mönche roden den Wald. Erfurt wird mit einer blauen Farbe reich, und auf den Handelsstraßen rollen Wagen quer durch Europa.",
   "fakten": ["Die Landgrafen herrschen nur über einen Teil des Landes. Daneben gibt es viele Grafen, Vögte, freie Städte und den Erzbischof von Mainz.", "Erfurt liegt an der Via Regia, die vom Rhein bis nach Schlesien führt.", "Auf der Wartburg sollen um 1207 die besten Sänger um die Wette gesungen haben. Ob es diesen Sängerkrieg wirklich gab, ist unsicher."],
-  "gebiete": [["Landgrafschaft Thüringen", 10.9, 51.13], ["Eichsfeld", 10.25, 51.33], ["Henneberger Land", 10.5, 50.53], ["Schwarzburger Land", 11.12, 50.66], ["Vogtland", 11.95, 50.67], ["Pleißenland", 12.33, 50.96]],
+  "gebiete": [["Landgrafschaft Thüringen", 10.86, 51.18], ["Eichsfeld", 10.25, 51.33], ["Henneberger Land", 10.5, 50.53], ["Schwarzburger Land", 11.12, 50.66], ["Vogtland", 11.95, 50.67], ["Pleißenland", 12.33, 50.96]],
   "nachbarn": {"s": "Franken", "o": "Mark Meißen", "n": "Sachsen", "w": "Hessen"},
   "wege": [["Via Regia", "vacha", "eisenach", "gotha", "erfurt", [11.53, 51.12]], ["Kupferstraße", [11.42, 51.33], "erfurt", "arnstadt", "eisfeld", [10.955, 50.385]], ["Via Imperii", [12.45, 51.08], "altenburg", [12.42, 50.86]]]
  },
  {
-  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "spiel": "1835 bis 1910", "stand": 1910,
+  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "spiel": "1844 bis 1910", "stand": 1910,
   "kurz": "Acht kleine Staaten, Mikroskope, Spielzeug, Eisenbahnen durch den Berg.",
   "text": "Thüringen ist ein Flickenteppich aus acht kleinen Fürstentümern, dazwischen liegt preußisches Land. In Jena schleift man die besten Linsen der Welt, in Sonneberg näht man Puppen, in Suhl baut man Gewehre.",
   "fakten": ["Großherzog, Herzöge und Fürsten: Auf kleinem Raum gibt es acht Staaten mit eigenen Gesetzen und Schlössern.", "Seit 1847 fährt die Thüringer Bahn von Halle über Erfurt bis nach Eisenach.", "1840 entsteht in Blankenburg der erste Kindergarten der Welt."],
-  "gebiete": [["Sachsen-Weimar-Eisenach", 11.25, 50.92], ["Sachsen-Coburg-Gotha", 10.63, 50.93], ["Sachsen-Meiningen", 10.72, 50.43], ["Schwarzburg", 11.05, 50.68], ["Reuß", 11.85, 50.57], ["Sachsen-Altenburg", 12.33, 50.98], ["Preußen", 10.5, 51.3, 1]],
+  "gebiete": [["Sachsen-Weimar-Eisenach", 11.25, 50.92], ["Sachsen-Coburg-Gotha", 10.63, 50.93], ["Sachsen-Meiningen", 10.72, 50.43], ["Schwarzburg", 11.05, 50.68], ["Reuß", 11.85, 50.57], ["Sachsen-Altenburg", 12.42, 51.03], ["Preußen", 10.5, 51.3, 1]],
   "nachbarn": {"s": "Königreich Bayern", "o": "Königreich\nSachsen", "n": "Königreich Preußen", "w": "Provinz\nHessen-Nassau"}
  },
  {
@@ -30,7 +30,7 @@
   "kurz": "Plattenbau, Wartburg, Kali und eine Grenze, über die niemand darf.",
   "text": "Seit 1952 gibt es kein Land Thüringen mehr, nur noch die Bezirke Erfurt, Gera und Suhl. Neue Wohnungen entstehen aus fertigen Betonplatten. Im Westen und Süden trennt ein Zaun das Land von der Bundesrepublik.",
   "fakten": ["Keine andere Gegend der DDR hat eine so lange Grenze zum Westen. 1952 und 1961 müssen Tausende ihre Häuser dort verlassen.", "Bei Ronneburg holt die Wismut Uran aus der Erde. Gesprochen wird darüber nicht.", "Der Kreis Altenburg gehört jetzt zum Bezirk Leipzig."],
-  "gebiete": [["Bezirk Erfurt", 10.72, 51.1], ["Bezirk Gera", 11.68, 50.73], ["Bezirk Suhl", 10.62, 50.52], ["Bezirk Leipzig", 12.35, 50.98]],
+  "gebiete": [["Bezirk Erfurt", 10.72, 51.1], ["Bezirk Gera", 11.68, 50.73], ["Bezirk Suhl", 10.62, 50.52], ["Bezirk Leipzig", 12.43, 51.03]],
   "nachbarn": {"s": "Bayern\n(Bundesrepublik)", "o": "Bezirk\nKarl-Marx-Stadt", "n": "Bezirk Halle", "w": "Hessen\n(Bundesrepublik)"}
  },
  {
@@ -38,7 +38,7 @@
   "kurz": "Grünes Band statt Grenzzaun, Tunnel, Windräder, Batterien.",
   "text": "Seit 1990 gibt es den Freistaat Thüringen wieder. Aus dem Todesstreifen ist ein grünes Band geworden, aus Uranhalden ein Park. Erfurt, Jena und Weimar geht es gut, viele kleinere Orte schrumpfen.",
   "fakten": ["Der Rennsteigtunnel ist mit 7.916 Metern der längste Straßentunnel Deutschlands.", "Seit 2017 fährt der ICE von Berlin nach München durch Erfurt.", "Die frühere Grenze ist auf ganzer Länge ein Naturschutzgebiet. Wo Minen lagen, leben heute seltene Tiere."],
-  "gebiete": [["Thüringer Becken", 10.95, 51.13], ["Thüringer Wald", 10.72, 50.7], ["Eichsfeld", 10.25, 51.35], ["Rhön", 10.12, 50.68], ["Vogtland", 11.95, 50.62], ["Altenburger Land", 12.38, 50.97], ["Saaleland", 11.6, 50.8]],
+  "gebiete": [["Thüringer Becken", 10.95, 51.13], ["Thüringer Wald", 10.72, 50.7], ["Eichsfeld", 10.25, 51.35], ["Rhön", 10.12, 50.68], ["Vogtland", 11.95, 50.62], ["Altenburger Land", 12.43, 51.03], ["Saaleland", 11.6, 50.8]],
   "nachbarn": {"s": "Bayern", "o": "Sachsen", "n": "Sachsen-Anhalt", "w": "Hessen"}
  }
 ]

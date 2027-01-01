@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Karte } from '../client/js/karte.js';
+import { Karte, feld } from '../client/js/karte.js';
 import * as R from '../client/js/fruehzeit/regeln.js';
 import { LAND } from '../client/js/land.js';
 import { AUFTRAEGE, EREIGNISSE, FELSEN, GEBIETE, ORTSNAMEN, START, TEXTE as T, am } from '../client/js/fruehzeit/inhalt.js';
@@ -18,7 +18,7 @@ test('Startorte liegen auf eigenen Feldern, Weiler ohne Wald am Wasser', () => {
   const { st, d } = neu(), F = [...st.orte, ...st.bauten].map(o => o.f); assert.equal(new Set(F).size, F.length); for (const f of F) assert.ok(L.drin[f]); for (const [id] of START.burgen) assert.ok(ort(st, id), id); for (const [n] of START.doerfer) { const o = ort(st, n); assert.ok(!d.wald(o.f), n); assert.ok(L.um(o.f, 2).concat(o.f).some(f => L.fluss[f]), n + ' am Wasser'); }
   for (const o of d.orte) assert.ok(d.je.get(o.i).acker >= 1, o.name); assert.ok(st.orte.filter(o => L.gebiet[o.f] === 0).length >= 8); assert.ok(!st.orte.some(o => L.gebiet[o.f] === 4), 'das Gebirge ist unbewohnt'); assert.ok(!st.orte.some(o => o.k === FELSEN), 'der Platz der Sieger bleibt zu Beginn frei');
 });
-test('Der heilige Ort liegt im eigenen Land', () => { const { st } = neu(), q = st.bauten.find(b => b.art === 'quelle'); assert.equal(L.gebiet[q.f], 0); assert.ok(R.handle(st, L, { t: 'abriss', i: q.i }).fehler); });
+test('Der heilige Ort liegt im eigenen Land', () => { const { st } = neu(), q = st.bauten.find(b => b.art === 'quelle'); assert.equal(L.gebiet[q.f], 0); assert.ok(R.handle(st, L, { t: 'abriss', i: q.i }).fehler); const [x, y] = feld(...P.quelle), [a, b] = L.mitte(q.f); assert.ok(Math.hypot(a - x, b - y) < 2.5); });
 test('Zu Beginn wächst das Land und niemand hungert', () => { const { st, d } = neu(); assert.ok(d.jahr.nahrung > 30 && d.jahr.holz > 10 && d.jahr.ware > 5); for (let i = 0; i < 36; i++) { R.monat(st, L); st.offen = null; } const e = R.rechne(st, L); assert.ok(e.ew > d.ew); assert.ok(st.gut.nahrung > 0); });
 test('Der vermutete alte Weg verbindet die bekannten Orte', () => { const { st, d } = neu(); assert.deepEqual([...new Set(st.wege.map(w => w.n))], [E.wege[0][0]]); assert.ok(d.je.get(ort(st, T.ende.sitz).i).wege > 0); assert.equal(d.je.get(ort(st, P.abseits).i).wege, 0); for (const w of st.wege) for (const i of [w.a, w.b]) assert.ok(!i || st.orte.some(o => o.i === i && o.k)); });
 test('Weiler brauchen freies Land am Wasser', () => {
