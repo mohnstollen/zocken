@@ -1,6 +1,7 @@
 // Kleine Bilder für die Epochenkarten auf dem Startbild, aus den Modellen der Landkarte
 import * as THREE from 'three';
 import { Kit } from './kit.js';
+import { LAND } from './land.js';
 import { modell } from './modelle.js';
 
 const W = '#58acd2', EPOCHEN = {
@@ -51,6 +52,18 @@ const WERK = { f: {
   flut: { hoch: 1, gras: '#8fa069', extra: k => { k.box(0, 0, 0, 1.8, 0.1, 1.5, '#7f9da3', '#86a9b0'); for (let i = 0; i < 16; i++) k.box((k.R() - 0.5) * 1.5, 0.1, (k.R() - 0.5) * 1.3, 0.16, 0.004, 0.016, '#a9c6ca'); }, l: [['hausboot', 0, 0, -0.02, 0.1, 1.05]], wald: 5 }, fest: { hoch: 1, gras: '#8f8d88', extra: k => { k.box(0, 0, 0, 1.8, 0.012, 1.5, '#a5a39d'); for (let i = 0; i < 46; i++) { const x = (k.R() - 0.5) * 1.65, z = 0.12 + k.R() * 0.58; k.box(x, 0.012, z, 0.06, 0.1, 0.05, ['#c9402f', '#e0a030', '#2f6fb0', '#2f8f6a', '#8a5a9a'][i % 5]); k.ball(x, 0.15, z, 0.03, '#ecc9a5'); } for (const [x, c] of [[-0.75, '#e0a030'], [0.75, '#2f8f6a']]) { k.box(x, 0, -0.1, 0.02, 0.8, 0.02, '#e9e9e4'); k.box(x + 0.09, 0.38, -0.1, 0.16, 0.4, 0.01, c); } }, l: [['marx', 0, 0, -0.28, 0.1, 1.9]], wald: 0 },
   wolf: { gras: '#9aa764', extra: () => {}, l: [['wolf', 0, -0.1, 0.15, -0.35, 1.05], ['wolf', 0, 0.5, 0.42, -0.6, 0.45], ['wolf', 0, 0.2, 0.55, 0.2, 0.42]], wald: 9, gross: 1.3 }, film: { hoch: 1, gras: '#b9b8a0', extra: k => k.box(0, 0, 0.25, 1.8, 0.012, 0.9, '#cfc8b4'), l: [['haus:j', 0, -0.55, -0.4, 0, 1.6], ['haus:j', 1, 0, -0.42, 0, 1.6], ['haus:j', 2, 0.55, -0.4, 0, 1.6], ['kamera', 0, 0.3, 0.38, 2.7, 0.75]], wald: 0 }, dorf: { gras: '#a3b84e', extra: acker, l: [['kirche', 0, 0.15, -0.35, 0.2, 1.3], ['haus:g', 0, -0.5, -0.1, 0.2, 1.7], ['haus:g', 0, 0.6, 0.02, -0.3, 1.7]], wald: 4 },
 } };
+const schnee = k => k.box(0.1, 0, 0.3, 1.6, 0.012, 0.8, '#eef4f6');
+/** Bilder, die nur Thüringen braucht */
+if (LAND.id === 'thueringen') {
+  Object.assign(WERK.f, { koppel: { hoch: 1, gras: FG, extra: () => {}, l: [['koppel', 0, 0, 0.02, 0.1, 1.9]], wald: 4, frei: 0.78 }, moor: { hoch: 1, gras: '#8a9a4e', extra: () => {}, l: [['moor', 0, 0, 0.02, 0.1, 1.8]], wald: 3, frei: 0.76 } });
+  Object.assign(WERK.m, { waid: { hoch: 1, gras: G, extra: () => {}, l: [['waid', 0, 0, 0, 0.1, 2.1]], wald: 3, frei: 0.8 }, wartburg: { hoch: 1, gras: '#8fa457', extra: () => {}, l: [['wartburg', 0, 0, -0.05, 0.15, 1.45]], wald: 9, frei: 0.6 } });
+  Object.assign(WERK.i, { porzellan: { hoch: 1, gras: I, extra: () => {}, l: [['porzellan', 0, 0, 0, 0.1, 1.9]], wald: 3, frei: 0.75 }, tunnel: { hoch: 1, gras: '#8fae54', extra: () => {}, l: [['portal', 0, 0, -0.1, 0.35, 1.7]], wald: 7, frei: 0.72 }, kyffhaeuser: { hoch: 1, gras: '#8fa457', extra: () => {}, l: [['kyffhaeuser', 0, 0, 0.05, 0.3, 1.42]], wald: 7, frei: 0.6 } });
+  const wartburgauto = { gras: '#aeb068', extra: k => k.box(0, 0, 0.14, 1.8, 0.012, 0.62, '#a9a69a'), l: [['wartburgauto', 0, 0.02, 0.14, 1.25, 8.6]], wald: 5, frei: 0.5 }, schanze = { hoch: 1, gras: '#dfe8ea', extra: schnee, l: [['schanze', 0, -0.05, 0.05, -0.15, 1.4]], wald: 8, frei: 0.62 }, grenze = { hoch: 1, gras: '#a8a866', extra: () => {}, l: [['grenze', 0, 0, 0, 0.35, 1.5]], wald: 5, frei: 0.68 };
+  Object.assign(WERK.d, { wartburgauto, schanze, grenze, kegel: { hoch: 1, gras: '#a8a46a', extra: () => {}, l: [['kegel', 0, 0, 0, 0.1, 1.6]], wald: 4, frei: 0.66 }, kali: { hoch: 1, gras: '#a8a866', extra: k => k.box(0, 0, 0.58, 1.8, 0.012, 0.3, '#b1ab98'), l: [['kali', 0, 0, -0.05, 0.1, 1.9]], wald: 2, frei: 0.78 } });
+  Object.assign(WERK.g, { wartburgauto, schanze, park: { gras: '#a3b85e', extra: () => {}, l: [['park', 0, 0, 0, 0.1, 1.15]], wald: 2, frei: 0.7 } }); WERK.g.fest.l = [['erfurtdom', 0, 0, -0.32, 0.1, 1.15]];
+  EPOCHEN.m.l[0] = ['wartburg', 0, -0.32, -0.38, 0.35, 1.05]; EPOCHEN.i.l[1] = ['porzellan', 0, 0.48, -0.42, 0.2, 1.1]; EPOCHEN.d.l[3] = ['wartburgauto', 0, 0.35, 0.47, 1.57, 1.2]; EPOCHEN.g.l.splice(0, 2, ['jentower', 0, 0.5, 0.02, 0.3, 1], ['erfurtdom', 0, 0.02, -0.25, 0.2, 0.85]);
+}
+export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);
 /** Bild eines einzelnen Bauwerks, auf die Platte eingepasst; einmal gezeichnet, dann gemerkt */
 const einzeln = {};
@@ -68,7 +81,7 @@ export function bilder(S = EPOCHEN, B = 480, HO = 340) {
     const s = S[id], sz = new THREE.Scene(), k = new Kit(7), sun = new THREE.DirectionalLight('#fff0d2', 2.6); sz.add(new THREE.HemisphereLight('#f4f8ff', '#cbb893', 1.9), sun); sun.position.set(-4, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.1, far: 14 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.01;
     const q = s.hoch ? 1.19 : 1; Object.assign(cam, { left: -1.24 * q, right: 1.24 * q, top: 0.94 + 1.76 * (q - 1), bottom: -0.82 }); cam.updateProjectionMatrix(); k.box(0, -0.05, 0, 1.8, 0.05, 1.5, '#7fa544', s.gras); k.box(0, -0.26, 0, 1.78, 0.21, 1.48, '#94694a'); s.extra(k); const add = (g, x, z, rot, gr, y = 0.01) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = rot; m.scale.setScalar(gr); m.castShadow = m.receiveShadow = true; sz.add(m); };
     add(k.geometry(), 0, 0, 0, 1, 0); for (const [a, v, x, z, rot = 0, gr = 1, y] of s.l) add(modell(a, v), x, z, rot, gr, y); if (id === 'g') for (const [x, z] of [[-0.62, -0.5], [-0.3, -0.62]]) add(modell('fluegel'), x + 0.01, z + 0.02, 0.3, 1.5, 0.48);
-    for (let i = 0, n = 0; n < (s.wald || 0) && i < 600; i++) { const x = (k.R() - 0.5) * 1.7, z = (k.R() - 0.5) * 1.4; if (s.l.some(q => Math.hypot(q[2] - x, q[3] - z) < (id === 'f' ? 0.46 : S !== EPOCHEN ? 0.36 : 0.3)) || z > 0.38 && id !== 'f' && id !== 'g' || id === 'g' && Math.hypot(x + 0.38, z - 0.38) < 0.44 || id === 'f' && Math.abs(x - 0.62) < 0.19) continue; n++; add(modell(k.R() < 0.45 ? 'nadel' : 'laub', Math.floor(k.R() * 3)), x, z, k.R() * 6, (1.15 + k.R() * 0.4) * (s.gross || 1)); }
+    for (let i = 0, n = 0; n < (s.wald || 0) && i < 600; i++) { const x = (k.R() - 0.5) * 1.7, z = (k.R() - 0.5) * 1.4; if (s.l.some(q => Math.hypot(q[2] - x, q[3] - z) < (id === 'f' ? 0.46 : S !== EPOCHEN ? s.frei || 0.36 : 0.3)) || z > 0.38 && id !== 'f' && id !== 'g' || id === 'g' && Math.hypot(x + 0.38, z - 0.38) < 0.44 || id === 'f' && Math.abs(x - 0.62) < 0.19) continue; n++; add(modell(k.R() < 0.45 ? 'nadel' : 'laub', Math.floor(k.R() * 3)), x, z, k.R() * 6, (1.15 + k.R() * 0.4) * (s.gross || 1)); }
     r.render(sz, cam); o[id] = ablesen(r.getContext(), B, HO); sun.shadow.map?.dispose();
   }
   r.dispose(); r.forceContextLoss?.(); return o;

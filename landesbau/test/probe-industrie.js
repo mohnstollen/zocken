@@ -1,10 +1,9 @@
 // Spielt die Industriezeit nach einfachen Regeln durch: Damit prüfen die Tests, ob alle Aufträge zu schaffen sind.
 import * as R from '../client/js/industrie/regeln.js';
-import { AUFTRAEGE } from '../client/js/industrie/auftraege.js';
-import { EREIGNISSE } from '../client/js/industrie/ereignisse.js';
+import { AUFTRAEGE, EREIGNISSE, TEXTE as T } from '../client/js/industrie/inhalt.js';
 
 /** fleiss: Handlungen je Monat. Gibt { st, d } zurück. */
-export function spiele(L, seed, { fleiss = 0.6, jahre = 120, nach } = {}) {
+export function spiele(L, seed, { fleiss = 0.6, jahre = 120, strecke: S, nach } = {}) {
   const st = R.neu(L, seed), alle = [...L.drin.keys()].filter(f => L.drin[f]), plaene = new Map(); let d = R.rechne(st, L), kraft = 0;
   const tu = h => { const klein = h.t === 'wahl' || h.t === 'kauf'; if (kraft < 1 && !klein) return { fehler: 'Zeit' }; const r = R.handle(st, L, h); if (!r.fehler && h.t !== 'wahl') kraft -= h.t === 'kauf' ? 0.2 : 1; d = R.rechne(st, L); return r; };
   const zahl = art => st.bauten.filter(b => b.art === art).length, ort = k => st.orte.find(o => o.k === k), auftrag = () => AUFTRAEGE[st.auftrag], weit = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -18,14 +17,14 @@ export function spiele(L, seed, { fleiss = 0.6, jahre = 120, nach } = {}) {
   for (let m = 0; m < 12 * jahre && !st.sieg; m++) {
     R.monat(st, L); d = R.rechne(st, L); nach?.(st, d); if (st.offen) { const w = EREIGNISSE.find(e => e.id === st.offen.id).wahl(st.offen); tu({ t: 'wahl', w: w.findIndex(x => !x.kosten || R.reicht(st, x.kosten)) }); }
     kraft = Math.min(3, kraft + fleiss); const a = auftrag(); if (kraft < 1 || !a) continue; let spar = 0;
-    if (a.titel === 'Die erste Strecke') strecke(ort('leipzig'), ort('wurzen')); else if (a.titel === 'Von Leipzig nach Dresden') { const w = ['wurzen', 'oschatz', 'riesa', 'meissen', 'dresden']; for (let i = 0; i < 4; i++) if (!R.verbunden(st, d, w[i], w[i + 1])) { strecke(ort(w[i]), ort(w[i + 1])); break; } }
-    else if (a.titel === 'Die größte Ziegelbrücke' && st.gebiete.includes(2)) { spar = 60; strecke(ort('reichenbach'), ort('plauen')); }
+    if (a.titel === 'Die erste Strecke') strecke(ort(S[0]), ort(S[1])); else if (a.hin[0] === 'spitze') { const w = S.slice(1); for (let i = 0; i + 1 < w.length; i++) if (!R.verbunden(st, d, w[i], w[i + 1])) { strecke(ort(w[i]), ort(w[i + 1])); break; } }
+    else if (a.hin[0] === 'sonder' && st.gebiete.includes(2)) { spar = 60; strecke(...T.sonder.paar.split(',').map(ort)); }
     if (a.werkzeug && !['weg', 'zeche'].includes(a.werkzeug)) { const k = R.kosten(st, a.werkzeug); spar = k.geld; setz(a.werkzeug, a.werkzeug === 'garten' || a.werkzeug === 'talsperre' ? f => d.orte.filter(o => L.weit(o.f, f) <= R.reichweite(a.werkzeug)).reduce((s, o) => s + o.ew, 0) : a.werkzeug === 'ewerk' ? f => d.orte.filter(o => L.weit(o.f, f) <= 6).reduce((s, o) => s + o.ew, 0) : stadt(a.werkzeug)); }
     const p = R.gebietpreis(st), g = [1, 2, 3, 4].find(g => !st.gebiete.includes(g)); if (p && g && st.frei.includes('gebiet') && d.ew >= p.ew) { spar = Math.max(spar, p.geld); tu({ t: 'gebiet', g }); }
     if (d.jahr.kohle < 4 && st.frei.includes('zeche')) setz('zeche', stadt('zeche')); if (d.jahr.ziegel < 14 + zahl('eisenwerk') * 6) setz('ziegelei', stadt('ziegelei'), spar); if (st.frei.includes('eisenwerk') && d.jahr.eisen < 14) setz('eisenwerk', stadt('eisenwerk'), spar);
     if (st.frei.includes('stadt')) for (const o of [...d.orte].sort((p, q) => q.st - p.st || q.ew - p.ew)) { const x = R.ausbau(st, L, d, o); if (x && !x.grund && hole(x.kosten, a.bild === 'stadt' || a.bild === 'tram' ? 0 : spar)) { tu({ t: 'ausbau', i: o.i }); break; } }
     for (const art of ['garten', 'talsperre']) if (st.frei.includes(art)) setz(art, f => d.orte.filter(o => o.ew > 25000 && !d.je.get(o.i).sauber && L.weit(o.f, f) <= R.reichweite(art)).length, spar, 0); if (st.frei.includes('ewerk')) setz('ewerk', f => d.orte.filter(o => !d.je.get(o.i).strom && L.weit(o.f, f) <= 6).reduce((s, o) => s + d.je.get(o.i).fabriken + o.st, 0), spar, 5);
-    if (st.auftrag > 2) naechste(spar + 20); if (st.frei.includes('maschinen') && d.jahr.kohle > -20) setz('maschinen', f => stadt('maschinen')(f), spar + 30); if (st.auftrag > 0) setz('weberei', f => stadt('weberei')(f), spar + 40);
+    if (st.auftrag > 2) naechste(spar + 20); if (st.frei.includes('porzellan') && zahl('porzellan') * 2 < zahl('weberei')) setz('porzellan', stadt('porzellan'), spar + 40); if (st.frei.includes('maschinen') && d.jahr.kohle > -20) setz('maschinen', f => stadt('maschinen')(f), spar + 30); if (st.auftrag > 0) setz('weberei', f => stadt('weberei')(f), spar + 40);
   }
   return { st, d };
 }

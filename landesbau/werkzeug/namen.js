@@ -1,11 +1,14 @@
-// Schreibt client/js/fruehzeit/namen.js: Orte in Sachsen mit slawischem Namen (Endung -itz oder -tzsch) und ihrer Lage.
+// Schreibt client/js/laender/<Land>/fruehzeit/namen.js: heutige Orte mit einem Namen, der schon in die Frühzeit passt, und ihre Lage.
 // Quelle: Geographische Namen 1:250 000 (GN250) des BKG, https://gdz.bkg.bund.de, Datei gn250.utm32s.csv.zip
-// Aufruf: node werkzeug/namen.js pfad/zu/GN250.csv
+// Aufruf: LANDESBAU=thueringen node werkzeug/namen.js pfad/zu/GN250.csv
 import fs from 'node:fs';
 import readline from 'node:readline';
 import { Karte, feld } from '../client/js/karte.js';
+import { LAND } from '../client/js/land.js';
 
-const lies = f => JSON.parse(fs.readFileSync(new URL('../client/karte/' + f, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json'));
+/** Sachsen: slawische Namen auf -itz und -tzsch. Thüringen: alte Namen auf -leben, -stedt, -ungen, -ingen und -mar */
+const ART = { sachsen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(itz|tzsch)$/, 'slawischem Namen'], thueringen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(leben|stedt|städt|ungen|ingen|mar)$/, 'sehr altem Namen'] }[LAND.id];
+const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${LAND.id}/${f}`, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json'));
 /** UTM Zone 32 → Länge/Breite */
 function lage(E, N) {
   const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2), m = N / k0 / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256)), e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
@@ -14,8 +17,8 @@ function lage(E, N) {
 }
 const da = new Map(), rl = readline.createInterface({ input: fs.createReadStream(process.argv[2]) }); let kopf = null;
 for await (const z of rl) {
-  const c = z.split(';'); if (!kopf) { kopf = Object.fromEntries(c.map((k, i) => [k.replace(/^\uFEFF/, ''), i])); continue; } const g = k => c[kopf[k]]; if (g('BUNDESLAND') !== 'Sachsen' || g('OBA') !== 'AX_Ortslage') continue;
-  const n = g('NAME'); if (!/^[A-ZÄÖÜ][a-zäöüß]{2,10}(itz|tzsch)$/.test(n) || /^(Klein|Groß|Neu|Alt|Ober|Nieder|Unter|Hohen|Kirch|Wendisch|Deutsch|Moritz)/.test(n)) continue; const [x, y] = feld(...lage(+g('RECHTS'), +g('HOCH'))); if (K.innen(x, y) && !da.has(n)) da.set(n, `${n} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  const c = z.split(';'); if (!kopf) { kopf = Object.fromEntries(c.map((k, i) => [k.replace(/^\uFEFF/, ''), i])); continue; } const g = k => c[kopf[k]]; if (g('BUNDESLAND') !== LAND.name || g('OBA') !== 'AX_Ortslage') continue;
+  const n = g('NAME'); if (!ART[0].test(n) || /^(Klein|Groß|Neu|Alt|Ober|Nieder|Unter|Hohen|Kirch|Wendisch|Deutsch|Moritz)/.test(n)) continue; const [x, y] = feld(...lage(+g('RECHTS'), +g('HOCH'))); if (K.innen(x, y) && !da.has(n)) da.set(n, `${n} ${x.toFixed(1)} ${y.toFixed(1)}`);
 }
 const l = [...da.values()].sort((a, b) => a.localeCompare(b, 'de')), zeilen = []; for (let i = 0; i < l.length; i += 12) zeilen.push('  ' + l.slice(i, i + 12).join(';'));
-fs.writeFileSync(new URL('../client/js/fruehzeit/namen.js', import.meta.url), `// Heutige Orte mit slawischem Namen: Name, x, y (Felder der Karte). Erzeugt mit werkzeug/namen.js aus GN250, © GeoBasis-DE / BKG (2026), dl-de/by-2-0.\nexport const ORTSNAMEN = \`\n${zeilen.join(';\n')}\n\`.trim().split(/;\\s*/).map(z => { const [n, x, y] = z.split(' '); return { name: n, x: +x, y: +y }; });\n`); console.log(l.length, 'Namen');
+fs.writeFileSync(new URL(`../client/js/laender/${LAND.id}/fruehzeit/namen.js`, import.meta.url), `// Heutige Orte mit ${ART[1]}: Name, x, y (Felder der Karte). Erzeugt mit werkzeug/namen.js aus GN250, © GeoBasis-DE / BKG (2026), dl-de/by-2-0.\nexport const ORTSNAMEN = \`\n${zeilen.join(';\n')}\n\`.trim().split(/;\\s*/).map(z => { const [n, x, y] = z.split(' '); return { name: n, x: +x, y: +y }; });\n`); console.log(l.length, 'Namen');

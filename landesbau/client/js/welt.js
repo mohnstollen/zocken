@@ -1,5 +1,6 @@
 // Die sichtbare Landkarte: Gelände, Gewässer, Wege, Orte, Bewegung und Kamera
 import * as THREE from 'three';
+import { LAND } from './land.js';
 import { Kit, mix, rng } from './kit.js';
 import { modell } from './modelle.js';
 import { groesse, plaetze, feld } from './karte.js';
@@ -47,8 +48,8 @@ export class Welt {
     const rand = new THREE.Mesh(kit.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); rand.castShadow = true; this.fest.add(rand);
     const t = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.2 })); t.position.y = -BODEN - 0.02; t.receiveShadow = true; this.fest.add(t);
   }
-  /** Höhe der Fahrbahn: das Gelände oder, wo eine große Brücke steht (steg: Mitte x/y, Richtung u/v, halbe Länge l, Höhe h), deren Oberkante */
-  bahnhoehe(x, y) { const g = this.k.hoehe(x, y), s = this.steg; if (!s) return g; const a = Math.abs((x - s.x) * s.u + (y - s.y) * s.v), q = Math.abs((x - s.x) * s.v - (y - s.y) * s.u), t = (s.l + 0.7 - a) / 0.7; return q > 0.4 || t <= 0 ? g : Math.max(g, g + (s.h - g) * Math.min(1, t)); }
+  /** Höhe der Fahrbahn: das Gelände oder, wo eine große Brücke steht (steg: Mitte x/y, Richtung u/v, halbe Länge l, Höhe h), deren Oberkante. In einem Tunnel (tunnel: Höhe der beiden Eingänge) geht es unter dem Berg hindurch. */
+  bahnhoehe(x, y) { const g = this.k.hoehe(x, y), s = this.steg; if (!s) return g; const e = (x - s.x) * s.u + (y - s.y) * s.v, a = Math.abs(e), q = Math.abs((x - s.x) * s.v - (y - s.y) * s.u); if (s.tunnel) return q > 0.4 || a >= s.l ? g : Math.min(g, s.tunnel[0] + (s.tunnel[1] - s.tunnel[0]) * (e / s.l + 1) / 2) - 0.3 * Math.min(1, (s.l - a) / 0.35); const t = (s.l + 0.7 - a) / 0.7; return q > 0.4 || t <= 0 ? g : Math.max(g, g + (s.h - g) * Math.min(1, t)); }
   /** Band entlang einer Linie, das genau auf dem Gelände liegt */
   band(o, l, b, dy, farbe, strich) {
     const p = []; for (let i = 0; i + 3 < l.length; i += 2) { const [a, c, d, e] = l.slice(i, i + 4), L = Math.hypot(d - a, e - c), n = Math.max(1, Math.ceil(L / 0.16)); for (let q = 0; q < n; q++) p.push([a + (d - a) * q / n, c + (e - c) * q / n]); } p.push([l[l.length - 2], l[l.length - 1]]);
@@ -96,7 +97,7 @@ export class Welt {
     // Namenlose Dörfer und Windräder
     const zahl = { f: 60, m: 150, i: 300, d: 270, g: 270 }[id], doerfer = []; for (let i = 0, n = 0; n < zahl && i < 6000; i++) { const x = R() * k.W, y = R() * k.H; if (k.grund(id, x, y) !== 'f' || !k.innen(x, y) || !k.innen(x + 0.4, y) || !k.innen(x, y + 0.4) || !k.innen(x - 0.4, y) || !k.innen(x, y - 0.4) || naechst(x, y, 0.65) || nass(x, y) || doerfer.some(d => Math.hypot(d[0] - x, d[1] - y) < 1.1)) continue; n++; doerfer.push([x, y]); if (id === 'g' && n % 4 === 0 && k.meter(x, y) > 110) { for (let q = 0; q < 3; q++) { const a = x + (q - 1) * 0.42, b = y + (q % 2) * 0.3; if (k.innen(a, b)) { setz('wind', 0, a, b, 0.7); this.neueFluegel ||= []; this.neueFluegel.push([a, Y(a, b) + 0.585, b]); } } continue; } const m = 2 + Math.floor(R() * 3); for (let q = 0; q < m; q++) { const a = q / m * 6.28 + R(), e = 0.16 + R() * 0.06; setz('haus:' + id, id === 'i' ? 2 : id === 'd' ? 1 : id === 'g' ? 0 : q % 2, x + Math.cos(a) * e, y + Math.sin(a) * e, a, 0.78); } if (id !== 'f' && n % 3 === 0) setz('kirche', 0, x, y, 0.2, 0.62); }
     // Wald
-    const lichte = this.orte.filter(p => p.r); for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) { const x0 = (i + 0.5) / k.S, y0 = (j + 0.5) / k.S, g = k.decke[id][j * k.gw + i]; for (let q = 0, n = g === '.' ? 0 : this.klein ? 1 : 2; q < n; q++) { const x = x0 + (R() - 0.5) * 0.5, y = y0 + (R() - 0.5) * 0.5, g = k.grund(id, x, y); if (g !== 'w' && (g !== 'f' || R() > 0.06)) continue; if (!k.innen(x, y) || lichte.some(p => Math.abs(p.x - x) < p.r + 0.2 && Math.hypot(p.x - x, p.y - y) < p.r + 0.18) || nass(x, y)) continue; const nadel = g === 'w' && R() < (id === 'f' || id === 'm' ? 0.25 : 0.55) + klemme((k.meter(x, y) - 350) / 500, 0, 0.5) + (y < 26 && x > 55 ? 0.3 : 0); setz(nadel ? 'nadel' : 'laub', Math.floor(R() * 3), x, y, R() * 6.28, (g === 'w' ? 1.05 : 0.75) * (0.8 + R() * 0.45) * (this.klein ? 1.25 : 1)); } }
+    const lichte = this.orte.filter(p => p.r); for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) { const x0 = (i + 0.5) / k.S, y0 = (j + 0.5) / k.S, g = k.decke[id][j * k.gw + i]; for (let q = 0, n = g === '.' ? 0 : this.klein ? 1 : 2; q < n; q++) { const x = x0 + (R() - 0.5) * 0.5, y = y0 + (R() - 0.5) * 0.5, g = k.grund(id, x, y); if (g !== 'w' && (g !== 'f' || R() > 0.06)) continue; if (!k.innen(x, y) || lichte.some(p => Math.abs(p.x - x) < p.r + 0.2 && Math.hypot(p.x - x, p.y - y) < p.r + 0.18) || nass(x, y)) continue; const nadel = g === 'w' && R() < (id === 'f' || id === 'm' ? 0.25 : 0.55) + klemme((k.meter(x, y) - 350) / 500, 0, 0.5) + (LAND.kiefern(x, y) ? 0.3 : 0); setz(nadel ? 'nadel' : 'laub', Math.floor(R() * 3), x, y, R() * 6.28, (g === 'w' ? 1.05 : 0.75) * (0.8 + R() * 0.45) * (this.klein ? 1.25 : 1)); } }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), Sc = new THREE.Vector3(), meshes = [];
     for (const [q, l] of inst) { const [art, v] = q.split('|'), m = new THREE.InstancedMesh(modell(art, +v), mat, l.length); l.forEach(([x, h, y, rot, s], i) => m.setMatrixAt(i, M.compose(A.set(x - this.cx, h, y - this.cz), Q.setFromAxisAngle(U, rot), Sc.set(s, s, s)))); m.customDepthMaterial = tief; m.castShadow = true; m.receiveShadow = !/laub|nadel/.test(art); m.frustumCulled = false; G.add(m); meshes.push(m); }
     if (this.neueFluegel) { this.fluegel = this.neueFluegel; this.neueFluegel = null; const f = G.fluegel = new THREE.InstancedMesh(modell('fluegel'), mat, this.fluegel.length); f.customDepthMaterial = tief; f.frustumCulled = false; G.add(f); } else this.fluegel = null;
@@ -110,9 +111,9 @@ export class Welt {
   // ---------- Bewegung ----------
   fahren(id) {
     for (const b of this.beweg) this.szene.remove(b.m); this.beweg = []; if (this.ruhig) return; const { d } = this.k, lang = l => { let s = 0; for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, top = (L, n) => L.map(l => [lang(l), l]).filter(l => l[0] > 4).sort((a, b) => b[0] - a[0]).slice(0, n);
-    const elbe = top(d.fluss.filter(f => f.n === 'Elbe').map(f => f.l), 1), add = (art, L, v, je = 1, hoch = 0.03) => { for (const [len, l] of L) for (let i = 0; i < je; i++) { const m = new THREE.Mesh(modell(art), new THREE.MeshLambertMaterial({ vertexColors: true })); m.castShadow = false; m.scale.setScalar(1.25); this.szene.add(m); this.beweg.push({ m, l, len, v, s: (i + 0.35) / je * len * 2, hoch, wege: !/kahn|dampfer/.test(art) }); } };
-    if (id === 'f') add('kahn', elbe, 0.22, 2, 0.02); if (id === 'm') { add('ochse', top(this.spur.map(s => s.l), 4), 0.2, 3); add('kahn', elbe, 0.25, 3, 0.02); }
-    if (id === 'i') { add('dampf', top(d.bahn.i, 9), 0.7); add('dampfer', elbe, 0.35, 3, 0.02); } if (id === 'd') { add('zug', top(d.bahn.i, 7), 0.8); add('trabi', top(d.autobahn.d, 5), 0.8, 4, 0.035); add('dampfer', elbe, 0.35, 1, 0.02); } if (id === 'g') { add('ice', top(d.bahn.g, 7), 1.1); add('auto', top(d.autobahn.g, 6), 1.0, 5, 0.035); add('dampfer', elbe, 0.35, 2, 0.02); }
+    const strom = top(d.fluss.filter(f => f.n === LAND.strom).map(f => f.l), 1), add = (art, L, v, je = 1, hoch = 0.03) => { for (const [len, l] of L) for (let i = 0; i < je; i++) { const m = new THREE.Mesh(modell(art), new THREE.MeshLambertMaterial({ vertexColors: true })); m.castShadow = false; m.scale.setScalar(1.25); this.szene.add(m); this.beweg.push({ m, l, len, v, s: (i + 0.35) / je * len * 2, hoch, wege: !/kahn|dampfer/.test(art) }); } };
+    if (id === 'f') add('kahn', strom, 0.22, 2, 0.02); if (id === 'm') { add('ochse', top(this.spur.map(s => s.l), 4), 0.2, 3); add('kahn', strom, 0.25, 3, 0.02); }
+    if (id === 'i') { add('dampf', top(d.bahn.i, 9), 0.7); add('dampfer', strom, 0.35, 3, 0.02); } if (id === 'd') { add('zug', top(d.bahn.i, 7), 0.8); add('trabi', top(d.autobahn.d, 5), 0.8, 4, 0.035); add('dampfer', strom, 0.35, 1, 0.02); } if (id === 'g') { add('ice', top(d.bahn.g, 7), 1.1); add('auto', top(d.autobahn.g, 6), 1.0, 5, 0.035); add('dampfer', strom, 0.35, 2, 0.02); }
   }
   schritt(dt) {
     for (const b of this.beweg) { b.m.visible = !b.wege || this.sicht.wege; b.s = (b.s + dt * b.v) % (b.len * 2); const hin = b.s < b.len; let s = hin ? b.s : b.len * 2 - b.s, i = 0; const l = b.l; for (; i + 3 < l.length - 2; i += 2) { const L = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); if (s <= L) break; s -= L; } const dx = l[i + 2] - l[i], dy = l[i + 3] - l[i + 1], L = Math.hypot(dx, dy) || 1, t = Math.min(1, s / L), x = l[i] + dx * t, y = l[i + 1] + dy * t, z = hin ? 1 : -1, e = 0.12, h = this.bahnhoehe(x, y), h2 = this.bahnhoehe(x + dx / L * e * z, y + dy / L * e * z); b.m.position.set(x - this.cx, h + b.hoch, y - this.cz); const r = Math.atan2(dx * z, dy * z); let dr = r - b.m.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); b.m.rotation.order = 'YXZ'; b.m.rotation.y += dr * Math.min(1, dt * 6); b.m.rotation.x = -Math.atan2(h2 - h, e) * 0.8; }
@@ -122,7 +123,7 @@ export class Welt {
 
   // ---------- Kamera ----------
   groesse() { const w = innerWidth, h = innerHeight; if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.klein ? 1.75 : 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.neu = true; }
-  weite() { return klemme(112 * Math.max(0.9, 1.72 / (this.cam.aspect * (this.frei || 1))), 90, 440); } // Abstand, bei dem ganz Sachsen ins Bild passt
+  weite() { return klemme(112 * Math.max(0.9, 1.72 / (this.cam.aspect * (this.frei || 1))), 90, 440); } // Abstand, bei dem das ganze Land ins Bild passt
   neigung(d) { return 0.56 + 0.3 * klemme((d - 14) / 80, 0, 1); }
   dreh(d) { this.ziel.yaw += d; }
   /** Norden wieder nach oben drehen, der Ausschnitt bleibt derselbe */
@@ -130,7 +131,7 @@ export class Welt {
   get verdreht() { return Math.abs(Math.sin(this.ziel.yaw / 2)) > 0.01; }
   zoom(f, px, py) { const z = this.ziel, d = klemme(z.d * f, 9, this.weite() * 1.12); if (px !== undefined) { const p = this.punkt(px, py), k = 1 - d / z.d; if (p) { z.x += (p.x - z.x) * k; z.z += (p.z - z.z) * k; } } z.d = d; this.halt(); }
   schieb(a, b) { const p = this.punkt(...a), q = this.punkt(...b); if (!p || !q) return; const z = this.ziel, j = this.jetzt, x = klemme(p.x - q.x, -40, 40), y = klemme(p.z - q.z, -40, 40); z.x += x; z.z += y; this.gleit = 0; this.halt(); j.x = z.x; j.z = z.z; this.stell(); }
-  halt() { this.ziel.x = klemme(this.ziel.x, -46, 46); this.ziel.z = klemme(this.ziel.z, -34, 34); }
+  halt() { this.ziel.x = klemme(this.ziel.x, -this.cx, this.cx); this.ziel.z = klemme(this.ziel.z, -this.cz, this.cz); }
   flieg(x, y, d) { Object.assign(this.ziel, { x: x - this.cx, z: y - this.cz, d: d ?? this.ziel.d }); this.halt(); }
   ganz() { Object.assign(this.ziel, { x: 0.5, z: 1.5, d: this.weite(), yaw: Math.round(this.ziel.yaw / 6.283) * 6.283 }); }
   punkt(px, py) { V.set(px / this.w * 2 - 1, 1 - py / this.h * 2, 0.5).unproject(this.cam).sub(this.cam.position).normalize(); if (V.y > -0.02) return null; const t = (0.4 - this.cam.position.y) / V.y; return { x: this.cam.position.x + V.x * t, z: this.cam.position.z + V.z * t }; }

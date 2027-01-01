@@ -1,4 +1,5 @@
 // Landesbau: Startbild, Zeitleiste, Beschriftung und Infokarten
+import { LAND } from './land.js';
 import { Karte, einwohner, name, feld } from './karte.js';
 import { Welt } from './welt.js';
 import { bauwerk, bilder } from './bilder.js';
@@ -13,10 +14,10 @@ import { Gegenwart } from './gegenwart/spiel.js';
 
 const $ = id => document.getElementById(id), h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), zahl = n => n.toLocaleString('de-DE');
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, X = icon('<path d="M6 6l12 12M18 6 6 18"/>');
-const PFAD = { f: 'fruehzeit', m: 'mittelalter', i: 'industriezeit', d: 'ddr', g: 'gegenwart' }, FLUSS = { Elbe: 'Elbe', 'Vereinigte Mulde': 'Mulde', 'Zwickauer Mulde': 'Zwickauer Mulde', 'Freiberger Mulde': 'Freiberger Mulde', Spree: 'Spree', 'Lausitzer Neiße': 'Neiße', 'Weiße Elster': 'Weiße Elster', Pleiße: 'Pleiße', Zschopau: 'Zschopau', 'Schwarze Elster': 'Schwarze Elster', 'Große Röder': 'Röder' };
+const PFAD = { f: 'fruehzeit', m: 'mittelalter', i: 'industriezeit', d: 'ddr', g: 'gegenwart' };
 let EP, K, welt, schilder, partie, partien, album, ep = null, ort = null, offen = false, sicht = { orte: true, wege: true, gebiete: true };
 
-const lade = async f => { const r = await fetch('karte/' + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
+const lade = async f => { const r = await fetch(`karte/${LAND.id}/${f}`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
 async function los() {
   const [k, o, e] = await Promise.all(['karte.json', 'orte.json', 'epochen.json'].map(lade)); EP = e; K = new Karte(k, o); welt = new Welt($('gl'), K); welt.groesse(); schilder = new Schilder($('labels'), welt);
   const start = EP.find(e => '#' + PFAD[e.id] === location.hash); schub(); welt.ganz(); Object.assign(welt.jetzt, welt.ziel, { d: welt.weite() * 1.2 });
@@ -36,7 +37,7 @@ function schub() {
 function oberflaeche() {
   $('wahl').innerHTML = EP.map(e => `<button data-e="${e.id}"><img data-e="${e.id}" alt="" hidden><h2>${h(e.name)}</h2><span class="jahr">${h(e.spiel || e.jahr)}</span><p>${h(e.kurz)}</p><span class="los${partien[e.id] ? ' rot' : ''}">${partien[e.id] ? 'Spielen' : 'Ansehen'}</span></button>`).join(''); startknopf(); sammelknopf(); const zuletzt = Object.values(partien).filter(p => p.stand).sort((a, b) => (b.stand.wann || 0) - (a.stand.wann || 0))[0]?.epoche.id || 'f'; setTimeout(() => $('wahl').querySelector(`[data-e=${zuletzt}]`).scrollIntoView({ inline: 'center', block: 'nearest' }));
   $('zeit').innerHTML = EP.map(e => `<button data-e="${e.id}"><b>${h(e.name)}</b>${h(e.jahr)}</button>`).join('');
-  $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['nord', 'Norden nach oben drehen', '<g class="nadel"><path d="M12 2.500 15.500 12h-7z" fill="var(--red)" stroke="var(--red)" stroke-width="1"/><path d="M12 21.500 8.500 12h7z" fill="var(--paper)" stroke-width="1.400"/></g>'], ['ganz', 'Ganz Sachsen zeigen', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
+  $('knoepfe').innerHTML = $('blick').innerHTML = [['nah', 'Näher heran', '<path d="M12 5v14M5 12h14"/>'], ['fern', 'Weiter weg', '<path d="M5 12h14"/>'], ['dreh', 'Karte drehen', '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/>'], ['nord', 'Norden nach oben drehen', '<g class="nadel"><path d="M12 2.500 15.500 12h-7z" fill="var(--red)" stroke="var(--red)" stroke-width="1"/><path d="M12 21.500 8.500 12h7z" fill="var(--paper)" stroke-width="1.400"/></g>'], ['ganz', `Ganz ${LAND.name} zeigen`, '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>']].map(([a, t, d]) => `<button data-a="${a}" title="${t}" aria-label="${t}">${icon(d)}</button>`).join('');
   $('ebenen').innerHTML = [['orte', 'Orte', '<path d="M4 11 12 5l8 6v8H4zM10 19v-5h4v5"/>'], ['wege', 'Wege', '<path d="M8 4 5 20M16 4l3 16M12 5v2M12 11v2M12 17v2"/>'], ['gebiete', 'Namen', '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>']].map(([a, t, d]) => `<button data-s="${a}" aria-pressed="true">${icon(d)}${t}</button>`).join('');
   addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.closest('#partie')) return; const d = b.dataset; if (partie.auf && b.closest('#labels')) return partie.schild(d);
@@ -75,9 +76,9 @@ function beschriften() {
   const el = (art, t, o) => schilder.neu(art, t, o); schilder.leer();
   for (const o of welt.orte) { const n = einwohner(o, ep.id)?.[1] || 0, w = o.punkt ? 3e4 : n > 2e5 ? 1e6 + n : n || (o.text?.[ep.id] ? 9e4 : 1e4) + (/mauer|dom|wall/.test(o.bau?.[ep.id] || '') ? 5e4 : 0), l = el('ort' + (o.punkt ? ' punkt' : '') + (n > 2e5 || !n && w > 1.3e5 && ep.id === 'm' ? ' gross' : ''), name(o, ep.id), { x: o.x, y: o.y, dy: o.punkt ? 1.1 : 0.75 + o.r * 0.18, w, nah: w > 1.5e5 ? 999 : w > 6e4 ? 260 : w > 2.5e4 ? 150 : 95, o }); l.e.dataset.o = o.id; }
   for (const [t, lon, lat, g] of ep.gebiete) { const [x, y] = feld(lon, lat); el('gebiet' + (g ? ' g1' : ''), t, { x, y, dy: 0, w: 8e5, ab: 48, nah: 999 }); }
-  for (const [k, [x, y]] of Object.entries({ s: [53, 61], o: [98, 40], n: [53, 1], w: [9, 37] })) if (ep.nachbarn[k]) el('nachbar', ep.nachbarn[k], { x, y, frei: true, w: 1e3, ab: 75, nah: 999 });
+  for (const [k, [x, y]] of Object.entries(LAND.nachbarn)) if (ep.nachbarn[k]) el('nachbar', ep.nachbarn[k], { x, y, frei: true, w: 1e3, ab: 75, nah: 999 });
   const mitte = l => { const i = Math.floor(l.length / 4) * 2; return { x: l[i], y: l[i + 1] }; };
-  for (const [n, t] of Object.entries(FLUSS)) { const f = K.d.fluss.filter(f => f.n === n).sort((a, b) => b.l.length - a.l.length)[0]; if (f) el('fluss', t, { ...mitte(f.l), dy: 0, w: n === 'Elbe' ? 7e4 : 5e3, nah: n === 'Elbe' ? 200 : 90 }); }
+  for (const [n, t] of Object.entries(LAND.fluss)) { const f = K.d.fluss.filter(f => f.n === n).sort((a, b) => b.l.length - a.l.length)[0]; if (f) el('fluss', t, { ...mitte(f.l), dy: 0, w: n === LAND.strom ? 7e4 : 5e3, nah: n === LAND.strom ? 200 : 90 }); }
   for (const s of welt.seen) if (s.n && s.a > 1.6 && !welt.orte.some(o => name(o, ep.id) === s.n)) el('fluss', s.n, { x: s.x, y: s.y, dy: 0, w: 2e3 + s.a, nah: 52 });
   for (const w of welt.spur) el('strasse', w.n, { ...mitte(w.l), dy: 0, w: 6e4, nah: 210, weg: true }); schilder.fertig();
 }
@@ -87,7 +88,7 @@ const stelle = () => partie?.auf ? schilder.stelle(['leiste', 'auftrag', 'blatt'
 function zeigeOrt(id, still) {
   const o = welt.orte.find(o => o.id === id); if (!o) return; ort = o; for (const l of schilder.L) if (l.o) l.e.classList.toggle('wahl', l.o === o); const n = name(o, ep.id), p = einwohner(o, ep.id), t = o.text?.[ep.id], [jahr, form] = o.erst || [], kennt = jahr && !o.punkt, heute = o.namen?.g || o.name;
   $('karte').innerHTML = `<button class="zu" data-a="zu" aria-label="Schließen">${X}</button><h2>${h(n)}</h2>${n !== heute ? `<p class="sub">${/^(Burg|Siedlung|Felsen)/.test(n) ? 'später' : 'heute'} ${h(heute)}</p>` : ''}
-    ${p ? `<p class="zahl">${zahl(p[1])} <span>Menschen (${p[0]})</span></p>` : ''}${t ? `<p class="text">${h(t)}</p>` : ''}
+    ${p ? `<p class="zahl">${zahl(p[1])} <span>Menschen (${p[0]}${o.etwa?.includes(p[0]) ? ', geschätzt' : ''})</span></p>` : ''}${t ? `<p class="text">${h(t)}</p>` : ''}
     ${p ? `<div class="chart"></div><p class="fein">Einwohner seit ${Object.keys(o.pop)[0]}. Durch Eingemeindungen ändert sich dabei auch die Fläche.</p>` : ''}
     ${kennt ? `<p class="fein">Zum ersten Mal schriftlich erwähnt: ${jahr}${form && form !== o.name ? ` als „${h(form)}“` : ''}.${jahr > ep.stand ? ' Das liegt hier noch in der Zukunft.' : ''}</p>` : ''}<div class="rows"><button class="knopf" data-a="hin">Näher ansehen</button>${o.punkt ? '' : welt.sehen.filter(s => s.ort === o.id).map(s => `<button class="knopf" data-seh="${s.ort}:${s.art}">${h(sehenswert(o, s.art, ep.id).name)}</button>`).join('')}</div>${album.zeile(ep.id, still ? null : album.ort(ep.id, o.id), true)}`;
   $('karte').hidden = false; $('karte').scrollTop = 0; if (p) diagramm($('karte').querySelector('.chart'), o, p[0]); welt.neu = true;
@@ -108,7 +109,7 @@ function diagramm(box, o, jetzt) {
   const lies = e => { const q = e.clientX - box.getBoundingClientRect().left; set(P.reduce((s, p) => Math.abs(x(p[0]) - q) < Math.abs(x(s[0]) - q) ? p : s)); }; box.onpointermove = lies; box.onpointerdown = lies; box.onpointerleave = () => set(m);
 }
 function quellen() {
-  $('quellen').innerHTML = `<h2>Woher die Karte kommt</h2><h3>Gemessen</h3><p>Gelände, Flüsse, Seen, Grenze, Straßen, Bahnen und heutiger Wald stammen vom Bundesamt für Kartographie und Geodäsie: ${h(K.d.quelle)} (<a href="https://gdz.bkg.bund.de/" target="_blank" rel="noopener">gdz.bkg.bund.de</a>, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">Lizenz</a>). Berge sind stark überhöht, damit man sie sieht.</p><h3>Überliefert</h3><p>Erste Erwähnungen und Einwohnerzahlen bis 1990: Digitales Historisches Ortsverzeichnis von Sachsen, Institut für Sächsische Geschichte und Volkskunde (<a href="https://hov.isgv.de/" target="_blank" rel="noopener">hov.isgv.de</a>). Einwohner heute: Wikidata (CC0). Jahreszahlen zu den Bauwerken: Wikipedia, neu formuliert.</p><h3>Geschätzt</h3><p>Wie viel Wald es um 900, 1200 und 1910 gab, ist aus Höhe, Boden und Besiedlung hergeleitet. Der Verlauf alter Wege folgt dem Gelände zwischen belegten Orten. Kleine Dörfer und Windräder ohne Namen sind frei gesetzt. Bahnen um 1910 und 1980 sind aus dem heutigen Netz abgeleitet.</p><button class="knopf" data-a="ende">Zurück zur Karte</button>`; $('quellen').showModal();
+  $('quellen').innerHTML = `<h2>Woher die Karte kommt</h2><h3>Gemessen</h3><p>Gelände, Flüsse, Seen, Grenze, Straßen, Bahnen und heutiger Wald stammen vom Bundesamt für Kartographie und Geodäsie: ${h(K.d.quelle)} (<a href="https://gdz.bkg.bund.de/" target="_blank" rel="noopener">gdz.bkg.bund.de</a>, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">Lizenz</a>). Berge sind stark überhöht, damit man sie sieht.</p>${LAND.quellen}<button class="knopf" data-a="ende">Zurück zur Karte</button>`; $('quellen').showModal();
 }
 
 // ---------- Maus und Finger ----------

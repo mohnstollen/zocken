@@ -1,13 +1,14 @@
 // Rechnet mit der Landkarte: Höhen, Bewuchs, Orte. Ohne Grafik, damit die Tests sie auch benutzen können.
+import { LAND } from './land.js';
 export const HOCH = 3.4 / 1000; // Überhöhung: 1000 m Höhe entsprechen 3,4 Feldern (ein Feld = 2,5 km), also gut achtfach
 
 const rle = s => { const o = []; for (const [, n, c] of s.matchAll(/(\d*)(\D)/g)) for (let i = +(n || 1); i--;) o.push(c); return o; };
-/** Länge/Breite → Feld (UTM Zone 33, wie in werkzeug/karte.py) */
+/** Länge/Breite → Feld (UTM-Zone des Landes, wie in werkzeug/karte.py) */
 export function feld(lon, lat) {
-  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2), p = lat * Math.PI / 180, l = (lon - 15) * Math.PI / 180, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p) ** 2, C = ep * c * c, A = l * c, n = a / Math.sqrt(1 - e2 * s * s);
+  const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2), p = lat * Math.PI / 180, l = (lon - LAND.netz.meridian) * Math.PI / 180, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p) ** 2, C = ep * c * c, A = l * c, n = a / Math.sqrt(1 - e2 * s * s);
   const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - 35 * e2 ** 3 / 3072 * Math.sin(6 * p));
   const E = 500000 + k0 * n * (A + (1 - t + C) * A ** 3 / 6 + (5 - 18 * t + t * t + 72 * C - 58 * ep) * A ** 5 / 120), N = k0 * (M + n * Math.tan(p) * (A * A / 2 + (5 - t + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * t + t * t + 600 * C - 330 * ep) * A ** 6 / 720));
-  return [(E - 275000) / 2500, (5730000 - N) / 2500];
+  return [(E - LAND.netz.ost) / 2500, (LAND.netz.nord - N) / 2500];
 }
 
 export class Karte {
@@ -33,18 +34,18 @@ export class Karte {
 /** Einwohnerzahl, die zur Epoche passt: [Jahr, Zahl] oder null */
 export function einwohner(o, ep) {
   if (!o.pop || ep === 'f' || ep === 'm') return null; const j = Object.keys(o.pop).map(Number), z = { i: 1910, d: 1990, g: 2024 }[ep]; let b = null;
-  for (const k of j) if (Math.abs(k - z) <= (ep === 'g' ? 4 : 5) && (b === null || Math.abs(k - z) < Math.abs(b - z))) b = k; return b === null ? null : [b, o.pop[b]];
+  for (const k of j) if (Math.abs(k - z) <= LAND.spanne[ep] && (b === null || Math.abs(k - z) < Math.abs(b - z))) b = k; return b === null ? null : [b, o.pop[b]];
 }
 /** Größe einer Siedlung: Zahl der Häuschen und Radius in Feldern */
 export function groesse(o, ep) {
-  if (o.punkt) return { n: 0, r: 0.35 }; const bau = o.bau?.[ep] || ''; let n;
-  if (ep === 'f') n = o.id === 'meissen' ? 0 : bau.includes('dorf') ? 9 : 5; else if (ep === 'm') n = /mauer|silber/.test(bau) ? 16 : 8; else n = Math.max(5, Math.min(170, Math.round(Math.sqrt(einwohner(o, ep)?.[1] || 4000) * 0.21)));
+  if (o.punkt) return { n: 0, r: o.bau?.[ep] ? 0.35 : 0 }; const bau = o.bau?.[ep] || ''; let n;
+  if (ep === 'f') n = bau.includes('dorf') ? 9 : bau ? 5 : 0; else if (ep === 'm') n = /mauer|silber/.test(bau) ? 16 : 8; else n = Math.max(5, Math.min(170, Math.round(Math.sqrt(einwohner(o, ep)?.[1] || 4000) * 0.21)));
   return { n, r: Math.sqrt(n) * 0.19 };
 }
 const bauten = (o, e) => (o.bau?.[e] || '').split(' ').filter(b => b && b !== 'dorf' && b !== 'mauer');
 /** Fester Bauplatz je Bauwerk: Was in mehreren Epochen steht, bleibt an seiner Stelle. Gibt [{ b, x, y, dreh, aussen }] und den Platz der Kirche zurück. */
 export function plaetze(o, ep) {
-  const zeit = ['f', 'm'].includes(ep) ? ['f', 'm'] : ['i', 'd', 'g'], art = b => b === 'ruine' ? 'frauenkirche' : b, alle = [...new Set(zeit.flatMap(e => bauten(o, e)).map(art))], aussen = b => /fabrik|zeche|platte|voelki|silber|bagger/.test(b), innen = alle.filter(b => !aussen(b)), w = i => 2.4 + i * 1.9 + o.x;
+  const zeit = ['f', 'm'].includes(ep) ? ['f', 'm'] : ['i', 'd', 'g'], art = b => b === 'ruine' ? 'frauenkirche' : b, alle = [...new Set(zeit.flatMap(e => bauten(o, e)).map(art))], aussen = b => /fabrik|zeche|platte|voelki|silber|bagger|kegel|park|schanze/.test(b), innen = alle.filter(b => !aussen(b)), w = i => 2.4 + i * 1.9 + o.x;
   const ort = b => { const i = alle.indexOf(b), a = w(i), r = aussen(b) ? Math.max(...zeit.filter(e => bauten(o, e).map(art).includes(b)).map(e => groesse(o, e).r)) * 0.86 + 0.32 : innen[0] === b ? 0 : 0.5; return b === 'bagger' ? [o.x - 0.7, o.y - 0.5] : [o.x + Math.cos(a) * r, o.y + Math.sin(a) * r]; };
   const da = innen.map(ort); let kirche = [o.x + 0.3, o.y + 0.15], best = -1; if (da.length) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * 0.5236 + 0.5) * 0.72, y = o.y + Math.sin(i * 0.5236 + 0.5) * 0.72, d = Math.min(...da.map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > best + 0.01) { best = d; kirche = [x, y]; } }
   return { kirche, bau: bauten(o, ep).map(b => { const q = art(b), [x, y] = ort(q); return { b, x, y, aussen: aussen(b), dreh: (w(alle.indexOf(q)) * 3) % 6.28 * (aussen(b) ? 1 : 0.06) }; }) };

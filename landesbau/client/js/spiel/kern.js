@@ -60,6 +60,8 @@ export function wohntNah(land, orte, radius, f, gebiete = []) {
   const [x, y] = land.mitte(f), o = orte.find(o => Math.hypot(o.x - x, o.y - y) < radius(o) + ABSTAND); if (!o && !gebiete.some(b => land.weit(b.f, f) < 2)) return null;
   return `Zu nah an ${o ? `den Häusern von ${o.name}` : 'einem Neubaugebiet'}. Zwischen Wohnungen und Industrie bleibt ein Feld frei.`;
 }
+/** Einwohner in einem Jahr: gezählt oder zwischen den beiden nächsten Zählungen geschätzt */
+export function einwohnerUm(pop, jahr) { const J = Object.keys(pop).map(Number), a = J.filter(j => j <= jahr).at(-1), b = J.find(j => j >= jahr); if (a === undefined || b === undefined || a === b) return pop[a ?? b]; return Math.round((pop[a] + (pop[b] - pop[a]) * (jahr - a) / (b - a)) / 10) * 10; }
 export const laenge = l => { let s = 0; for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; };
 
 // ---------- Spielstand ----------

@@ -1,17 +1,30 @@
 # Landesbau
 
-Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte von Sachsen. Fünf Epochen sind spielbar: die **Frühzeit** (881 bis 929), das **Mittelalter** (ab 1200), die **Industriezeit** (ab 1835), die **DDR** (1952 bis 1989) und die **Gegenwart** (ab 1990). Auf der Karte kann man alle fünf vergleichen und durch die Zeit springen.
+Ein ruhiges Aufbauspiel, in dem ein ganzes Land wächst, auf einer drehbaren 3D-Landkarte. Zur Wahl stehen **Sachsen** und **Thüringen**, umgeschaltet wird auf dem Startbild. In beiden Ländern sind fünf Epochen spielbar: **Frühzeit**, **Mittelalter** (ab 1200), **Industriezeit**, **DDR** (1952 bis 1989) und **Gegenwart** (ab 1990). Jedes Land hat seine eigene Karte, eigene Aufträge, Ereignisse und Texte. Auf der Karte kann man alle fünf Epochen vergleichen und durch die Zeit springen.
 
-- Frühzeit: einen slawischen Stamm führen, Weiler am Wasser gründen, mit Honig und Wachs tauschen, Burgwälle bauen und Verbündete gewinnen. 18 Aufträge führen vom ersten Weiler bis zum Winter 929, in dem die Burg Gana fällt.
+**In Sachsen**
+
+- Frühzeit (881 bis 929): einen slawischen Stamm führen, Weiler am Wasser gründen, mit Honig und Wachs tauschen, Burgwälle bauen und Verbündete gewinnen. 18 Aufträge führen vom ersten Weiler bis zum Winter 929, in dem die Burg Gana fällt.
 - Mittelalter: Wald roden, Dörfer und Städte gründen, Erz suchen, Handelswege, Burgen, Klöster und Mühlen bauen. 17 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
-- Industriezeit: Eisenbahnen, Zechen, Webereien und Eisenwerke bauen, Städte mit Gaslicht, Wasser und Strom versorgen. 18 Aufträge führen von der ersten Strecke bis zu zwei Millionen Menschen.
+- Industriezeit (ab 1835): Eisenbahnen, Zechen, Webereien und Eisenwerke bauen, Städte mit Gaslicht, Wasser und Strom versorgen. 18 Aufträge führen von der ersten Strecke bis zu zwei Millionen Menschen.
 - DDR: Neubaugebiete, Betriebe, Tagebaue und Kraftwerke bauen und die Menschen zufriedener machen. 19 Aufträge führen vom ersten Neubau bis zum Herbst 1989. Aufstand, Mauerbau und Friedliche Revolution kommen zu ihrem echten Datum.
 - Gegenwart: neue Arbeit schaffen, graue Städte sanieren, Tagebaue zu Badeseen machen und Kohle durch Wind und Sonne ersetzen. 20 Aufträge führen vom Herbst 1990 bis zur Kulturhauptstadt Chemnitz 2025. Auch die Hochwasser von 2002 und 2013 kommen vor.
+
+**In Thüringen**
+
+- Frühzeit (483 bis 531): im Königreich der Thüringer Weiler gründen, Pferde züchten, Wallburgen bauen und das Opfermoor befragen. 19 Aufträge führen bis zum Jahr 531, in dem die Franken das Königreich besiegen.
+- Mittelalter: als Landgraf auf der Wartburg Städte gründen, Erz suchen und mit Waid blaue Farbe verkaufen. 18 Aufträge führen vom ersten Dorf bis zum Land mit 80.000 Menschen.
+- Industriezeit (ab 1844): eine Bahn durch viele kleine Staaten bauen, Porzellan brennen und einen Tunnel durch den Thüringer Wald graben. 19 Aufträge führen bis zu einer Million Menschen.
+- DDR: in den Bezirken Gera, Erfurt und Suhl Neubaugebiete bauen und Kalisalz fördern. 20 Aufträge führen vom ersten Neubau bis zum Herbst 1989. Zwangsaussiedlung, Mauerbau und Friedliche Revolution kommen zu ihrem echten Datum.
+- Gegenwart: neue Arbeit schaffen, aus Kiesgruben Badeseen und aus Uranhalden Parks machen und Kohle ersetzen. 21 Aufträge führen vom Herbst 1990 bis zum Frühling 2025, in dem Mühlhausen an den Bauernkrieg erinnert.
+
+**In beiden Ländern**
+
 - Nach den Aufträgen geht es frei weiter
 - Verlieren kann man nicht, der Spielstand sichert sich selbst, für jede Epoche einzeln
 - Gelände, Flüsse, Seen und Grenze aus amtlichen Geodaten, Orte an ihrer echten Stelle
 - Städte wachsen mit ihrer Einwohnerzahl, Wälder, Wege, Tagebaue und Stauseen passen zur Epoche
-- Rund 90 Orte zum Antippen, mit kurzer Geschichte und Einwohnern von 1834 bis heute
+- Rund 90 Orte je Land zum Antippen, mit kurzer Geschichte und Einwohnern vom 19. Jahrhundert bis heute
 - Läuft im Browser auf PC, Tablet und Handy. Nach der Installation ist kein Internet nötig.
 
 ## Starten
@@ -34,7 +47,7 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 | Im Spiel: bauen | unten auswählen oder `1` bis `9`, dann Feld anklicken | unten auswählen, Feld antippen |
 | Im Spiel: Pause | Leertaste | Pausenknopf |
 
-Die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelalter`.
+Thüringen hat eine eigene Adresse: `http://localhost:8500/thueringen`. Auch die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelalter` oder `http://localhost:8500/thueringen#mittelalter`.
 
 ## So wird gespielt
 
@@ -44,7 +57,9 @@ Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und
 
 **Rückgängig** nimmt den letzten Bau, Ausbau, Abriss oder Einkauf zurück, auch mehrere nacheinander (bis zu zwölf). Das Spiel springt dabei genau zu dem Moment davor, auch das Datum. Der Knopf bleibt zwei Spieljahre lang stehen. Nach einer Entscheidung bei einem Ereignis, einem Erzfund oder einem Neustart der Seite geht es nicht mehr.
 
-Das **Sammelalbum** hat je Epoche eine Seite, zusammen sind es 103 Bauwerke. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
+Das **Sammelalbum** hat je Epoche eine Seite, in Sachsen sind es zusammen 103 Bauwerke, in Thüringen 147. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
+
+Die Regeln sind in beiden Ländern gleich. Die Tabellen für die Epochen beschreiben Sachsen, was in Thüringen anders ist, steht im Abschnitt „Was in Thüringen anders ist“.
 
 ## Die Frühzeit spielen
 
@@ -118,18 +133,29 @@ Das Spiel beginnt im Herbst 1990 in der Region Leipzig, mit den Einwohnerzahlen 
 | Wozu Schutzmauern? | 2002 und 2013 kommt Hochwasser. Städte ohne Mauer brauchen danach bis zu zwei Jahre für den Aufbau. |
 | Wie bekommt man weitere Regionen? | Genug Menschen Arbeit geben, dann auf einen Namen mit Vorhängeschloss tippen. |
 
+## Was in Thüringen anders ist
+
+| Epoche | Anders als in Sachsen |
+| --- | --- |
+| Frühzeit | Beginnt 483 an der Unstrut. Statt der Quelle gibt das Opfermoor bei Niederdorla im März ein Zeichen. Neu ist die **Koppel**: Pferde bringen viele Tauschwaren. 531 endet das Königreich, das lässt sich nicht verhindern. |
+| Mittelalter | Beginnt zwischen Eisenach und Erfurt. Neu ist **Waid**: Er braucht guten Boden und eine Stadt in der Nähe und bringt viel Silber. |
+| Industriezeit | Beginnt im Sommer 1844 mit der Strecke Weimar, Erfurt, Gotha, Eisenach. Neu ist die **Porzellanfabrik** am Waldrand. Über den Thüringer Wald kommt man nur mit einem Tunnel. Kohle ist knapp. |
+| DDR | Beginnt im Bezirk Gera. Neu ist der **Kalischacht**, der Geld bringt. Braunkohle gibt es nur bei Meuselwitz und Haselbach, ab 1957 bringen Züge zusätzliche aus anderen Bezirken. |
+| Gegenwart | Beginnt in Mittelthüringen. Badeseen entstehen meist aus Kiesgruben. Neu ist der **Park**: Er heilt eine alte Halde vom Bergbau. Hochwasser kommt 2013 und 2023. |
+
 ## Spielstand
 
-Der Spielstand liegt im Browser des Geräts. Läuft die Seite als Claude-Artifact, liegt er zusätzlich dort und geht auf anderen Geräten weiter. Gemeinsam spielen geht noch nicht. Die Regeln kommen aber ohne Browser aus, damit später ein Server sie nutzen kann.
+Der Spielstand liegt im Browser des Geräts, für jedes Land und jede Epoche einzeln. Läuft die Seite als Claude-Artifact, liegt er zusätzlich dort und geht auf anderen Geräten weiter. Gemeinsam spielen geht noch nicht. Die Regeln kommen aber ohne Browser aus, damit später ein Server sie nutzen kann.
 
 ## Was stimmt und was geschätzt ist
 
 | Inhalt | Herkunft |
 | --- | --- |
 | Gelände, Grenze, Flüsse, Seen, Straßen, Bahnen, heutiger Wald | © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Daten verändert |
-| Namen und Lage der Orte auf -itz und -tzsch | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
-| Erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
-| Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
+| Namen und Lage der alten Weiler (Sachsen -itz und -tzsch, Thüringen -leben, -stedt, -ungen, -ingen, -mar) | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
+| Sachsen: erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
+| Thüringen: erste Erwähnungen, Einwohner | [Wikipedia](https://de.wikipedia.org/wiki/Th%C3%BCringen) (CC BY-SA 4.0) und [Wikidata](https://www.wikidata.org/) (CC0) |
+| Sachsen: Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
 | Jahreszahlen und Maße in den Texten zu den Bauwerken | [Wikipedia](https://de.wikipedia.org/), nachgelesen und neu formuliert |
 | Übrige Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
 
@@ -137,33 +163,43 @@ Vereinfacht oder geschätzt sind:
 
 - **Wald vor heute:** aus Höhe, Bewuchs und Besiedlung hergeleitet, nicht überliefert.
 - **Alte Wege:** suchen sich den bequemsten Weg über das Gelände zwischen belegten Orten.
-- **Frühzeit:** Aus der Zeit um 900 gibt es kaum Schriftquellen. Der Weg nach Osten und die Lage der Burg Gana sind vermutet. Die Burgen im Spiel sind durch Funde oder Berichte bekannt. Die Weiler tragen heutige slawische Ortsnamen aus der Gegend. Ob es den Ort um 900 schon gab, ist meist nicht belegt. Ein Bündnis aller Stämme gab es nie. Die Kämpfe von 906 und 929 und die Flucht des Königs nach Püchau 924 berichten Widukind von Corvey und Thietmar von Merseburg, das Jahr 906 ist unsicher.
+- **Frühzeit in Sachsen:** Aus der Zeit um 900 gibt es kaum Schriftquellen. Der Weg nach Osten und die Lage der Burg Gana sind vermutet. Die Burgen im Spiel sind durch Funde oder Berichte bekannt. Die Weiler tragen heutige slawische Ortsnamen aus der Gegend. Ob es den Ort um 900 schon gab, ist meist nicht belegt. Ein Bündnis aller Stämme gab es nie. Die Kämpfe von 906 und 929 und die Flucht des Königs nach Püchau 924 berichten Widukind von Corvey und Thietmar von Merseburg, das Jahr 906 ist unsicher.
+- **Frühzeit in Thüringen:** Über das Königreich der Thüringer berichten nur wenige, meist fränkische Schreiber. Dass es 531 besiegt wurde, ist überliefert, auch die Namen Bisin, Herminafrid und Amalaberga. Wo die Könige wohnten, ist unbekannt. Gaunamen und Ortsnamen sind erst später aufgeschrieben worden. Viele Wallburgen sind älter, ob sie um 500 bewohnt waren, ist oft offen.
 - **Dörfer und Windräder ohne Namen:** frei verteilt.
 - **Bahnen um 1910 und 1980:** aus dem heutigen Netz abgeleitet, stillgelegte Strecken fehlen.
-- **Einwohner:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
-- **Umriss:** immer der heutige Freistaat. Um 1910 gehörten der Norden und der Osten zu Preußen.
-- **Spiel:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. In der DDR-Zeit sind die Einwohnerzahlen von 1950 echt. Der Zustand der Wohnungen, die Zufriedenheit und alle Mengen sind für das Spiel gesetzt. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet. In der Gegenwart sind die Einwohnerzahlen von 1990 und die Daten der großen Ereignisse echt. Die Tagebaue liegen dort, wo heute ihr See ist. Wann sie schließen, ist nur ungefähr, und das Fluten geht im Spiel sofort statt über Jahre. Arbeitsplätze, Zufriedenheit und alle Mengen sind für das Spiel gesetzt.
-- **Höhen:** etwa achtfach übertrieben, sonst sähe man das Erzgebirge kaum.
+- **Einwohner in Sachsen:** Um 1980 zeigt die Karte die Zahl von 1990. Bei einigen früher preußischen Orten ist 1910 die Zahl von 1905.
+- **Einwohner in Thüringen:** Für viele kleine Städte gibt es nur einzelne Zählungen. Die Karte nimmt dann die nächste, um 1910 auch eine von 1900 oder 1925. Fehlende Startwerte in den Spielen sind zwischen zwei Zählungen gemittelt oder grob geschätzt.
+- **Wartburg:** steht ein kleines Stück zu weit südwestlich, sonst verschwände sie zwischen den Häusern von Eisenach.
+- **Umriss:** immer der heutige Freistaat. Um 1910 gehörten in Sachsen der Norden und der Osten zu Preußen. Thüringen bestand aus acht kleinen Staaten und preußischem Gebiet.
+- **Spiel, am Beispiel Sachsen:** Orte, Straßen und Erzlagerstätten liegen an ihrer echten Stelle, dazu steht im Spiel, was wann wirklich geschah. Einwohner um 1200, Kosten, Erträge und die Grenzen der fünf Gebiete sind für das Spiel gesetzt. In der Industriezeit starten die Städte mit den Zahlen von 1834. Für acht damals preußische Städte fehlen sie, dort stehen grobe Schätzungen. In der DDR-Zeit sind die Einwohnerzahlen von 1950 echt. Der Zustand der Wohnungen, die Zufriedenheit und alle Mengen sind für das Spiel gesetzt. Die Kohlereviere sind vereinfacht als Kreise eingezeichnet. In der Gegenwart sind die Einwohnerzahlen von 1990 und die Daten der großen Ereignisse echt. Die Tagebaue liegen dort, wo heute ihr See ist. Wann sie schließen, ist nur ungefähr, und das Fluten geht im Spiel sofort statt über Jahre. Arbeitsplätze, Zufriedenheit und alle Mengen sind für das Spiel gesetzt.
+- **Spiel in Thüringen:** Hier gilt dasselbe. Dazu sind die Jahre, in denen die Kiesgruben schließen, geschätzt. Die drei Heizkraftwerke laufen im Spiel mit Kohle, bis man sie abschaltet. In Wirklichkeit stellte man sie in den Neunzigerjahren auf Erdgas um. Die Kohlezüge ab 1957 sind für das Spiel vereinfacht.
+- **Höhen:** etwa achtfach übertrieben, sonst sähe man Erzgebirge und Thüringer Wald kaum.
 
 ## Ändern und erweitern
 
 | Datei | Inhalt |
 | --- | --- |
-| `client/karte/epochen.json` | Texte, Gebietsnamen, Nachbarn und Handelswege je Epoche |
-| `client/karte/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
-| `client/karte/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt |
+| `client/index.html`, `client/thueringen.html` | je Land eine Seite, `data-land` im ersten Tag wählt das Land |
+| `client/karte/<land>/epochen.json` | Texte, Gebietsnamen, Nachbarn und Handelswege je Epoche |
+| `client/karte/<land>/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
+| `client/karte/<land>/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt. Was die Länder dabei unterscheidet, steht in `werkzeug/laender.py`. |
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
-| `client/js/sehenswert.js` | Namen und kurze Texte der Bauwerke, die man antippen kann, und die Liste fürs Album |
+| `client/js/sehenswert.js` | sucht die Bauwerke, die man antippen kann, und macht die Liste fürs Album. Namen und Texte stehen in `client/js/laender/<land>/sehenswert.js`. |
 | `client/js/album.js` | Sammelalbum: Funde, Anzeige, Speichern |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
 | `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Flug und Einführung (`lehre.js`), Rückgängig (`zurueck.js`), Wegsuche und Aufträge (`kern.js`) |
-| `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
+| `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner, gemeinsam für alle Länder: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
-| … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere oder alte Tagebaue |
-| … `kalender.js` | Zeitrechnung für feste Ereignisse, wo es sie gibt |
-| `client/js/fruehzeit/namen.js` | slawische Ortsnamen mit Lage, erzeugt von `werkzeug/namen.js` |
+| … `spiel.js`, `welt.js` | Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |
+| … `inhalt.js` | holt die Inhalte des gewählten Landes |
+| `client/js/land.js` | welches Land gerade dran ist |
+| `client/js/laender/<land>/land.js` | Lage der Karte, Flüsse, Nachbarn, Quellen |
+| `client/js/laender/<land>/<epoche>/` | alles, was nur ein Land angeht, je Epoche ein Ordner: |
+| … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere, alte Gruben oder Halden |
+| … `texte.js` | Anfang, Ende, eigene Gebäude und alle Sätze, in denen Namen des Landes vorkommen |
 | … `auftraege.js`, `ereignisse.js` | Aufträge und Ereignisse mit ihren Texten |
-| … `spiel.js`, `welt.js` | Texte, Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |
+| … `kalender.js` | Zeitrechnung für feste Ereignisse, wo es sie gibt |
+| … `namen.js` | nur Frühzeit: alte Ortsnamen mit Lage, erzeugt von `werkzeug/namen.js` |
 
 Neue Orte und Texte brauchen nur einen Eintrag in `orte.json`. Handelswege, Seen oder Tagebaue stehen in der fertigen Karte. Sie entstehen neu mit:
 
@@ -172,7 +208,8 @@ pip install numpy shapely rasterio pyproj
 ```
 
 ```bash
-python3 werkzeug/karte.py <Ordner-für-Rohdaten>
+python3 werkzeug/karte.py <Ordner-für-Rohdaten> sachsen
+python3 werkzeug/karte.py <Ordner-für-Rohdaten> thueringen
 ```
 
-Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Server und Spielregeln. Dabei spielt ein Probespieler alle vier spielbaren Epochen je zweimal komplett durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist.
+Das Skript lädt fehlende Rohdaten selbst. `npm test` prüft Kartendaten, Bilder, Server und Spielregeln, für jedes Land einzeln. Dabei spielt ein Probespieler in beiden Ländern alle fünf Epochen mehrmals durch und meldet, wenn ein Auftrag nicht mehr zu schaffen ist. Die Prüfungen stehen in `test/pruefe-*.js`, was sich zwischen den Ländern unterscheidet, in den kleinen Dateien daneben.
