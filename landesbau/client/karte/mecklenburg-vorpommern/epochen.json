@@ -1,0 +1,368 @@
+[
+ {
+  "id": "f",
+  "name": "Frühzeit",
+  "jahr": "um 1150",
+  "spiel": "1121 bis 1168",
+  "stand": 1168,
+  "kurz": "Auf Rügen steht ein Gott mit vier Köpfen, und die Dänen kommen mit Schiffen.",
+  "text": "Zwischen Trave und Oder leben slawische Stämme. Im Westen sitzen die Obotriten, in der Mitte die Kessiner und Zirzipanen, und auf Rügen die Ranen. Fast alle Nachbarn sind schon Christen. Nur in der Tempelburg Arkona fragt man noch ein weißes Pferd, wie die Zukunft wird.",
+  "fakten": [
+   "Svantevit hatte vier Köpfe und schaute in alle Himmelsrichtungen. Ein Mönch aus Dänemark hat genau aufgeschrieben, wie sein Tempel aussah.",
+   "Ein dänischer Kaufmann konnte die Ranen nicht von einem dänischen Fischer unterscheiden: Alle lebten von Heringen, Handel und manchmal vom Raub.",
+   "Der Name Müritz kommt vom slawischen Wort für kleines Meer. Rostock, Schwerin und Stargard sind auch slawische Namen."
+  ],
+  "gebiete": [
+   [
+    "Ranen",
+    13.42,
+    54.5
+   ],
+   [
+    "Obotriten",
+    11.42,
+    53.72
+   ],
+   [
+    "Kessiner",
+    12.2,
+    54.0
+   ],
+   [
+    "Zirzipanen",
+    12.62,
+    53.9
+   ],
+   [
+    "Tollenser",
+    13.3,
+    53.72
+   ],
+   [
+    "Redarier",
+    13.15,
+    53.42
+   ],
+   [
+    "Müritzer",
+    12.6,
+    53.45
+   ],
+   [
+    "Warnower",
+    11.95,
+    53.62
+   ],
+   [
+    "Der große Wald",
+    11.3,
+    53.35,
+    1
+   ],
+   [
+    "Pommern",
+    13.78,
+    53.85
+   ]
+  ],
+  "nachbarn": {
+   "s": "Land der\nBrizanen",
+   "o": "Zur Burg\nStettin",
+   "n": "Königreich\nDänemark",
+   "w": "Zur Burg\nLübeck"
+  },
+  "wege": [
+   [
+    "Weg von Lübeck nach Demmin (vermutet)",
+    [
+     10.9,
+     53.85
+    ],
+    "mecklenburg",
+    "werle",
+    "behren",
+    "demmin",
+    "guetzkow",
+    "wolgast"
+   ],
+   [
+    "Weg nach Arkona (vermutet)",
+    "tribsees",
+    "barth"
+   ]
+  ]
+ },
+ {
+  "id": "m",
+  "name": "Mittelalter",
+  "jahr": "um 1300",
+  "spiel": "1218 bis 1266",
+  "stand": 1323,
+  "kurz": "Koggen, Klöster und Kirchen aus Backstein: Die Hanse macht die Küste reich.",
+  "text": "Fürst Heinrich Borwin gibt 1218 der Stadt Rostock das Recht von Lübeck. Danach geht es Schlag auf Schlag: Siedler kommen aus dem Westen, Mönche brennen Ziegel, und an der Küste wächst eine Stadt nach der anderen. Ihre dicken Schiffe heißen Koggen.",
+  "fakten": [
+   "1259 verbünden sich Lübeck, Rostock und Wismar gegen Seeräuber. Daraus wird später die Hanse.",
+   "Die Ostsee war voll Hering. Weil man an vielen Tagen kein Fleisch essen durfte, kaufte ihn halb Europa. Dafür brauchte man sehr viel Salz.",
+   "Eine Kogge konnte so viel tragen wie 40 Pferdewagen. Gesteuert haben sie etwa 15 Männer."
+  ],
+  "gebiete": [
+   [
+    "Herrschaft Rostock",
+    12.25,
+    54.1
+   ],
+   [
+    "Herrschaft Mecklenburg",
+    11.4,
+    53.92
+   ],
+   [
+    "Herrschaft Werle",
+    12.45,
+    53.62
+   ],
+   [
+    "Grafschaft Schwerin",
+    11.35,
+    53.48
+   ],
+   [
+    "Fürstentum Rügen",
+    13.0,
+    54.25
+   ],
+   [
+    "Herzogtum Pommern",
+    13.72,
+    53.75
+   ],
+   [
+    "Land Stargard",
+    13.35,
+    53.45
+   ],
+   [
+    "Insel Rügen",
+    13.42,
+    54.46
+   ]
+  ],
+  "nachbarn": {
+   "s": "Mark\nBrandenburg",
+   "o": "Herzogtum\nPommern",
+   "n": "Königreich\nDänemark",
+   "w": "Lübeck"
+  },
+  "wege": [
+   [
+    "Küstenstraße der Hanse",
+    [
+     10.9,
+     53.87
+    ],
+    "grevesmuehlen",
+    "wismar",
+    "doberan",
+    "rostock",
+    "ribnitz",
+    "stralsund",
+    "greifswald",
+    "anklam"
+   ],
+   [
+    "Weg nach Brandenburg",
+    "rostock",
+    "guestrow",
+    "krakow",
+    "malchow",
+    "roebel",
+    [
+     12.55,
+     53.2
+    ]
+   ],
+   [
+    "Landweg durch Stargard",
+    "anklam",
+    "friedland",
+    "neubrandenburg",
+    "stargard",
+    [
+     13.15,
+     53.25
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "i",
+  "name": "Industriezeit",
+  "jahr": "um 1910",
+  "spiel": "1846 bis 1910",
+  "stand": 1910,
+  "kurz": "Dampfer, Zuckerrüben und die ersten Badegäste im Strandkorb.",
+  "text": "Auf dem Land haben die Gutsherren das Sagen, und viele Familien wandern nach Amerika aus. Aber an der Küste tut sich etwas: In Rostock baut man Schiffe aus Eisen, auf Rügen gräbt man Kreide, und aus Berlin kommen die Züge voller Badegäste.",
+  "fakten": [
+   "1793 begann in Heiligendamm das erste Seebad in Deutschland. Anfangs badete man nur, weil der Arzt es sagte.",
+   "Aus Mecklenburg wanderten zwischen 1850 und 1890 rund 150.000 Menschen aus, die meisten nach Amerika. So viele verließen kaum ein anderes deutsches Land.",
+   "Den ersten Strandkorb baute 1882 ein Korbmacher aus Rostock für eine Frau mit Rheuma."
+  ],
+  "gebiete": [
+   [
+    "Mecklenburg-Schwerin",
+    12.0,
+    53.72
+   ],
+   [
+    "Mecklenburg-Strelitz",
+    13.25,
+    53.42
+   ],
+   [
+    "Provinz Pommern",
+    13.35,
+    53.95
+   ],
+   [
+    "Rügen",
+    13.42,
+    54.46
+   ],
+   [
+    "Fischland und Darß",
+    12.45,
+    54.4
+   ],
+   [
+    "Usedom",
+    14.02,
+    53.92
+   ],
+   [
+    "Griese Gegend",
+    11.2,
+    53.32
+   ]
+  ],
+  "nachbarn": {
+   "s": "Provinz\nBrandenburg",
+   "o": "Stettin",
+   "n": "Dänemark und\nSchweden",
+   "w": "Hamburg\nund Lübeck"
+  }
+ },
+ {
+  "id": "d",
+  "name": "DDR",
+  "jahr": "um 1980",
+  "spiel": "1952 bis 1989",
+  "stand": 1982,
+  "kurz": "Werften, Kutter und der begehrteste Urlaubsplatz im ganzen Land.",
+  "text": "Der Norden hieß jetzt Bezirk Rostock, Bezirk Schwerin und Bezirk Neubrandenburg. Auf den Werften baut man Schiffe für die Sowjetunion, im Überseehafen kommen Bananen und Erz an. Und im Sommer will die ganze DDR an die Ostsee.",
+  "fakten": [
+   "1960 war der Überseehafen in Rostock fertig. Für die Mole sammelten Menschen in der ganzen DDR Steine.",
+   "Jeden Sommer machten an der Küste rund drei Millionen Menschen Urlaub. Die meisten Plätze verteilte die Gewerkschaft.",
+   "Im Winter 1978 auf 1979 schneite es so stark, dass Rügen tagelang von der Welt abgeschnitten war. Panzer schoben den Schnee weg."
+  ],
+  "gebiete": [
+   [
+    "Bezirk Rostock",
+    12.45,
+    54.12
+   ],
+   [
+    "Bezirk Schwerin",
+    11.6,
+    53.55
+   ],
+   [
+    "Bezirk Neubrandenburg",
+    13.2,
+    53.6
+   ],
+   [
+    "Rügen",
+    13.42,
+    54.46
+   ],
+   [
+    "Darß",
+    12.52,
+    54.42
+   ],
+   [
+    "Usedom",
+    14.02,
+    53.92
+   ]
+  ],
+  "nachbarn": {
+   "s": "Bezirk\nPotsdam",
+   "o": "Volksrepublik\nPolen",
+   "n": "Dänemark und\nSchweden",
+   "w": "Bundesrepublik"
+  }
+ },
+ {
+  "id": "g",
+  "name": "Gegenwart",
+  "jahr": "heute",
+  "spiel": "1990 bis heute",
+  "stand": 2026,
+  "kurz": "Kraniche, Kreuzfahrer, Windräder im Meer und sehr viel Himmel.",
+  "text": "Seit 1990 gibt es das Land Mecklenburg-Vorpommern. Zuerst schließen viele Werften, und viele junge Leute ziehen weg. Dann werden die alten Städte schön gemacht, drei Nationalparks geschützt und die Seebäder neu gestrichen. Nirgends in Deutschland ist mehr Platz.",
+  "fakten": [
+   "Nirgends in Deutschland leben so wenige Menschen auf so viel Platz: nur etwa 69 auf einem Quadratkilometer.",
+   "Das Land hat rund 2.000 Seen und fast 2.000 Kilometer Küste, wenn man jede Bucht mitzählt.",
+   "Im Herbst rasten an den Bodden bis zu 70.000 Kraniche. Das ist einer der größten Rastplätze in Europa."
+  ],
+  "gebiete": [
+   [
+    "Mecklenburg",
+    11.95,
+    53.78
+   ],
+   [
+    "Vorpommern",
+    13.45,
+    53.92
+   ],
+   [
+    "Mecklenburgische Seenplatte",
+    12.75,
+    53.45
+   ],
+   [
+    "Mecklenburgische Schweiz",
+    12.6,
+    53.75
+   ],
+   [
+    "Rügen",
+    13.42,
+    54.46
+   ],
+   [
+    "Fischland, Darß, Zingst",
+    12.55,
+    54.41
+   ],
+   [
+    "Usedom",
+    14.02,
+    53.92
+   ],
+   [
+    "Griese Gegend",
+    11.2,
+    53.32
+   ]
+  ],
+  "nachbarn": {
+   "s": "Brandenburg",
+   "o": "Polen",
+   "n": "Dänemark und\nSchweden",
+   "w": "Schleswig-\nHolstein"
+  }
+ }
+]

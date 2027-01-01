@@ -23,11 +23,17 @@ export class Grund {
     for (const s of this.seen) { let a = 1e9, b = 1e9, c = 0, d = 0; for (let i = 0; i < s.t.length; i += 2) { a = Math.min(a, s.t[i]); c = Math.max(c, s.t[i]); b = Math.min(b, s.t[i + 1]); d = Math.max(d, s.t[i + 1]); }
       for (let y = Math.floor(b); y < d; y++) for (let x = Math.floor(a); x < c; x++) { let z = 0; for (let q = 0; q < 25; q++) if (imSee(s, x + 0.1 + q % 5 * 0.2, y + 0.1 + Math.floor(q / 5) * 0.2)) z++; const f = y * W + x; if (z && this.drin[f]) this.see[f] = Math.max(this.see[f], z >= 11 || imSee(s, x + 0.5, y + 0.5) ? 2 : 1); }
       for (let y = Math.floor(b * k.S); y <= d * k.S; y++) for (let x = Math.floor(a * k.S); x <= c * k.S; x++) if (imSee(s, x / k.S, y / k.S)) this.tief[y * (k.gw + 1) + x] = 1; }
+    // Land am Meer: Küstenfelder zählen wie ein Seeufer, meer merkt sich den Unterschied
+    const M = k.meer; this.meer = M?.feld || null; if (M) { this.tief ||= new Uint8Array(M.tief.length); for (let i = 0; i < M.tief.length; i++) if (M.tief[i]) this.tief[i] = 2; for (let f = 0; f < n; f++) if (this.drin[f]) this.see[f] = Math.max(this.see[f], M.feld[f]); }
     // Große Flüsse je Feld, damit die Wegsuche Brücken vermeidet, wo es geht
     this.strom = new Map(); for (const f of k.d.fluss) if (f.b >= 3) for (let i = 0; i + 3 < f.l.length; i += 2) { const s = [f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3], f.b]; for (let y = Math.floor(Math.min(s[1], s[3]) - 0.6); y <= Math.max(s[1], s[3]) + 0.6; y++) for (let x = Math.floor(Math.min(s[0], s[2]) - 0.6); x <= Math.max(s[0], s[2]) + 0.6; x++) { const t = y * W + x; if (!this.strom.has(t)) this.strom.set(t, []); this.strom.get(t).push(s); } }
   }
   /** Ist die Stelle im See? */
-  imWasser(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); return !!this.see[f] && this.seen.some(s => imSee(s, x, y)); }
+  imWasser(x, y) { if (this.k.imMeer(x, y)) return true; const f = Math.floor(y) * this.W + Math.floor(x); return !!this.see[f] && this.seen.some(s => imSee(s, x, y)); }
+  /** Warum man mitten im Wasser nicht bauen kann */
+  nass0(f) { return this.meer?.[f] === 2 ? 'Hier ist Meer.' : 'Hier ist ein See.'; }
+  /** So viele Felder einer Strecke liegen über dem Meer */
+  seestrecke(l) { let s = 0; if (this.meer) for (let i = 0; i + 3 < l.length; i += 2) { const [a, b, c, d] = l.slice(i, i + 4), L = Math.hypot(c - a, d - b); if (this.k.imMeer((a + c) / 2, (b + d) / 2)) s += L; } return s; }
   mitte(f) { return [f % this.W + 0.5, Math.floor(f / this.W) + 0.5]; }
   /** Felder im Quadrat mit Abstand r */
   um(f, r) { const o = [], x = f % this.W, y = Math.floor(f / this.W); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if ((a || b) && x + a >= 0 && x + a < this.W && y + b >= 0 && y + b < this.H) { const t = (y + b) * this.W + x + a; if (this.drin[t]) o.push(t); } return o; }
@@ -36,7 +42,7 @@ export class Grund {
   pfad(x0, y0, x1, y1) {
     const { k } = this, S = k.S, w = k.gw + 1, h = k.d.hoehe, a = Math.round(y0 * S) * w + Math.round(x0 * S), b = Math.round(y1 * S) * w + Math.round(x1 * S), best = new Map([[a, 0]]), von = new Map(), q = [[0, a]], fest = i => { const x = i % w, y = Math.floor(i / w); for (const [c, d] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const m = x + c, n = y + d; if (m >= 0 && n >= 0 && m < k.gw && n < k.gh && k.maske[n * k.gw + m]) return true; } return false; }, zx = b % w, zy = Math.floor(b / w);
     const N = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1]], rein = e => { let i = q.length; q.push(e); while (i) { const p = (i - 1) >> 1; if (q[p][0] <= e[0]) break; q[i] = q[p]; i = p; } q[i] = e; }, raus = () => { const t = q[0], e = q.pop(); if (q.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= q.length) break; if (c + 1 < q.length && q[c + 1][0] < q[c][0]) c++; if (q[c][0] >= e[0]) break; q[i] = q[c]; i = c; } q[i] = e; } return t; };
-    while (q.length) { const [, i] = raus(); if (i === b) break; const x = i % w, y = Math.floor(i / w), c = best.get(i); for (const [dx, dy] of N) { const X = x + dx, Y = y + dy, j = Y * w + X; if (X < 0 || Y < 0 || X > k.gw || Y > k.gh || j !== b && !fest(j)) continue; const d = Math.hypot(dx, dy), m = c + d * (1 + (Math.abs(h[j] - h[i]) / d / 22) ** 1.5) + (this.strom.get(Math.floor((y + Y) / 2 / S) * k.W + Math.floor((x + X) / 2 / S))?.some(s => quert(s, x / S, y / S, X / S, Y / S)) ? 9 : 0) + (this.tief?.[j] ? 5 * d : 0); if (m < (best.get(j) ?? 1e9)) { best.set(j, m); von.set(j, i); rein([m + Math.hypot(X - zx, Y - zy), j]); } } }
+    while (q.length) { const [, i] = raus(); if (i === b) break; const x = i % w, y = Math.floor(i / w), c = best.get(i); for (const [dx, dy] of N) { const X = x + dx, Y = y + dy, j = Y * w + X; if (X < 0 || Y < 0 || X > k.gw || Y > k.gh || j !== b && !fest(j)) continue; const d = Math.hypot(dx, dy), m = c + d * (1 + (Math.abs(h[j] - h[i]) / d / 22) ** 1.5) + (this.strom.get(Math.floor((y + Y) / 2 / S) * k.W + Math.floor((x + X) / 2 / S))?.some(s => quert(s, x / S, y / S, X / S, Y / S)) ? 9 : 0) + (this.tief?.[j] ? (this.tief[j] === 2 ? 12 : 5) * d : 0); if (m < (best.get(j) ?? 1e9)) { best.set(j, m); von.set(j, i); rein([m + Math.hypot(X - zx, Y - zy), j]); } } }
     if (!von.has(b)) return null; let l = [], i = b; while (i !== a) { l.push([i % w / S, Math.floor(i / w) / S]); i = von.get(i); } l.push([x0, y0]); l.reverse(); l[l.length - 1] = [x1, y1];
     for (let r = 0; r < 2; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } o.push(l[l.length - 1]); l = o; }
     return l.filter((p, i) => i % 2 === 0 || i === l.length - 1).flat().map(v => Math.round(v * 100) / 100);
@@ -56,7 +62,11 @@ export class Grund {
   /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
   fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
-  bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o; }
+  bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o.concat(this.sund(l)); }
+  /** Meerengen auf einer Strecke: Jede braucht eine Fähre, einen Damm oder eine große Brücke und zählt wie ein Strom */
+  sund(l) { const o = []; if (!this.meer) return o; let s = 0; for (let i = 0; i + 3 < l.length; i += 2) { const [a, b, c, d] = l.slice(i, i + 4); if (this.k.imMeer((a + c) / 2, (b + d) / 2)) s += Math.hypot(c - a, d - b); else { if (s > 0.12) o.push(5); s = 0; } } return o; }
+  /** Über das offene Meer führt kein Weg, nur über schmale Stellen */
+  zuviel(l) { return this.meer && this.seestrecke(l) > 1.9 ? 'Dazwischen liegt zu viel Meer.' : null; }
 }
 /** Große Nachbarstadt mitten im Land (TEXTE.haupt): Man baut sie nicht selbst, aber Wege führen hin. Sie wächst nach den echten Zahlen. */
 export function hauptstadt(land, id, ep, i, jahr) { const o = land.k.orte.find(o => o.id === id), ew = einwohnerUm(o.pop, jahr); return { i, k: id, name: o.namen?.[ep] || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2), st: 3, ew, ew0: ew, haupt: 1 }; }

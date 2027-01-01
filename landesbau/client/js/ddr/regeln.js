@@ -94,7 +94,7 @@ export function stadtBei(land, d, art, f) {
 const aufStrasse = (st, [x, y]) => st.wege.some(({ l }) => { for (let i = 0; i + 3 < l.length; i += 2) { const a = l[i + 2] - l[i], b = l[i + 3] - l[i + 1], t = klemme(((x - l[i]) * a + (y - l[i + 1]) * b) / (a * a + b * b || 1), 0, 1); if (Math.hypot(l[i] + a * t - x, l[i + 1] + b * t - y) < 0.5) return true; } return false; });
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
-  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (land.tabu?.[f]) return T.haupt.tabu[land.tabu[f]]; if (!d.mein(f)) return 'Hier planst du noch nicht.'; if (land.see[f] === 2) return 'Hier ist ein See.'; const da = d.voll.get(f);
+  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (land.tabu?.[f]) return T.haupt.tabu[land.tabu[f]]; if (!d.mein(f)) return 'Hier planst du noch nicht.'; if (land.see[f] === 2) return land.nass0(f); const da = d.voll.get(f);
   if (art === 'see') return da?.art !== 'tagebau' ? 'Ein Badesee entsteht nur in einem leeren Tagebau.' : leer(st, da) ? null : `Hier wird noch Kohle gefördert, etwa ${Math.ceil((DAUER - st.monat + da.neu) / 12)} Jahre lang.`; if (da) return 'Hier steht schon etwas.';
   if (INDUSTRIE.test(art) && (!/tagebau|kali/.test(art) || land.lager(f) === art)) { const n = wohntNah(land, st.orte, radius, f, st.bauten.filter(b => b.art === 'neubau')); if (n) return n; }
   if (art === 'neubau' && st.bauten.some(b => INDUSTRIE.test(b.art) && !leer(st, b) && land.weit(b.f, f) < 2)) return 'Zu nah an einer Industrieanlage. Zwischen Wohnungen und Industrie bleibt ein Feld frei.';
@@ -122,7 +122,7 @@ export const reichweite = art => WEITE[art] || 0;
 /** Plan für eine Straße zwischen zwei Städten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle eine zweite Stadt.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Städte sind schon verbunden.' }; const weit = { grund: 'Das ist zu weit. Baue über eine Stadt dazwischen.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return weit;
-  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; const L = laenge(l); if (L > WEG_MAX) return weit; const br = land.bruecken(l); return { l, laenge: L, bruecken: br.length, kosten: { geld: Math.ceil(L * 1.5), beton: Math.ceil(L) + br.reduce((s, x) => s + (x >= 5 ? 15 : 6), 0) } };
+  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; if (land.zuviel(l)) return { grund: land.zuviel(l) }; const L = laenge(l); if (L > WEG_MAX) return weit; const br = land.bruecken(l); return { l, laenge: L, bruecken: br.length, kosten: { geld: Math.ceil(L * 1.5), beton: Math.ceil(L) + br.reduce((s, x) => s + (x >= 5 ? 15 : 6), 0) } };
 }
 export function ausbau(st, land, d, o) { const a = AUSBAU[o.st + 1]; if (!a) return null; const j = d.je.get(o.i), n = st.orte.filter(p => !p.haupt && p.st > o.st).length - [3, 0, 0][o.st], m = 1 + 0.05 * Math.max(0, n) * (o.st + 1); return { ...a, kosten: Object.fromEntries(Object.entries(a.kosten).map(([g, k]) => [g, Math.round(k * m)])), grund: o.ew < a.ew ? `Dafür müssen hier ${a.ew.toLocaleString('de-DE')} Menschen leben.` : o.st && !j.wege ? 'Die Stadt braucht zuerst eine Fernstraße.' : o.st === 1 && !j.strom ? 'Dafür braucht es ein Kraftwerk in der Nähe.' : null }; }
 

@@ -82,7 +82,7 @@ export const bau = (land, o) => o.k ? (land.kb ||= new Map(land.k.orte.map(q => 
 export function kosten(st, art) { const k = { ...ART[art].kosten }; if (art === 'dorf') k.silber += 2 * st.stat.dorf; return k; }
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
-  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Dieses Gebiet gehört noch nicht dazu.'; if (d.voll.has(f)) return 'Hier steht schon etwas.'; if (land.see[f] === 2) return 'Hier ist ein See.'; const um = land.um(f, 1);
+  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Dieses Gebiet gehört noch nicht dazu.'; if (d.voll.has(f)) return 'Hier steht schon etwas.'; if (land.see[f] === 2) return land.nass0(f); const um = land.um(f, 1);
   if (art === 'roden') return !d.wald(f) ? 'Hier ist kein Wald.' : um.some(t => !d.wald(t)) ? null : 'Rode vom Waldrand aus.';
   if (art === 'dorf') { if (d.wald(f)) return 'Hier steht Wald. Rode ihn zuerst.'; if (st.orte.some(o => Math.max(Math.abs(o.f % land.W - f % land.W), Math.abs(Math.floor(o.f / land.W) - Math.floor(f / land.W))) < 2)) return 'Zu nah am nächsten Ort.'; return aecker(land, d, f).length < 2 ? 'Zu wenig freies Ackerland ringsum.' : null; }
   if (art === 'forst') return um.filter(d.wald).length < 3 ? 'Zu wenig Wald ringsum.' : null; if (art === 'stein') return land.steinig[f] ? null : T.keinstein || 'Hier liegt kein guter Stein.';
@@ -106,7 +106,7 @@ export const reichweite = art => WEITE[art] || 0;
 /** Plan für einen Weg zwischen zwei Orten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle einen zweiten Ort.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Orte sind schon verbunden.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return { grund: 'Das ist zu weit. Baue über einen Ort dazwischen.' };
-  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; const L = laenge(l), br = land.bruecken(l), stein = br.reduce((s, x) => s + (x >= 5 ? 14 : 6), 0); if (L > WEG_MAX) return { grund: 'Das ist zu weit. Baue über einen Ort dazwischen.' };
+  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; if (land.zuviel(l)) return { grund: land.zuviel(l) }; const L = laenge(l), br = land.bruecken(l), stein = br.reduce((s, x) => s + (x >= 5 ? 14 : 6), 0); if (L > WEG_MAX) return { grund: 'Das ist zu weit. Baue über einen Ort dazwischen.' };
   return { l, laenge: L, bruecken: br.length, kosten: { holz: Math.ceil(L * 2), ...(stein ? { stein } : {}), silber: Math.ceil(L) } };
 }
 export function ausbau(st, land, d, o) { const a = AUSBAU[o.st + 1]; if (!a) return null; const j = d.je.get(o.i); return { ...a, grund: o.ew < a.ew ? `Dafür müssen hier ${a.ew.toLocaleString('de-DE')} Menschen leben.` : !j.wege ? 'Der Ort braucht zuerst einen Weg.' : null }; }

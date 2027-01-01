@@ -79,6 +79,7 @@ function beschriften() {
   for (const [k, [x, y]] of Object.entries(LAND.nachbarn)) if (ep.nachbarn[k]) el('nachbar', ep.nachbarn[k], { x, y, frei: true, w: 1e3, ab: 75, nah: 999 });
   const mitte = l => { const i = Math.floor(l.length / 4) * 2; return { x: l[i], y: l[i + 1] }; };
   for (const [n, t] of Object.entries(LAND.fluss)) { const f = K.d.fluss.filter(f => f.n === n).sort((a, b) => b.l.length - a.l.length)[0]; if (f) el('fluss', t, { ...mitte(f.l), dy: 0, w: n === LAND.strom ? 7e4 : 5e3, nah: n === LAND.strom ? 200 : 90 }); }
+  for (const [t, lon, lat] of LAND.meer || []) { const [x, y] = feld(lon, lat); el('fluss meer', t, { x, y, dy: 0, w: 2e5, nah: t === LAND.meer[0][0] ? 999 : 130 }); }
   for (const s of welt.seen) if (s.n && s.a > 1.6 && !welt.orte.some(o => name(o, ep.id) === s.n)) el('fluss', s.n, { x: s.x, y: s.y, dy: 0, w: 2e3 + s.a, nah: 52 });
   for (const w of welt.spur) el('strasse', w.n, { ...mitte(w.l), dy: 0, w: 6e4, nah: 210, weg: true }); schilder.fertig();
 }

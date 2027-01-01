@@ -71,4 +71,18 @@ BRANDENBURG = dict(
     um80=lambda t, x, feld: not any(a in t for a in ('A14', 'A20', 'A100', 'A103', 'A104', 'A111', 'A113', 'A117')),
     gesperrt=lambda t, x, feld: False)
 
-LAENDER = {'sachsen': SACHSEN, 'thueringen': THUERINGEN, 'sachsen-anhalt': SACHSEN_ANHALT, 'brandenburg': BRANDENBURG}
+MECKLENBURG_VORPOMMERN = dict(
+    name='Mecklenburg-Vorpommern', E0=202500, N0=6070000, W=104, H=73, epsg=25833, kueste=2.6, seegebiet=((12.651, 54.608, 2.0),),   # kueste: so viele Felder Meer liegen vor dem Land noch auf der Karte; seegebiet: Länge, Breite und Umkreis für Orte weiter draußen (Windpark Baltic 1)
+    bbox=(195000, 5875000, 480000, 6075000), dgm=((590000, 875000), (5870000, 6090000)),
+    fluss={'Elbe': 5, 'Warnow': 3.2, 'Peene': 3.4, 'Elde': 2.4, 'Recknitz': 2, 'Trebel': 2, 'Tollense': 2, 'Uecker': 2, 'Sude': 1.7, 'Nebel': 1.5, 'Stepenitz': 1.5, 'Randow': 1.5, 'Landgraben': 1.3, 'Mildenitz': 1.3, 'Löcknitz': 1.3, 'Havel': 1.6, 'Barthe': 1.2, 'Ostpeene': 1.3, 'Westpeene': 1.1, 'Schaale': 1.2, 'Boize': 1.1, 'Schilde': 1.1,
+           'Rögnitz': 1.1, 'Radegast': 1.1, 'Datze': 1.1, 'Zarow': 1.3, 'Wallensteingraben': 1.1, 'Hellbach': 1, 'Beke': 1, 'Ryck': 1.4, 'Ziese': 1, 'Linde': 1, 'Schwinge': 1, 'Maurine': 1, 'Ibitzgraben': 1, 'Dosse': 1}, durch=('Warnow', 'Peene', 'Elde', 'Tollense', 'Havel', 'Nebel', 'Mildenitz'), breit=('Elbe',), arme=0.7,
+    kanal={'Ludwigsluster Kanal': (1760, 1), 'Müritz-Elde-Wasserstraße': (1836, 1.8), 'Störkanal': (1836, 1.4), 'Müritz-Havel-Kanal': (1836, 1.6), 'Bützow-Güstrow-Kanal': (1896, 1.2)},
+    see={'Polder Anklamer Stadtbruch': (1995, 0), 'Vernässungszone Galenbecker See': (2008, 0), 'Friedrichsmoorer Karpfenteich': (1500, 0)}, sonst=(-9000, 0), klein=0.15,
+    namenlos=lambda x, y: 2000, grube80=(), grube26=(), loch80=[], loch26=[],
+    alt=[(13.40, 54.42, 12), (13.35, 54.30, 9), (13.28, 54.60, 6), (11.45, 53.85, 10), (11.42, 53.62, 9), (11.70, 53.72, 7), (12.15, 54.02, 9), (12.35, 53.92, 7), (12.55, 53.92, 7), (12.75, 53.82, 8), (12.95, 53.95, 7), (13.15, 53.62, 9), (13.25, 53.48, 7), (12.60, 53.58, 7), (13.05, 54.05, 7), (13.55, 53.90, 8), (13.75, 53.98, 5), (13.95, 53.90, 5),
+         (11.85, 53.45, 6), (11.15, 53.72, 6), (10.95, 53.82, 6), (12.20, 53.75, 6), (13.95, 53.50, 7), (12.75, 54.32, 5), (11.20, 53.42, 5), (11.05, 53.38, 5)], grenze=(200, 300),
+    # A 11 von früher, A 19 seit 1978, A 24 seit 1982. A 14 und A 20 kamen erst nach 1990
+    um80=lambda t, x, feld: any(a in t for a in ('A11', 'A19', 'A24')),
+    gesperrt=lambda t, x, feld: False)
+
+LAENDER = {'sachsen': SACHSEN, 'thueringen': THUERINGEN, 'sachsen-anhalt': SACHSEN_ANHALT, 'brandenburg': BRANDENBURG, 'mecklenburg-vorpommern': MECKLENBURG_VORPOMMERN}

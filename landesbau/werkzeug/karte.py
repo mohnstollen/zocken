@@ -3,7 +3,7 @@
 
 Quelle: © GeoBasis-DE / BKG, Datenlizenz Deutschland Namensnennung 2.0 (dl-de/by-2-0), Daten verändert.
 Aufruf:  pip install numpy shapely rasterio pyproj
-         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen|sachsen-anhalt|brandenburg     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
+         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen|sachsen-anhalt|brandenburg|mecklenburg-vorpommern     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
 
 Ein Feld ist 2,5 km × 2,5 km. Gelände und Bewuchs liegen auf einem halb so großen Raster.
 """
@@ -41,7 +41,14 @@ lines = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'LineSt
 # ---------- Umriss und Höhen ----------
 land = u(unary_union([g for g, p in layer('lan') if p.get('gen') in (L['name'], L.get('innen'))]))
 innen = [max(polys(u(g)), key=lambda p: p.area) for g, p in layer('lan') if p.get('gen') == L.get('innen')]   # Berlin liegt mitten in Brandenburg
+if L.get('kueste'):                                           # Land am Meer: Die Karte ist das Land mit allen Inseln und einem Streifen Meer davor, am Stück
+    teil = lambda gf: unary_union([u(g) for g, p in layer('lan') if p.get('gen') == L['name'] and p.get('gf') in gf]); fest, nass = teil((4,)), teil((1, 2))
+    land = unary_union([fest, nass.intersection(unary_union([fest.buffer(L['kueste']), *[Point(feld(a, b)).buffer(r) for a, b, r in L.get('seegebiet', ())]]))]).buffer(6).buffer(-6).intersection(unary_union([fest, nass]).buffer(0.05))
 land = max(polys(land), key=lambda p: p.area); land = Polygon(land.simplify(0.09).exterior); shapely.prepare(land)
+meer = None
+if L.get('kueste'):
+    trocken = [Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 0.05]).simplify(0.05) for p in polys(fest.buffer(0.03).buffer(-0.03)) if p.area > 0.03]; trocken = unary_union(trocken).intersection(land.buffer(0.3)); meer = land.difference(trocken).buffer(-0.07, quad_segs=1).buffer(0.1, quad_segs=1).intersection(land).difference(trocken)   # ohne die schmalen Ritzen an der Landgrenze
+    trocken = unary_union([land.difference(meer), trocken.buffer(0.5, quad_segs=2).difference(land)]).buffer(0.02, quad_segs=1).buffer(-0.02, quad_segs=1); trocken = unary_union([p.simplify(0.04) for p in polys(trocken) if p.area > 0.03]); meer = land.difference(trocken); shapely.prepare(meer)
 (e0, e1), (n0, n1) = L['dgm']; dgm = load('https://sgx.geodatenzentrum.de/wcs_dgm200_inspire?service=WCS&version=2.0.1&request=GetCoverage&coverageId=dgm200_inspire__EL.GridCoverage' + f'&subset=E({e0},{e1})&subset=N({n0},{n1})&format=image/tiff', 'dgm.tif')
 step = FELD / S; h = np.full((GH + 1, GW + 1), np.nan, 'f4')
 with rasterio.open(dgm) as d:
@@ -51,6 +58,10 @@ while np.isnan(h).any():                                      # jenseits der Sta
     p = np.pad(h, 1, constant_values=np.nan); n = np.stack([p[1 + j:p.shape[0] - 1 + j, 1 + i:p.shape[1] - 1 + i] for i in (-1, 0, 1) for j in (-1, 0, 1)])
 
     with warnings.catch_warnings(): warnings.simplefilter('ignore'); h = np.where(np.isnan(h), np.nanmean(n, 0), h)
+
+if meer is not None:                                          # Das Meer liegt auf 0, das Land wenigstens ein kleines Stück darüber
+    for j in range(GH + 1):
+        for i in range(GW + 1): h[j, i] = 0 if meer.contains(Point(i / S, j / S)) or not land.contains(Point(i / S, j / S)) and meer.distance(Point(i / S, j / S)) < trocken.distance(Point(i / S, j / S)) else max(h[j, i], 1)
 
 # ---------- Dreiecke: ganze Felder als Bitmaske, Randstücke passend zugeschnitten ----------
 mask, rand = [], []
@@ -135,7 +146,9 @@ see, grube80 = [], []
 for g, p in layer('see'):
     g = u(g); n = p.get('nam')
     if not g.intersects(land) or g.intersection(land).area < L.get('klein', 0.075): continue
-    g = g.intersection(land); c = g.centroid; j, t = seit(n, c.x, c.y)
+    g = g.intersection(land); g = g.difference(meer) if meer is not None else g
+    if g.area < L.get('klein', 0.075): continue
+    c = g.centroid; j, t = seit(n, c.x, c.y)
     if t: grube80.append(g.buffer(0.3))
     see.append({'n': n or '', 'j': j, 'x': round(c.x, 2), 'y': round(c.y, 2), 'a': round(g.area * 6.25, 1), 't': drape(g.simplify(0.05).buffer(0.03 if g.area > 0.3 else 0.07, quad_segs=2))})
 for g, p in layer('breit') if L.get('weit') else []:          # Wo die Havel breit wie ein See ist
@@ -161,6 +174,7 @@ for j in range(GH):
     for i in range(GW):
         x, y = (i + 0.5) / S, (j + 0.5) / S; P = Point(x, y)
         if not land.intersects(box(i / S, j / S, (i + 1) / S, (j + 1) / S)): [v.append('.') for v in decke.values()]; continue
+        if meer is not None and (meer.contains(P) or not trocken.intersects(box(i / S, j / S, (i + 1) / S, (j + 1) / S))): [v.append('s') for v in decke.values()]; continue
         w = 'w' if wald.contains(P) else 'f'; hoch = h[j, i]
         decke['f'].append('f' if hoch < tief and offen(alt, x, y) else 'w'); decke['m'].append('f' if hoch < mittel and offen(neu, x, y) else 'w')
         decke['i'].append(w); decke['d'].append('t' if grube80.contains(P) else w); decke['g'].append('t' if grube26.contains(P) else w)
@@ -210,10 +224,17 @@ for ep in json.load(open(os.path.join(OUT, 'epochen.json'))):
         st = [pos[s] if isinstance(s, str) else shapely.ops.nearest_points(land.buffer(-0.8), Point(feld(*s)))[0].coords[0] for s in st]; l = [st[0]]
         for p, q in zip(st, st[1:]): l += weg(p, q)[1:-1] + [q]
         wege.setdefault(ep['id'], []).append({'n': n, 'l': r2(glatt(l))})
+if meer is not None:                                          # je halbes Feld: l Land, s Meer, x beides. ufer: Wasser in den gemischten Feldern als Dreiecke, kueste: Linien um Festland und Inseln
+    art, misch = [], []
+    for j in range(GH):
+        for i in range(GW):
+            b = box(i / S, j / S, (i + 1) / S, (j + 1) / S); art.append('s' if meer.contains(b) else 'x' if meer.intersects(b) else 'l')
+            if art[-1] == 'x': misch += drape(meer.intersection(b))
+    kueste = {'art': rle(art), 'ufer': misch, 'kueste': [r2(r.coords) for p in polys(trocken) for r in (p.exterior, *p.interiors)]}
 o = {'quelle': '© GeoBasis-DE / BKG (2026), dl-de/by-2-0, Daten verändert', 'w': W, 'h': H, 's': S, 'hoehe': [int(round(float(v))) for v in h.ravel()], 'maske': rle(['abcd'[m] for m in mask]), 'rand': rand,
      'umriss': r2(land.exterior.coords), 'fluss': fluss, 'see': see, 'decke': {k: rle(v) for k, v in decke.items()},
      'autobahn': {'zu': strecke([a for a in ab if L['gesperrt'](a[1], a[2], feld)]), 'd': strecke([a for a in ab if L['um80'](a[1], a[2], feld)]), 'g': strecke(ab)},
      'strasse': netz([g for g, b, w in str_ if w == '1303'], 0.8, 0.09), 'bahn': {'i': gleis(True), 'g': gleis(False)},
-     'wege': wege, **({'kanal': kanal} if kanal else {}), **({'innen': r2(innen[0].simplify(0.05).exterior.coords)} if innen else {})}
+     'wege': wege, **({'kanal': kanal} if kanal else {}), **({'meer': kueste} if meer is not None else {}), **({'innen': r2(innen[0].simplify(0.05).exterior.coords)} if innen else {})}
 json.dump(o, open(os.path.join(OUT, 'karte.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print({k: len(json.dumps(v)) for k, v in o.items()}, 'Fläche', round(land.area * 6.25), 'km²')

@@ -36,10 +36,10 @@ test('Einwohnerzahlen passen zur Epoche', () => {
   assert.ok(groesse(l, 'g').n > groesse(ort(P.klein), 'g').n * 3);
 });
 test('Seen entstehen erst mit der Zeit', () => {
-  const da = (n, e) => K.seen(ep(e)).some(s => s.n === n); assert.ok(!da(P.see, 'd') && da(P.see, 'g')); assert.ok(!da(P.talsperre, 'i') && da(P.talsperre, 'd')); const n = E.map(e => K.seen(e).length); assert.ok(n.every((v, i) => !i || v >= n[i - 1]), n.join());
+  const da = (n, e) => K.seen(ep(e)).some(s => s.n === n); if (P.see) assert.ok(!da(P.see, 'd') && da(P.see, 'g')); if (P.talsperre) assert.ok(!da(P.talsperre, 'i') && da(P.talsperre, 'd')); const n = E.map(e => K.seen(e).length); assert.ok(n.every((v, i) => !i || v >= n[i - 1]), n.join());
 });
-test('Wald schwindet nach der Frühzeit, Tagebaue gibt es nur in DDR und Gegenwart', () => {
-  const z = (e, c) => K.decke[e].filter(x => x === c).length; assert.ok(z('f', 'w') > z('m', 'w') && z('m', 'w') > z('i', 'w')); assert.deepEqual(['f', 'm', 'i'].map(e => z(e, 't')), [0, 0, 0]); assert.ok(z('d', 't') > z('g', 't') && z('g', 't') >= P.tagebau);
+test(P.tagebau ? 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nur in DDR und Gegenwart' : 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nie', () => {
+  const z = (e, c) => K.decke[e].filter(x => x === c).length; assert.ok(z('f', 'w') > z('m', 'w') && z('m', 'w') > z('i', 'w')); assert.deepEqual(['f', 'm', 'i'].map(e => z(e, 't')), [0, 0, 0]); P.tagebau ? assert.ok(z('d', 't') > z('g', 't') && z('g', 't') >= P.tagebau) : assert.deepEqual([z('d', 't'), z('g', 't')], [0, 0]);
 });
 if (P.innen) test('Das Land in der Mitte hat eine eigene Grenze', () => { const u = D.innen, [x, y] = feld(...P.innen); let o = false; for (let i = 0, j = u.length - 2; i < u.length; j = i, i += 2) if (u[i + 1] > y !== u[j + 1] > y && x < (u[j] - u[i]) * (y - u[i + 1]) / (u[j + 1] - u[i + 1]) + u[i]) o = !o; assert.ok(o); for (let i = 0; i < u.length; i += 2) assert.ok(K.innen(u[i], u[i + 1])); });
 if (P.kanal) test('Kanäle gibt es erst, wenn sie gegraben sind', () => { for (const [n, j] of P.kanal) { const l = D.kanal.filter(k => k.n === n); assert.ok(l.length && l.every(k => k.j === j && k.l.length >= 4), n); } });

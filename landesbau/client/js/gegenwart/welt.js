@@ -19,7 +19,7 @@ export class GegenwartWelt extends Spielwelt {
   radius(o) { return radius(o); }
   /** Stauseen und Badeseen, die es 1990 schon gab */
   get seen() { return this.gewaesser ||= this.k.d.see.filter(s => s.j <= 1990 && s.a > 0.8); }
-  wasser(x, y) { return this.seen.some(s => imSee(s, x, y)); }
+  wasser(x, y) { return this.k.imMeer(x, y) || this.seen.some(s => imSee(s, x, y)); }
 
   /** Häuser, Bauwerke und Rauch: setz(Schlüssel, Modell, Variante, x, y, Drehung, Größe) */
   besetze(setz, rauch, Y) {

@@ -93,7 +93,7 @@ export function stadtBei(land, d, art, f) {
 }
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
-  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Hier darfst du noch nicht bauen.'; if (d.voll.has(f)) return 'Hier steht schon etwas.'; if (land.see[f] === 2) return 'Hier ist ein See.';
+  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Hier darfst du noch nicht bauen.'; if (d.voll.has(f)) return 'Hier steht schon etwas.'; if (land.see[f] === 2) return land.nass0(f);
   if (art === 'zeche' && land.kohle[f] < 0) return 'Hier liegt keine Kohle.'; if (art === 'ziegelei') { if (d.wald(f)) return 'Hier steht Wald.'; if (land.hoch[f] > 420) return 'Im Gebirge gibt es kaum Lehm.'; }
   if (INDUSTRIE.test(art)) { const n = wohntNah(land, st.orte, radius, f); if (n) return n; }
   if (art === 'talsperre') return !land.fluss[f] && !(T.wasser && land.see[f]) || land.hoch[f] < T.sperrhoehe ? T.wasser?.grund || 'Eine Talsperre braucht einen Fluss im Bergland.' : st.bauten.some(b => b.art === 'talsperre' && land.weit(b.f, f) < 5) ? T.wasser?.nah || 'Zu nah an der nächsten Talsperre.' : null;
@@ -117,7 +117,7 @@ const ueber = (land, a, m, b) => { const L = Math.hypot(b.x - a.x, b.y - a.y), g
 /** Plan für eine Strecke zwischen zwei Städten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle eine zweite Stadt.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Städte sind schon verbunden.' }; const weit = { grund: 'Das ist zu weit. Baue über eine Stadt dazwischen.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return weit;
-  const tal = [a.k, b.k].sort().join() === T.sonder.paar && land.k.orte.find(o => o.id === T.sonder.ort), l = tal ? ueber(land, a, tal, b) : land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; const L = laenge(l); if (L > WEG_MAX) return weit;
+  const tal = [a.k, b.k].sort().join() === T.sonder.paar && land.k.orte.find(o => o.id === T.sonder.ort), l = tal ? ueber(land, a, tal, b) : land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; if (land.zuviel(l)) return { grund: land.zuviel(l) }; const L = laenge(l); if (L > WEG_MAX) return weit;
   const br = land.bruecken(l); let hub = 0; for (let i = 0; i + 3 < l.length; i += 2) hub += Math.abs(land.k.meter(l[i + 2], l[i + 3]) - land.k.meter(l[i], l[i + 1])); const ziegel = br.reduce((s, x) => s + (x >= 5 ? 20 : 8), 0) + Math.round(Math.max(0, hub - 150) / 40) + (tal ? T.sonder.ziegel : 0);
   return { l, laenge: L, bruecken: br.length, tal: !!tal, kosten: { geld: Math.ceil(L * 2), eisen: Math.ceil(L * 1.5), ...(ziegel ? { ziegel } : {}) } };
 }

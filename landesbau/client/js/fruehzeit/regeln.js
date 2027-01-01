@@ -82,7 +82,7 @@ export const kiefern = (land, d, f) => land.um(f, 1).filter(t => d.wald(t) && LA
 export function kosten(st, art) { const k = { ...ART[art].kosten }; if (art === 'dorf') k.nahrung += Math.min(35, st.stat.dorf); return k; }
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
-  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Hier leben eure Nachbarn.'; if (d.voll.has(f)) return 'Hier ist schon etwas.'; if (land.see[f] === 2) return 'Hier ist ein See.'; const um = land.um(f, 1), wild = land.gebiet[f] === 4, nah = (l, r) => l.some(b => land.weit(b.f, f) <= r), gleich = r => st.bauten.some(b => b.art === art && land.weit(b.f, f) < r);
+  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (!d.mein(f)) return 'Hier leben eure Nachbarn.'; if (d.voll.has(f)) return 'Hier ist schon etwas.'; if (land.see[f] === 2) return land.nass0(f); const um = land.um(f, 1), wild = land.gebiet[f] === 4, nah = (l, r) => l.some(b => land.weit(b.f, f) <= r), gleich = r => st.bauten.some(b => b.art === art && land.weit(b.f, f) < r);
   if (art === 'roden') return !d.wald(f) ? 'Hier ist kein Wald.' : wild ? T.wildroden : um.some(t => !d.wald(t)) ? null : 'Rode vom Waldrand aus.'; if (f === land.felsen.f) return T.felsen;
   if (art === 'dorf') { if (wild) return T.urwald; if (d.wald(f)) return 'Hier steht Wald. Rode ihn zuerst.'; if (st.orte.some(o => Math.max(Math.abs(o.f % land.W - f % land.W), Math.abs(Math.floor(o.f / land.W) - Math.floor(f / land.W))) < 2)) return 'Zu nah am nächsten Ort.'; if (!land.nass[f]) return WASSER; return aecker(land, d, f).length < 2 ? 'Zu wenig freies Land ringsum.' : null; }
   if (art === 'fischer') return !land.fluss[f] && !land.see[f] ? WORT.wasser : gleich(2) ? 'Zu nah am nächsten Fischer.' : nah(d.orte, 3) ? null : 'Zu weit weg vom nächsten Ort.'; if (art === 'zeidler') return !d.wald(f) || um.filter(d.wald).length < 5 ? 'Bienen brauchen mehr Wald ringsum.' : gleich(2) ? 'Zu nah an den nächsten Bienenbäumen.' : null;
@@ -119,7 +119,7 @@ export const SALZHOLZ = SIEDEHOLZ, reichweite = art => WEITE[art] || (art === 'k
 /** Plan für einen Pfad zwischen zwei Orten: Linie, Kosten, Furten oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle einen zweiten Ort.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Orte sind schon verbunden.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return { grund: 'Das ist zu weit. Gehe über einen Ort dazwischen.' };
-  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; const L = laenge(l), n = land.bruecken(l).length; if (L > WEG_MAX) return { grund: 'Das ist zu weit. Gehe über einen Ort dazwischen.' }; return { l, laenge: L, bruecken: n, kosten: { holz: Math.ceil(L * ART.weg.kosten.holz) + 5 * n } };
+  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; if (land.zuviel(l)) return { grund: land.zuviel(l) }; const L = laenge(l), n = land.bruecken(l).length; if (L > WEG_MAX) return { grund: 'Das ist zu weit. Gehe über einen Ort dazwischen.' }; return { l, laenge: L, bruecken: n, kosten: { holz: Math.ceil(L * ART.weg.kosten.holz) + 5 * n } };
 }
 /** Steht eine Burg gleich nebenan (oder im Ort selbst)? */
 export const anBurg = (land, d, o) => d.burgen.some(b => b.b === o || land.weit(b.f, o.f) <= 2.3);
