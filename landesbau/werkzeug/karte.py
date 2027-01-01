@@ -3,7 +3,7 @@
 
 Quelle: © GeoBasis-DE / BKG, Datenlizenz Deutschland Namensnennung 2.0 (dl-de/by-2-0), Daten verändert.
 Aufruf:  pip install numpy shapely rasterio pyproj
-         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen|sachsen-anhalt     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
+         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen|sachsen-anhalt|brandenburg     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
 
 Ein Feld ist 2,5 km × 2,5 km. Gelände und Bewuchs liegen auf einem halb so großen Raster.
 """
@@ -39,7 +39,8 @@ polys = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygo
 lines = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'LineString' and p.length > 0]
 
 # ---------- Umriss und Höhen ----------
-land = u(unary_union([g for g, p in layer('lan') if p.get('gen') == L['name']]))
+land = u(unary_union([g for g, p in layer('lan') if p.get('gen') in (L['name'], L.get('innen'))]))
+innen = [max(polys(u(g)), key=lambda p: p.area) for g, p in layer('lan') if p.get('gen') == L.get('innen')]   # Berlin liegt mitten in Brandenburg
 land = max(polys(land), key=lambda p: p.area); land = Polygon(land.simplify(0.09).exterior); shapely.prepare(land)
 (e0, e1), (n0, n1) = L['dgm']; dgm = load('https://sgx.geodatenzentrum.de/wcs_dgm200_inspire?service=WCS&version=2.0.1&request=GetCoverage&coverageId=dgm200_inspire__EL.GridCoverage' + f'&subset=E({e0},{e1})&subset=N({n0},{n1})&format=image/tiff', 'dgm.tif')
 step = FELD / S; h = np.full((GH + 1, GW + 1), np.nan, 'f4')
@@ -68,14 +69,15 @@ for j in range(GH):
 # ---------- Gewässer ----------
 near = land.buffer(0.14); achse = {}
 for g, p in layer('achse'):
-    if p.get('nam') in FLUSS: achse.setdefault(p['nam'], []).append(u(g))
+    n = L.get('heisst', {}).get(p.get('nam'), p.get('nam'))
+    if n in FLUSS: achse.setdefault(n, []).append(u(g))
 def mittellinie(f):                                           # Breite Ströme sind als Fläche gespeichert: zu jedem Punkt am einen Ufer den nächsten am anderen suchen, dazwischen liegt die Mitte
     r = f.exterior; c = list(r.coords); a = max(range(len(c)), key=lambda i: c[i][1]); b = min(range(len(c)), key=lambda i: c[i][1]); a, b = sorted((a, b)); links, rechts = LineString(c[a:b + 1]), LineString(c[b:] + c[1:a + 1])
     m = [(p, rechts.interpolate(rechts.project(p))) for p in (links.interpolate(t) for t in np.arange(0, links.length, 0.15))]; m = np.array([((p.x + q.x) / 2, (p.y + q.y) / 2) for p, q in m])
     return LineString([m[max(0, i - 2):i + 3].mean(0) for i in range(len(m))])
 for g, p in layer('breit') if L.get('breit') else []:
     if p.get('nam') in L['breit']: achse.setdefault(p['nam'], []).extend(mittellinie(f) for f in polys(u(g)))
-fluss, stau = [], unary_union([u(g) for g, _ in layer('see')]).buffer(0.01) if L['durch'] else None
+fluss, stau = [], unary_union([u(g) for g, _ in layer('see')] + [u(g) for g, p in layer('breit') if p.get('nam') in L.get('weit', ())]).buffer(0.01) if L['durch'] else None
 def talweg(l):                                                # Im Stausee fehlt die Flussachse: durch die Mitte des Sees ergänzen, denn vor der Staumauer floss der Fluss dort weiter
     Q = 0.05
     while True:
@@ -98,6 +100,19 @@ for n, gs in achse.items():
     for l in talweg(lines(m)) if n in L['durch'] else lines(m):
         if l.length > (0.4 if FLUSS[n] > 2 else 0.8): fluss.append({'n': n, 'b': FLUSS[n], 'l': r2(l.simplify(0.05).coords)})
 
+if L.get('arme'):                                             # Nebenarme dicht neben dem Hauptstrom weglassen, sonst zählt eine Brücke doppelt
+    da = {}
+    for f in sorted(fluss, key=lambda f: -LineString(np.reshape(f['l'], (-1, 2))).length):
+        l = LineString(np.reshape(f['l'], (-1, 2))); v = da.setdefault(f['n'], [])
+        if not any(l.difference(k.buffer(L['arme'])).length < 0.35 * l.length for k in v): v.append(l)
+        else: f['weg'] = 1
+    fluss = [f for f in fluss if 'weg' not in f]
+kanal = {n: [] for n in L.get('kanal', {})}
+for g, p in layer('achse'):
+    if p.get('nam') in kanal: kanal[p['nam']].append(u(g))
+def ganz(gs): m = unary_union(gs).intersection(near); return lines(linemerge(m) if m.geom_type == 'MultiLineString' else m)
+kanal = [{'n': n, 'j': L['kanal'][n][0], 'b': L['kanal'][n][1], 'l': r2(l.simplify(0.05).coords)} for n, gs in kanal.items() for l in ganz(gs) if l.length > 0.6]
+
 # Jahr, ab dem es den See gibt, und ob dort um 1980 ein Tagebau war
 WORT = ('teich', 'Teich', 'Lug', 'Lache', 'Horstsee')
 def seit(n, x, y):
@@ -105,7 +120,7 @@ def seit(n, x, y):
     if not n: return (L['namenlos'](x, y), 0)
     if any(w in n for w in WORT): return (1500, 0)
     if any(w in n for w in ('Talsperre', 'Speicher', 'Stausee', 'Vorsperre', 'Pumpspeicher', 'Hochwasser')): return (1975, 0)
-    return (2000, 0)
+    return L.get('sonst', (2000, 0))
 tri = [[Polygon([(i / S, j / S), (i / S, (j + 1) / S), ((i + 1) / S, (j + 1) / S)]), Polygon([(i / S, j / S), ((i + 1) / S, (j + 1) / S), ((i + 1) / S, j / S)])] for j in range(GH) for i in range(GW)]
 def drape(g):                                                 # Fläche an den Geländedreiecken zerschneiden, damit sie genau aufliegt
     o = []; x0, y0, x1, y1 = g.bounds
@@ -119,10 +134,14 @@ def drape(g):                                                 # Fläche an den G
 see, grube80 = [], []
 for g, p in layer('see'):
     g = u(g); n = p.get('nam')
-    if not g.intersects(land) or g.intersection(land).area < 0.075: continue
+    if not g.intersects(land) or g.intersection(land).area < L.get('klein', 0.075): continue
     g = g.intersection(land); c = g.centroid; j, t = seit(n, c.x, c.y)
     if t: grube80.append(g.buffer(0.3))
     see.append({'n': n or '', 'j': j, 'x': round(c.x, 2), 'y': round(c.y, 2), 'a': round(g.area * 6.25, 1), 't': drape(g.simplify(0.05).buffer(0.03 if g.area > 0.3 else 0.07, quad_segs=2))})
+for g, p in layer('breit') if L.get('weit') else []:          # Wo die Havel breit wie ein See ist
+    if p.get('nam') in L['weit']:
+        for q in polys(u(g).buffer(-0.05).buffer(0.05).intersection(land)):
+            if q.area > 0.06: c = q.centroid; see.append({'n': '', 'j': -9000, 'x': round(c.x, 2), 'y': round(c.y, 2), 'a': round(q.area * 6.25, 1), 't': drape(q.simplify(0.05))})
 pit = {}
 for g, p in layer('tagebau'): pit.setdefault(p.get('nam'), []).append(u(g))
 loch = lambda k: [Point(feld(a, b)).buffer(r / 2.5) for a, b, r in L[k]]
@@ -195,6 +214,6 @@ o = {'quelle': '© GeoBasis-DE / BKG (2026), dl-de/by-2-0, Daten verändert', 'w
      'umriss': r2(land.exterior.coords), 'fluss': fluss, 'see': see, 'decke': {k: rle(v) for k, v in decke.items()},
      'autobahn': {'zu': strecke([a for a in ab if L['gesperrt'](a[1], a[2], feld)]), 'd': strecke([a for a in ab if L['um80'](a[1], a[2], feld)]), 'g': strecke(ab)},
      'strasse': netz([g for g, b, w in str_ if w == '1303'], 0.8, 0.09), 'bahn': {'i': gleis(True), 'g': gleis(False)},
-     'wege': wege}
+     'wege': wege, **({'kanal': kanal} if kanal else {}), **({'innen': r2(innen[0].simplify(0.05).exterior.coords)} if innen else {})}
 json.dump(o, open(os.path.join(OUT, 'karte.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print({k: len(json.dumps(v)) for k, v in o.items()}, 'Fläche', round(land.area * 6.25), 'km²')
