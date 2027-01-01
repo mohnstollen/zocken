@@ -37,7 +37,7 @@
   "id": "g", "name": "Gegenwart", "jahr": "heute", "spiel": "1990 bis heute", "stand": 2026,
   "kurz": "Grünes Band statt Grenzzaun, Tunnel, Windräder, Batterien.",
   "text": "Seit 1990 gibt es den Freistaat Thüringen wieder. Aus dem Todesstreifen ist ein grünes Band geworden, aus Uranhalden ein Park. Erfurt, Jena und Weimar geht es gut, viele kleinere Orte schrumpfen.",
-  "fakten": ["Der Rennsteigtunnel ist mit 7.916 Metern der längste Straßentunnel Deutschlands.", "Seit 2017 fährt der ICE von Berlin nach München durch Erfurt.", "Die frühere Grenze ist auf ganzer Länge ein Naturschutzgebiet. Wo Minen lagen, leben heute seltene Tiere."],
+  "fakten": ["Der Rennsteigtunnel ist mit 7.916 Metern der längste Straßentunnel Deutschlands.", "Seit 2017 fährt der ICE von Berlin nach München durch Erfurt.", "Die frühere Grenze steht seit 2018 auf ganzer Länge unter Schutz. Wo Minen lagen, leben heute seltene Tiere."],
   "gebiete": [["Thüringer Becken", 10.95, 51.13], ["Thüringer Wald", 10.72, 50.7], ["Eichsfeld", 10.25, 51.35], ["Rhön", 10.12, 50.68], ["Vogtland", 11.95, 50.62], ["Altenburger Land", 12.43, 51.03], ["Saaleland", 11.6, 50.8]],
   "nachbarn": {"s": "Bayern", "o": "Sachsen", "n": "Sachsen-Anhalt", "w": "Hessen"}
  }

@@ -104,7 +104,7 @@ export function vorschau(st, land, d, art, f) {
 }
 export const reichweite = art => WEITE[art] || 0;
 /** Strecke über die große Brücke oder durch den langen Tunnel: vor und hinter ihr ein gerades Stück */
-const ueber = (land, a, m, b) => { const L = Math.hypot(b.x - a.x, b.y - a.y), u = (b.x - a.x) / L * 0.7, v = (b.y - a.y) / L * 0.7; return [...land.pfad(a.x, a.y, m.x - u, m.y - v), ...land.pfad(m.x + u, m.y + v, b.x, b.y)]; };
+const ueber = (land, a, m, b) => { const L = Math.hypot(b.x - a.x, b.y - a.y), g = T.sonder.tunnel ? 1.15 : 0.7, u = (b.x - a.x) / L * g, v = (b.y - a.y) / L * g; return [...land.pfad(a.x, a.y, m.x - u, m.y - v), ...land.pfad(m.x + u, m.y + v, b.x, b.y)]; };
 /** Plan für eine Strecke zwischen zwei Städten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle eine zweite Stadt.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Städte sind schon verbunden.' }; const weit = { grund: 'Das ist zu weit. Baue über eine Stadt dazwischen.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return weit;
