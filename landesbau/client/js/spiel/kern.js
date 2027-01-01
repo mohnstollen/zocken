@@ -49,6 +49,8 @@ export class Grund {
       for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1], z = l.slice(a.i * 2, b.i * 2 + 2); if (a.q) z.unshift(a.q.x, a.q.y); if (b.q) z.push(b.q.x, b.q.y); o.push({ n, a: a.id, b: b.id, l: z }); }
     }); return o;
   }
+  /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
+  fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
   bruecken(l) { const o = []; for (const f of this.k.d.fluss) if (f.b >= 3) { let n = 0; for (let i = 0; i + 3 < f.l.length; i += 2) for (let j = 0; j + 3 < l.length; j += 2) if (quert([f.l[i], f.l[i + 1], f.l[i + 2], f.l[i + 3]], l[j], l[j + 1], l[j + 2], l[j + 3])) n++; if (n % 2) o.push(f.b); } return o; }
 }
@@ -58,8 +60,6 @@ export class Revier extends Grund {
     super(karte, gebiete, wald); const n = this.W * this.H; this.kohle = new Int8Array(n).fill(-1); this.felder = kohle.map(e => { const [x, y] = feld(e.lon, e.lat); return { ...e, x, y }; });
     for (let f = 0; f < n; f++) if (this.drin[f]) { const [x, y] = this.mitte(f); this.felder.forEach((e, i) => { if (Math.hypot(e.x - x, e.y - y) <= e.r) this.kohle[f] = i; }); }
   }
-  /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
-  fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
 }
 /** Zwischen Wohnhäusern und Industrie bleibt mindestens ein Feld frei. FERN: So weit vor der Stadt darf Industrie höchstens stehen. */
 export const ABSTAND = 1.5, FERN = 4.2;
