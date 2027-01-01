@@ -3,7 +3,7 @@
 
 Quelle: © GeoBasis-DE / BKG, Datenlizenz Deutschland Namensnennung 2.0 (dl-de/by-2-0), Daten verändert.
 Aufruf:  pip install numpy shapely rasterio pyproj
-         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
+         python3 werkzeug/karte.py <Ordner für die Rohdaten> sachsen|thueringen|sachsen-anhalt     (fehlende Rohdaten werden geladen, je Land ein eigener Ordner)
 
 Ein Feld ist 2,5 km × 2,5 km. Gelände und Bewuchs liegen auf einem halb so großen Raster.
 """
@@ -22,7 +22,7 @@ E0, N0, FELD, W, H = L['E0'], L['N0'], 2500, L['W'], L['H']   # linke obere Ecke
 S = 2; GW, GH = W * S, H * S                                 # halbe Felder
 BBOX = ','.join(map(str, L['bbox'])) + f',urn:ogc:def:crs:EPSG::{EPSG}'
 WFS = {'lan': ('wfs_vg250', 'vg250:vg250_lan'), 'tagebau': ('wfs_dlm1000', 'dlm1000:objart_41005_f'), 'strasse': ('wfs_dlm1000', 'dlm1000:objart_42003_l'), 'bahn': ('wfs_dlm1000', 'dlm1000:objart_42014_l'),
-       'wald': ('wfs_dlm1000', 'dlm1000:objart_43002_f'), 'achse': ('wfs_dlm1000', 'dlm1000:objart_44004_l'), 'see': ('wfs_dlm1000', 'dlm1000:objart_44006_f')}
+       'wald': ('wfs_dlm1000', 'dlm1000:objart_43002_f'), 'achse': ('wfs_dlm1000', 'dlm1000:objart_44004_l'), 'see': ('wfs_dlm1000', 'dlm1000:objart_44006_f'), 'breit': ('wfs_dlm1000', 'dlm1000:objart_44001_f')}
 
 def load(url, name):
     f = os.path.join(RAW, name)
@@ -69,6 +69,12 @@ for j in range(GH):
 near = land.buffer(0.14); achse = {}
 for g, p in layer('achse'):
     if p.get('nam') in FLUSS: achse.setdefault(p['nam'], []).append(u(g))
+def mittellinie(f):                                           # Breite Ströme sind als Fläche gespeichert: zu jedem Punkt am einen Ufer den nächsten am anderen suchen, dazwischen liegt die Mitte
+    r = f.exterior; c = list(r.coords); a = max(range(len(c)), key=lambda i: c[i][1]); b = min(range(len(c)), key=lambda i: c[i][1]); a, b = sorted((a, b)); links, rechts = LineString(c[a:b + 1]), LineString(c[b:] + c[1:a + 1])
+    m = [(p, rechts.interpolate(rechts.project(p))) for p in (links.interpolate(t) for t in np.arange(0, links.length, 0.15))]; m = np.array([((p.x + q.x) / 2, (p.y + q.y) / 2) for p, q in m])
+    return LineString([m[max(0, i - 2):i + 3].mean(0) for i in range(len(m))])
+for g, p in layer('breit') if L.get('breit') else []:
+    if p.get('nam') in L['breit']: achse.setdefault(p['nam'], []).extend(mittellinie(f) for f in polys(u(g)))
 fluss, stau = [], unary_union([u(g) for g, _ in layer('see')]).buffer(0.01) if L['durch'] else None
 def talweg(l):                                                # Im Stausee fehlt die Flussachse: durch die Mitte des Sees ergänzen, denn vor der Staumauer floss der Fluss dort weiter
     Q = 0.05

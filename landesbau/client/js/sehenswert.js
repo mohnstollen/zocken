@@ -15,7 +15,7 @@ export function sammlung(orte, ep) {
   const L = [], da = (o, art, mehr) => { const w = sehenswert(o, art, ep), k = `${o.id}:${art}`; if (w && !L.some(e => e.k === k)) L.push({ k, o, art, ...w, ...mehr }); };
   for (const o of orte) {
     if (!o.ep.includes(ep)) continue; const b = o.bau?.[ep] || '', B = b.split(' ').filter(a => a && a !== 'dorf' && a !== 'mauer'); for (const a of o.punkt ? B.slice(0, 1) : B) da(o, a);
-    const t = o.text?.[ep], alt = !o.punkt && t && B.find(a => a === 'wall' || a === 'burg' || a === 'kloster'); if (alt && !L.some(e => e.o === o)) { const n = name(o, ep); L.push({ k: `${o.id}:${alt}`, o, art: alt, name: alt === 'wall' || /burg|kloster/i.test(n) ? n : `${alt === 'burg' ? 'Burg' : 'Kloster'} ${n}`, text: t, ort: true }); }
+    const t = o.text?.[ep], alt = !o.punkt && t && B.find(a => /^(wall|langhaus|steingrab|burg|kloster)$/.test(a)); if (alt && !L.some(e => e.o === o)) { const n = name(o, ep); L.push({ k: `${o.id}:${alt}`, o, art: alt, name: /wall|langhaus|steingrab/.test(alt) || /burg|kloster/i.test(n) ? n : `${alt === 'burg' ? 'Burg' : 'Kloster'} ${n}`, text: t, ort: true }); }
     if (!o.punkt && groesse(o, ep).n > 26 && !/kirche|dom/.test(b)) da(o, 'kirche');
   }
   for (const k of NUR_SPIEL[ep] || []) { const [id, art] = k.split(':'); da(orte.find(o => o.id === id), art, { spiel: true }); } return L;

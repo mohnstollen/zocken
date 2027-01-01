@@ -8,7 +8,7 @@ import { bau, haeuser, radius } from './regeln.js';
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Mittelwelt extends Spielwelt {
   F = { tisch: '#d9c9a0', fern: '#efe3c2', wald: '#4b8440', hoch: '#7d9a6a', wiese: ['#a5c263', '#9cbc5c', '#adc86a'], acker: ['#dcc55c', '#c3b84c', '#a9ba4b', '#e2cf74', '#b9a94a'], stadt: '#b7ad98', stein: 0.45, papier: ['#e2d7b6', '#ddd1ad', '#e6dcbf'], papierwald: '#cfc59d' };
-  BILD = { forst: 'forst', stein: 'steinbruch', muehle: 'muehle', burg: 'burg', kloster: 'kloster', mine: 'silber', dorf: 'haus:m', erz: 'sucher', waid: 'waid' };
+  BILD = { forst: 'forst', stein: 'steinbruch', muehle: 'muehle', burg: 'burg', kloster: 'kloster', mine: 'silber', dorf: 'haus:m', erz: 'sucher', waid: 'waid', saline: 'saline' };
   AB = 0;
   radius(o) { return radius(o); }
   mehr() { this.mauern = new Map(); }

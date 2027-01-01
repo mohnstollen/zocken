@@ -11,7 +11,7 @@ const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /gewerbe|werk|i
 const RAD = [[-0.34, 0.16], [0.04, -0.24], [0.34, 0.2]];
 export class GegenwartWelt extends Spielwelt {
   F = { tisch: '#c8d3d2', fern: '#e9edea', wald: '#4f8a45', hoch: '#7d9a6a', wiese: ['#a3bf62', '#98b55a', '#adc66c'], leer: '#fffbe6', voll: '#ff9d1e', acker: ['#dcc968', '#c5c360', '#a5bd58', '#e3d58a', '#b8c264'], stadt: '#b9b3a4', stein: 0.55, papier: ['#dfe0d4', '#d8dacd', '#e4e5da'], papierwald: '#c6cfb6' };
-  BILD = { gewerbe: 'gewerbe', see: 'see', institut: 'institut', werk: 'chipwerk', wind: 'wind', kultur: 'museum', deich: 'deich', sonne: 'solar', park: 'park', halde: 'kegel' };
+  BILD = { gewerbe: 'gewerbe', see: 'see', institut: 'institut', werk: 'chipwerk', wind: 'wind', kultur: 'museum', deich: 'deich', sonne: 'solar', park: 'park', halde: 'kegel', aue: 'aue' };
   AB = AB;
   radius(o) { return radius(o); }
   /** Stauseen und Badeseen, die es 1990 schon gab */

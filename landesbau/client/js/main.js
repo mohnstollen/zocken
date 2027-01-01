@@ -28,9 +28,9 @@ async function los() {
 }
 /** Auf dem Startbild rückt die Karte aus dem Bereich der Auswahlkarten heraus */
 function schub() {
-  if (partie?.auf) { welt.frei = innerWidth > 700 ? 0.7 : 1; welt.schub = innerWidth > 700 ? [-innerWidth * 0.07, 40] : [0, -innerHeight * 0.02]; welt.neu = true; return; }
-  const breit = innerWidth > 900 && innerHeight > 560, tafel = breit && !$('epoche').classList.contains('zu'); welt.frei = breit ? offen ? (tafel ? 1 - 430 / innerWidth : 1) : 0.72 : innerHeight <= 560 ? 0.64 : 1;
-  welt.schub = !offen ? (breit ? [-innerWidth * 0.11, innerHeight * 0.115] : [0, innerHeight * 0.06]) : tafel ? [-140, 24] : [0, breit ? 24 : 0]; welt.neu = true;
+  welt.frei2 = 1; if (partie?.auf) { welt.frei = innerWidth > 700 ? 0.7 : 1; welt.frei2 = innerWidth > 700 ? 0.72 : 1; welt.schub = innerWidth > 700 ? [-innerWidth * 0.07, 40] : [0, -innerHeight * 0.02]; welt.neu = true; return; }
+  const breit = innerWidth > 900 && innerHeight > 560, hoch = K.gh > 170 ? 62 : 24 /* ein hohes Land rückt über die Zeitleiste */, tafel = breit && !$('epoche').classList.contains('zu'); welt.frei = breit ? offen ? (tafel ? 1 - 430 / innerWidth : 1) : 0.72 : innerHeight <= 560 ? 0.64 : 1;
+  if (breit && !offen) welt.frei2 = 0.67; welt.schub = !offen ? (breit ? [-innerWidth * 0.11, innerHeight * 0.115] : [0, innerHeight * 0.06]) : tafel ? [-140, hoch] : [0, breit ? hoch : 0]; welt.neu = true;
 }
 
 // ---------- Bedienfelder ----------
