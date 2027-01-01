@@ -65,6 +65,15 @@ if (LAND.id === 'thueringen') {
 }
 export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);
+/** Bild eines einzelnen Bauwerks, auf die Platte eingepasst; einmal gezeichnet, dann gemerkt */
+const einzeln = {};
+export function bauwerk(art) { if (!(art in einzeln)) { const g = modell(art); g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, s = Math.min(1.35, 1.6 / (max.x - min.x), 1.3 / (max.z - min.z), 1.3 / max.y); einzeln[art] = bilder({ x: { extra: () => {}, hoch: max.y * s > 0.85, l: [[art, 0, 0, 0, 0.35, s]], wald: 5 } }, 360, 255).x || ''; } return einzeln[art]; }
+/** Gezeichnetes Bild selbst auslesen: toDataURL einer WebGL-Leinwand liefert es auf manchen Rechnern kopfüber. readPixels beginnt immer mit der untersten Zeile, die Farben sind dort mit der Deckung malgenommen. */
+export function aufrecht(roh, B, H) { const aus = new Uint8ClampedArray(roh.length); for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) { const i = ((H - 1 - y) * B + x) * 4, j = (y * B + x) * 4, a = roh[i + 3]; if (a) { for (let k = 0; k < 3; k++) aus[j + k] = roh[i + k] * 255 / a; aus[j + 3] = a; } } return aus; }
+function ablesen(gl, B, H) {
+  const roh = new Uint8Array(B * H * 4), c = document.createElement('canvas'), x = c.getContext('2d'); gl.readPixels(0, 0, B, H, gl.RGBA, gl.UNSIGNED_BYTE, roh);
+  c.width = B; c.height = H; x.putImageData(new ImageData(aufrecht(roh, B, H), B, H), 0, 0); return c.toDataURL('image/webp', 0.9);
+}
 export function bilder(S = EPOCHEN, B = 480, HO = 340) {
   const o = {}; let r; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return o; }
   r.setSize(B, HO, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), cam = new THREE.OrthographicCamera(-1.24, 1.24, 0.94, -0.82, 0.1, 30); cam.position.set(5, 5.2, 8.4); cam.lookAt(0, 0.12, 0);
@@ -73,7 +82,7 @@ export function bilder(S = EPOCHEN, B = 480, HO = 340) {
     const q = s.hoch ? 1.19 : 1; Object.assign(cam, { left: -1.24 * q, right: 1.24 * q, top: 0.94 + 1.76 * (q - 1), bottom: -0.82 }); cam.updateProjectionMatrix(); k.box(0, -0.05, 0, 1.8, 0.05, 1.5, '#7fa544', s.gras); k.box(0, -0.26, 0, 1.78, 0.21, 1.48, '#94694a'); s.extra(k); const add = (g, x, z, rot, gr, y = 0.01) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = rot; m.scale.setScalar(gr); m.castShadow = m.receiveShadow = true; sz.add(m); };
     add(k.geometry(), 0, 0, 0, 1, 0); for (const [a, v, x, z, rot = 0, gr = 1, y] of s.l) add(modell(a, v), x, z, rot, gr, y); if (id === 'g') for (const [x, z] of [[-0.62, -0.5], [-0.3, -0.62]]) add(modell('fluegel'), x + 0.01, z + 0.02, 0.3, 1.5, 0.48);
     for (let i = 0, n = 0; n < (s.wald || 0) && i < 600; i++) { const x = (k.R() - 0.5) * 1.7, z = (k.R() - 0.5) * 1.4; if (s.l.some(q => Math.hypot(q[2] - x, q[3] - z) < (id === 'f' ? 0.46 : S !== EPOCHEN ? s.frei || 0.36 : 0.3)) || z > 0.38 && id !== 'f' && id !== 'g' || id === 'g' && Math.hypot(x + 0.38, z - 0.38) < 0.44 || id === 'f' && Math.abs(x - 0.62) < 0.19) continue; n++; add(modell(k.R() < 0.45 ? 'nadel' : 'laub', Math.floor(k.R() * 3)), x, z, k.R() * 6, (1.15 + k.R() * 0.4) * (s.gross || 1)); }
-    r.render(sz, cam); o[id] = r.domElement.toDataURL('image/webp', 0.9); sun.shadow.map?.dispose();
+    r.render(sz, cam); o[id] = ablesen(r.getContext(), B, HO); sun.shadow.map?.dispose();
   }
   r.dispose(); r.forceContextLoss?.(); return o;
 }

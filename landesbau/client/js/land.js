@@ -4,3 +4,5 @@ const ID = globalThis.document?.documentElement.dataset.land || globalThis.proce
 export const { LAND } = await import(`./laender/${ID}/land.js`);
 /** Inhalte einer Epoche aus laender/<Land>/<Epoche>/, alle Dateien zusammen */
 export const lade = async (epoche, dateien) => Object.assign({}, ...await Promise.all(dateien.map(d => import(`./laender/${ID}/${epoche}/${d}.js`))));
+/** Texte zu den Bauwerken, die man antippen kann */
+export const sehenswertes = () => import(`./laender/${ID}/sehenswert.js`);

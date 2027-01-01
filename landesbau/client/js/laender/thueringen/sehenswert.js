@@ -1,0 +1,31 @@
+// Thüringen: Texte zu bekannten Bauwerken. Schlüssel: Ort:Modell. text gilt für alle Epochen, sonst je Epoche einer (m, i, d, g).
+export const DA = {
+  'opfermoor:quelle': { name: 'Opfermoor', text: 'Viele Jahrhunderte lang brachten Menschen ihren Göttern hier Opfer. Im Moor bei Niederdorla blieb vieles davon erhalten.' },
+  'erfurt:erfurtdom': { name: 'Erfurter Dom', m: 'Hoch über dem Markt steht die wichtigste Kirche der Stadt. Im 14. Jahrhundert bekommt sie ihren hohen Chor.', text: 'Seine größte Glocke heißt Gloriosa. Sie ist die größte frei schwingende Glocke, die aus dem Mittelalter erhalten ist.' },
+  'jena:jentower': { name: 'Jentower', text: 'Als er 1972 fertig wurde, war er das höchste Hochhaus Deutschlands. Ohne Antenne misst er fast 145 Meter.' },
+  'weimar:schloss': { name: 'Stadtschloss', text: '1774 brannte das Schloss ab. Danach wurde es neu gebaut. Hier wohnten die Herzöge, in deren Stadt Goethe und Schiller lebten.' },
+  'gotha:burg': { name: 'Burg Grimmenstein', text: 'Im Schutz dieser Burg wächst die Stadt Gotha. Später wird sie geschleift, und an ihrer Stelle entsteht Schloss Friedenstein.' },
+  'gotha:schloss': { name: 'Schloss Friedenstein', text: 'Herzog Ernst der Fromme ließ es bauen. Das große Schloss steht dort, wo früher die Burg Grimmenstein war.' },
+  'altenburg:schloss': { name: 'Altenburger Schloss', text: '1455 raubte der Ritter Kunz von Kauffungen hier nachts zwei Prinzen. Heute gibt es im Schloss ein Museum für Spielkarten.' },
+  'rudolstadt:schloss': { name: 'Schloss Heidecksburg', text: 'Das Schloss der Fürsten von Schwarzburg-Rudolstadt überragt die ganze Stadt. Schon im Mittelalter stand hier oben eine Burg.' },
+  'sondershausen:schloss': { name: 'Schloss Sondershausen', text: 'Im Schloss steht eine goldene Kutsche aus der Barockzeit. Sie ist die einzige ihrer Art in Deutschland.' },
+  'meiningen:schloss': { name: 'Schloss Elisabethenburg', text: 'Der Bau begann 1682. Von hier aus regierten die Herzöge von Sachsen-Meiningen ihr kleines Land.' },
+  'waltershausen:schloss': { name: 'Schloss Tenneberg', text: '1176 wird an dieser Stelle zum ersten Mal eine Burg erwähnt. Später wurde daraus ein Schloss mit eigener Kapelle.' },
+  'ohrdruf:schloss': { name: 'Schloss Ehrenstein', text: 'Im 16. Jahrhundert gebaut. Hier wohnten die Grafen von Gleichen, nachdem sie aus ihrer alten Burg ausgezogen waren.' },
+  'schleusingen:schloss': { name: 'Schloss Bertholdsburg', text: 'Graf Poppo von Henneberg ließ die Burg von 1226 bis 1232 bauen. Danach lebten die Grafen von Henneberg hier.' },
+  'eisfeld:burg': { name: 'Schloss Eisfeld', text: 'Im 13. Jahrhundert am höchsten Punkt der Stadt gebaut, auf den Mauern einer noch älteren Anlage.' },
+  'weida:burg': { name: 'Osterburg', text: 'Ab 1163 ließ Vogt Heinrich die Burg auf einem Bergsporn bauen. Von den Vögten hat das Vogtland seinen Namen.' },
+  'treffurt:burg': { name: 'Burg Normannstein', text: 'Die Burg bewachte die Furten, an denen man durch die Werra kam. Schon im 11. Jahrhundert wurde hier gebaut.' },
+  'vacha:bruecke': { name: 'Werrabrücke', i: 'Über die alte steinerne Brücke zogen schon im Mittelalter die Händler auf der Via Regia.', d: '1945 wurden zwei Bögen gesprengt. Auf der anderen Seite liegt Hessen, und hinüber darf niemand mehr.', g: 'Bis 1989 war die Brücke gesperrt, weil hier die Grenze verlief. Heute kann jeder hinübergehen.', text: 'Über diese Brücke führt die Via Regia, die große Handelsstraße. Eine Burg daneben bewacht den Übergang.' },
+  'frankenhausen:museum': { name: 'Panorama Museum', d: 'In dem runden Haus malt Werner Tübke ein riesiges Bild über den Bauernkrieg. Eröffnet wird es 1989.', text: 'In dem runden Haus hängt ein riesiges Gemälde von Werner Tübke über den Bauernkrieg. 1989 wurde es eröffnet.' },
+  'unterwellenborn:kulturpalast': { name: 'Kulturpalast Maxhütte', text: '1955 für die Arbeiter der Maxhütte eröffnet. Er hatte einen Theatersaal mit etwa 800 Plätzen.' },
+  'oberhof:schanze': { name: 'Skisprungschanze', d: 'Oberhof ist für den Wintersport bekannt. Hier trainieren Skispringer, Rodler und Biathleten.', text: 'Oberhof ist für den Wintersport bekannt. Außer den Schanzen gibt es ein Stadion für Biathlon und eine Rodelbahn.' },
+  'ronneburg:kegel': { name: 'Kegel von Ronneburg', text: 'Die spitzen Berge sind aus Gestein, das beim Graben nach Uran übrig blieb. Man sieht sie schon von Weitem.' },
+  'ronneburg:park': { name: 'Neue Landschaft', text: 'Wo früher nach Uran gegraben wurde, liegt heute ein großer Park. 2007 gehörte er zur Bundesgartenschau.' },
+  'muehlhausen:kirche': { name: 'Marienkirche', m: 'Die Marienkirche steht mitten in der Neustadt von Mühlhausen. Später wird sie fünf Schiffe nebeneinander haben.', text: 'Die Kirche hat fünf Schiffe nebeneinander. Im Jahr 1900 bekam sie den höchsten Kirchturm von Thüringen.' },
+  'eisenach:kirche': { name: 'Georgenkirche', m: 'Die Kirche am Markt von Eisenach. Jahrhunderte später wird hier Johann Sebastian Bach getauft.', text: '1521 predigte hier Martin Luther. Am 23. März 1685 wurde Johann Sebastian Bach in dieser Kirche getauft.' },
+  'arnstadt:kirche': { name: 'Liebfrauenkirche', m: 'Jahrhunderte später wird in einer anderen Arnstädter Kirche der junge Johann Sebastian Bach die Orgel spielen.', text: 'Die Kirche stammt aus dem Mittelalter. In einer anderen Arnstädter Kirche spielte der junge Bach ab 1703 die Orgel.' },
+  'nordhausen:kirche': { name: 'Dom zum Heiligen Kreuz', text: 'Im Jahr 1000 schenkte Kaiser Otto III. dem Stift ein prächtiges Kreuz. Davon hat der Dom seinen Namen.' },
+};
+/** Bauwerke, die nur im Spiel vorkommen, nicht auf der Karte der Epoche */
+export const NUR_SPIEL = {};

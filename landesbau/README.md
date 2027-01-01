@@ -40,6 +40,9 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 | Schieben | ziehen, Pfeiltasten | ein Finger |
 | Vergrößern | Mausrad, `+` `-` | zwei Finger |
 | Drehen | rechte Maustaste, `Q` `E` | zwei Finger drehen |
+| Nach Norden ausrichten | Kompass, `N` | Kompass |
+| Bauwerk ansehen | anklicken | antippen |
+| Im Spiel: letzten Bau zurücknehmen | „Rückgängig“ oder `Z` | „Rückgängig“ |
 | Epoche wechseln | Zeitleiste, `,` `.` | Zeitleiste |
 | Im Spiel: bauen | unten auswählen oder `1` bis `9`, dann Feld anklicken | unten auswählen, Feld antippen |
 | Im Spiel: Pause | Leertaste | Pausenknopf |
@@ -48,7 +51,13 @@ Thüringen hat eine eigene Adresse: `http://localhost:8500/thueringen`. Auch die
 
 ## So wird gespielt
 
-Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Jedes neue Spiel beginnt mit einem kurzen Flug über das Land. Beim allerersten Mal folgt eine Einführung in neun Schritten: Karte bewegen, Vorräte, Auftrag, bauen. Sie lässt sich überspringen und steht später im Menü unter „So wird gespielt“.
+
+Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+
+**Rückgängig** nimmt den letzten Bau, Ausbau, Abriss oder Einkauf zurück, auch mehrere nacheinander (bis zu zwölf). Das Spiel springt dabei genau zu dem Moment davor, auch das Datum. Der Knopf bleibt zwei Spieljahre lang stehen. Nach einer Entscheidung bei einem Ereignis, einem Erzfund oder einem Neustart der Seite geht es nicht mehr.
+
+Das **Sammelalbum** hat je Epoche eine Seite, in Sachsen sind es zusammen 103 Bauwerke, in Thüringen 147. Wer eines antippt, hat es gefunden, auf der Karte wie im Spiel. Frühe Burgen und Klöster zählen, sobald man ihren Ort ansieht. Das Album gilt für alle Spielstände und bleibt auch nach „Neu anfangen“.
 
 Die Regeln sind in beiden Ländern gleich. Die Tabellen für die Epochen beschreiben Sachsen, was in Thüringen anders ist, steht im Abschnitt „Was in Thüringen anders ist“.
 
@@ -147,7 +156,8 @@ Der Spielstand liegt im Browser des Geräts, für jedes Land und jede Epoche ein
 | Sachsen: erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
 | Thüringen: erste Erwähnungen, Einwohner | [Wikipedia](https://de.wikipedia.org/wiki/Th%C3%BCringen) (CC BY-SA 4.0) und [Wikidata](https://www.wikidata.org/) (CC0) |
 | Sachsen: Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
-| Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
+| Jahreszahlen und Maße in den Texten zu den Bauwerken | [Wikipedia](https://de.wikipedia.org/), nachgelesen und neu formuliert |
+| Übrige Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
 
 Vereinfacht oder geschätzt sind:
 
@@ -174,8 +184,10 @@ Vereinfacht oder geschätzt sind:
 | `client/karte/<land>/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
 | `client/karte/<land>/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt. Was die Länder dabei unterscheidet, steht in `werkzeug/laender.py`. |
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
+| `client/js/sehenswert.js` | sucht die Bauwerke, die man antippen kann, und macht die Liste fürs Album. Namen und Texte stehen in `client/js/laender/<land>/sehenswert.js`. |
+| `client/js/album.js` | Sammelalbum: Funde, Anzeige, Speichern |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
-| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Wegsuche und Aufträge (`kern.js`) |
+| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Flug und Einführung (`lehre.js`), Rückgängig (`zurueck.js`), Wegsuche und Aufträge (`kern.js`) |
 | `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner, gemeinsam für alle Länder: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
 | … `spiel.js`, `welt.js` | Symbole und Infoblätter; Häuser, Wege und Fahrzeuge |

@@ -28,6 +28,7 @@ export class Industriewelt extends Spielwelt {
     if (s?.tunnel) for (const z of [-1, 1]) setz('tal' + z, 'portal', 0, s.x + s.u * s.l * z, s.y + s.v * s.l * z, Math.atan2(s.u * z, s.v * z), 1);
   }
   zeichne(st, d, erst) { this.steg(d.wege.find(w => w.tal)); super.zeichne(st, d, erst); }
+  get sonder() { return T.sonder.ort; }
   /** Die große Brücke: Gleise und Züge fahren oben darüber. Oder der Tunnel: Sie verschwinden im Berg. */
   steg(w) { const { k } = this, o = k.orte.find(o => o.id === T.sonder.ort); if (!w) { this.w.steg = null; return; } let i = 0, e = 9; for (let q = 0; q + 3 < w.l.length; q += 2) { const g = Math.hypot((w.l[q] + w.l[q + 2]) / 2 - o.x, (w.l[q + 1] + w.l[q + 3]) / 2 - o.y); if (g < e) { e = g; i = q; } } const a = w.l[i + 2] - w.l[i], b = w.l[i + 3] - w.l[i + 1], L = Math.hypot(a, b) || 1; const u = a / L, v = b / L; if (!T.sonder.tunnel) { this.w.steg = { x: o.x, y: o.y, u, v, l: 0.45, h: k.hoehe(o.x, o.y) + 0.33 }; return; } const l = 0.66; this.w.steg = { x: o.x, y: o.y, u, v, l, tunnel: [k.hoehe(o.x - u * l, o.y - v * l), k.hoehe(o.x + u * l, o.y + v * l)] }; }
   /** Platz des Bahnhofs neben dem Gleis: [x, y, Drehung] */
