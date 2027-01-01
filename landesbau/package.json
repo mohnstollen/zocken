@@ -1,6 +1,6 @@
 {
   "name": "landesbau",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "private": true,
   "description": "Aufbauspiel auf einer 3D-Landkarte von Sachsen, Sachsen-Anhalt oder Thüringen in fünf Epochen: Frühzeit, Mittelalter, Industriezeit, DDR und Gegenwart",
   "type": "module",

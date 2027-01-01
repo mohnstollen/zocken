@@ -191,8 +191,10 @@ export class Spiel {
   }
   /** Das nächste Gebiet, oder was fehlt, um es zu gewinnen */
   land1() { const p = this.R.gebietpreis(this.st), g = this.GEBIETE.findIndex((_, i) => !this.st.gebiete.includes(i)); return p && g > 0 && this.d.ew >= p.ew ? { gebiet: g } : this.rat('menschen'); }
+  /** Gibt es beim Ziel keinen Bauplatz, geht es zum nächsten, der passt */
+  platznah(z) { if (!this.werk || this.werk === 'weg' || !this.gueltig?.size) return z; let b = z, bw = 1e9; for (const f of this.gueltig) { const m = this.land.mitte(f), w = Math.hypot(m[0] - z[0], m[1] - z[1]); if (w < bw) { bw = w; b = m; } } return bw > 5 ? b : z; }
   zeigMir() { const { st, land } = this, a = this.AUFTRAEGE[st.auftrag]; if (!a) return; const [w, ...p] = a.hin, W = this.welt; let z = null; if (w === 'ort') { const o = st.orte.find(o => o.k === p[0]); z = [o.x, o.y]; } if (w === 'lage') z = feld(...p); if (w === 'fund' && st.funde.length) { if (this.werk) this.wahl(null); this.fund(land.erz.find(e => e.id === st.funde[0]).f); return this.geh(this.platz); } const o = w === 'rat' ? this.rat(p[0]) : w === 'land' ? this.land1() : this.hin(w, ...p); if (o?.text) this.melde(o.text); if (o?.gebiet !== undefined) { if (this.werk) this.wahl(null); const [x, y] = feld(...this.GEBIETE[o.gebiet].schild); W.flieg(x, y, this.nah(15)); return this.zeigBlatt({ gebiet: o.gebiet }); } if (o?.blatt) { W.flieg(o.x, o.y, this.nah()); return this.zeigBlatt(o.art ? { bau: o.i } : { ort: o.i }); } if (o) z = [o.x, o.y];
-    const wz = a.werkzeug || o?.werk; if (wz && st.frei.includes(wz)) { this.gerodet = false; this.wahl(wz, o?.von); if (o?.nach) this.tippOrt(o.nach); else if (o?.platz) this.tippFeld(o.platz); } if (z) W.flieg(z[0], z[1], this.nah(wz === 'weg' ? 24 : 38)); else if (w === 'ganz' && !wz) W.ganz(); if (innerWidth < 700 && wz) { this.zu = true; this.auftrag(); } }
+    const wz = a.werkzeug || o?.werk; if (wz && st.frei.includes(wz)) { this.gerodet = false; this.wahl(wz, o?.von); if (o?.nach) this.tippOrt(o.nach); else if (o?.platz) this.tippFeld(o.platz); else if (z) z = this.platznah(z); } if (z) W.flieg(z[0], z[1], this.nah(wz === 'weg' ? 24 : 38)); else if (w === 'ganz' && !wz) W.ganz(); if (innerWidth < 700 && wz) { this.zu = true; this.auftrag(); } }
 
   klick(e) {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
