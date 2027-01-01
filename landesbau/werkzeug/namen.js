@@ -6,8 +6,8 @@ import readline from 'node:readline';
 import { Karte, feld } from '../client/js/karte.js';
 import { LAND } from '../client/js/land.js';
 
-/** Sachsen: slawische Namen auf -itz und -tzsch. Thüringen: alte Namen auf -leben, -stedt, -ungen, -ingen und -mar */
-const ART = { sachsen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(itz|tzsch)$/, 'slawischem Namen'], thueringen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(leben|stedt|städt|ungen|ingen|mar)$/, 'sehr altem Namen'] }[LAND.id];
+/** Sachsen: slawische Namen auf -itz und -tzsch. Thüringen: alte Namen auf -leben, -stedt, -ungen, -ingen und -mar. Sachsen-Anhalt: beides, denn hier geht es nur darum, welcher Ort heute an der Stelle liegt */
+const ART = { sachsen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(itz|tzsch)$/, 'slawischem Namen'], thueringen: [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(leben|stedt|städt|ungen|ingen|mar)$/, 'sehr altem Namen'], 'sachsen-anhalt': [/^[A-ZÄÖÜ][a-zäöüß]{2,10}(leben|stedt|städt|ungen|ingen|itz|beck|au|ow|mer|ede)$/, 'altem Namen'] }[LAND.id];
 const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${LAND.id}/${f}`, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json'));
 /** UTM Zone 32 → Länge/Breite */
 function lage(E, N) {

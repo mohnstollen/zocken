@@ -14,7 +14,7 @@ test('Server', async t => {
   const { p, url } = await los(); t.after(() => p.kill());
   await t.test('liefert Startseite, alle Dateien, Grafikbibliothek und Schriften', async () => {
     const html = await (await fetch(url + '/')).text(), css = await (await fetch(url + '/style.css')).text(); assert.match(html, /<title>Landesbau<\/title>/);
-    for (const p of ['/thueringen', '/thueringen.html']) assert.match(await (await fetch(url + p)).text(), /data-land="thueringen"[^]*<title>Landesbau Thüringen<\/title>/, p);
+    for (const [id, name] of [['thueringen', 'Thüringen'], ['sachsen-anhalt', 'Sachsen-Anhalt']]) for (const p of [`/${id}`, `/${id}.html`]) assert.match(await (await fetch(url + p)).text(), new RegExp(`data-land="${id}"[^]*<title>Landesbau ${name}</title>[^]*<a aria-current="page">${name}</a>`), p);
     for (const f of [...dateien(), 'lib/three/three.module.min.js', ...[...css.matchAll(/url\((lib[^)]+)\)/g)].map(m => m[1])]) { const r = await fetch(`${url}/${f}`); assert.equal(r.status, 200, f); assert.ok((await r.arrayBuffer()).byteLength > 200, f); }
   });
   await t.test('Seite kommt ohne fremde Server und ohne feste Wurzelpfade aus', () => { for (const f of dateien().filter(f => /\.(html|css|js)$/.test(f))) { const s = fs.readFileSync(new URL('../client/' + f, import.meta.url), 'utf8'); assert.doesNotMatch(s, /(src|import|from|url|fetch)\s*[=(]?\s*["'(]?(https?:)?\/\//, f); assert.doesNotMatch(s, /(src|href)="\/|url\(\/|from '\//, f); } });

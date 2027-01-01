@@ -29,7 +29,7 @@ test('Bauwerke bleiben über die Epochen an ihrem Platz', () => {
   const wo = (id, e, b) => { const p = plaetze(ort(id), e).bau.find(q => q.b === b); assert.ok(p, `${id} ${e} ${b}`); return [p.x, p.y, p.dreh]; }; for (const [id, a, b] of P.bleibt) assert.deepEqual(wo(id, 'd', a), wo(id, 'g', b));
   for (const o of K.orte.filter(o => o.bau && !o.punkt)) { assert.deepEqual(plaetze(o, 'd').kirche, plaetze(o, 'g').kirche); for (const [a, b] of [['i', 'd'], ['d', 'g'], ['i', 'g']]) for (const p of plaetze(o, a).bau) for (const q of plaetze(o, b).bau) if (p.b === q.b) assert.deepEqual([p.x, p.y, p.dreh], [q.x, q.y, q.dreh], `${o.id} ${p.b}`); }
 });
-test('Plattenbaugebiete der DDR stehen auch in der Gegenwart', () => { for (const o of O) if (/platte/.test(o.bau?.d || '')) assert.match(o.bau.g || '', /platte/, o.id); });
+test('Plattenbaugebiete der DDR stehen auch in der Gegenwart', () => { for (const o of O) if (o.ep.includes('g') && /platte/.test(o.bau?.d || '')) assert.match(o.bau.g || '', /platte/, o.id); });
 test('Einwohnerzahlen passen zur Epoche', () => {
   const l = ort(P.gross[0]); assert.equal(einwohner(l, 'f'), null); assert.equal(einwohner(l, 'm'), null); assert.deepEqual(einwohner(l, 'i').slice(0, 2), P.gross[1]); assert.deepEqual(einwohner(l, 'd').slice(0, 2), P.gross[2]); assert.ok(einwohner(l, 'g')[0] >= 2020);
   for (const e of ['i', 'd', 'g']) for (const o of K.orte) if (o.ep.includes(e) && !o.punkt && o.id + e !== P.ohnezahl) assert.ok(einwohner(o, e)?.[1] > 100, `${o.id} ${e}`);
@@ -41,5 +41,5 @@ test('Seen entstehen erst mit der Zeit', () => {
 test('Wald schwindet nach der Frühzeit, Tagebaue gibt es nur in DDR und Gegenwart', () => {
   const z = (e, c) => K.decke[e].filter(x => x === c).length; assert.ok(z('f', 'w') > z('m', 'w') && z('m', 'w') > z('i', 'w')); assert.deepEqual(['f', 'm', 'i'].map(e => z(e, 't')), [0, 0, 0]); assert.ok(z('d', 't') > z('g', 't') && z('g', 't') >= P.tagebau);
 });
-test('Verkehr passt zur Epoche', () => { assert.deepEqual(Object.keys(D.wege).sort(), ['f', 'm']); assert.deepEqual([...new Set(D.wege.m.map(w => w.n))], P.wege); const lang = L => L.reduce((s, l) => { for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, 0); assert.ok(lang(D.autobahn.g) > lang(D.autobahn.d) * 1.3); assert.ok(lang(D.autobahn.zu) * 2.5 > 5); });
+test('Verkehr passt zur Epoche', () => { assert.deepEqual(Object.keys(D.wege).sort(), ['f', 'm']); assert.deepEqual([...new Set(D.wege.m.map(w => w.n))], P.wege); const lang = L => L.reduce((s, l) => { for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, 0); assert.ok(lang(D.autobahn.g) > lang(D.autobahn.d) * 1.3); assert.ok(P.luecke === false ? !D.autobahn.zu.length : lang(D.autobahn.zu) * 2.5 > 5); });
 }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 import { LAND } from './land.js';
-import { modell } from './modelle.js';
+import { modell, NEU } from './modelle.js';
 
 const W = '#58acd2', EPOCHEN = {
   f: { gras: '#8fae4c', extra: k => k.box(0.62, 0, 0, 0.26, 0.012, 1.8, W), l: [['wall', 0, -0.12, 0.05, 0.4, 1.15], ['kahn', 0, 0.62, 0.4, 0.3, 0.8]], wald: 34 },
@@ -63,11 +63,21 @@ if (LAND.id === 'thueringen') {
   Object.assign(WERK.g, { wartburgauto, schanze, park: { gras: '#a3b85e', extra: () => {}, l: [['park', 0, 0, 0, 0.1, 1.15]], wald: 2, frei: 0.7 } }); WERK.g.fest.l = [['erfurtdom', 0, 0, -0.32, 0.1, 1.15]];
   EPOCHEN.m.l[0] = ['wartburg', 0, -0.32, -0.38, 0.35, 1.05]; EPOCHEN.i.l[1] = ['porzellan', 0, 0.48, -0.42, 0.2, 1.1]; EPOCHEN.d.l[3] = ['wartburgauto', 0, 0.35, 0.47, 1.57, 1.2]; EPOCHEN.g.l.splice(0, 2, ['jentower', 0, 0.5, 0.02, 0.3, 1], ['erfurtdom', 0, 0.02, -0.25, 0.2, 0.85]);
 }
+/** Bilder, die nur Sachsen-Anhalt braucht */
+if (LAND.id === 'sachsen-anhalt') {
+  const allein = (art, gras, gr, frei = 0.66, wald = 4, y = 0, extra = () => {}) => ({ hoch: 1, gras, extra, l: [[art, 0, 0, y, 0.1, gr]], wald, frei }), himmel = allein('himmel', '#7f9c45', 1.55, 0.7);
+  Object.assign(WERK.f, { himmel, huegel: allein('huegel', FG, 1.35, 0.72), siede: allein('sieder', FG, 1.95, 0.72), sieder: allein('sieder', FG, 1.95, 0.72), ofen: allein('giesser', '#9aa458', 2.1, 0.7), wall: allein('langhaus', FG, 1.6, 0.74), hain: allein('kreis', '#9aa858', 1.35, 0.72, 2), fest: allein('kreis', '#9aa858', 1.35, 0.72, 2), burgort: { ...WERK.f.burgort, l: [['langhaus', 0, -0.15, -0.1, 0.25, 1.15], ...WERK.f.burgort.l.slice(1, 4)] } });
+  Object.assign(WERK.m, { dombau: allein('dombau', '#b3b06a', 1.55, 0.74, 2), saline: allein('saline', G, 1.75, 0.72) });
+  Object.assign(WERK.i, { zucker: allein('zucker', I, 1.85, 0.74, 2, -0.05), tunnel: { hoch: 1, gras: '#8fae54', extra: () => {}, l: [['portal', 0, 0, -0.1, 0.35, 1.7]], wald: 7, frei: 0.72 } });
+  Object.assign(WERK.d, { chemie: allein('chemie', '#a8a866', 1.15, 0.74, 2), kali: { hoch: 1, gras: '#a8a866', extra: k => k.box(0, 0, 0.58, 1.8, 0.012, 0.3, '#b1ab98'), l: [['kali', 0, 0, -0.05, 0.1, 1.9]], wald: 2, frei: 0.78 }, grenze: { hoch: 1, gras: '#a8a866', extra: () => {}, l: [['grenze', 0, 0, 0, 0.35, 1.5]], wald: 5, frei: 0.68 } });
+  Object.assign(WERK.g, { himmel, chemie: WERK.d.chemie, park: { gras: '#a3b85e', extra: () => {}, l: [['park', 0, 0, 0, 0.1, 1.15]], wald: 2, frei: 0.7 }, aue: allein('aue', '#98ab55', 1.28, 0.72, 2), tagebau: WERK.d.tagebau, forst: { gras: '#a5a67a', extra: k => { for (let i = 0; i < 26; i++) { const x = (k.R() - 0.5) * 1.6, z = (k.R() - 0.5) * 1.3, h = 0.2 + k.R() * 0.28; k.cyl(x, 0, z, 0.02, h, 5, '#8f8a80', 0.008); for (let j = 1; j < 4; j++) k.box(x, h * j / 4, z, 0.12 - j * 0.02, 0.008, 0.008, '#8f8a80'); } }, l: [['forst', 0, 0.25, 0.2, 0.2, 1.5]], wald: 2 } }); WERK.g.fest.l = [['bauhaus', 0, 0, -0.3, 0.1, 1.15]];
+  EPOCHEN.f.l[0] = ['himmel', 0, -0.15, 0.02, 0.35, 1.05]; EPOCHEN.m.l[0] = ['dombau', 0, -0.3, -0.36, 0.25, 1.05]; EPOCHEN.i.l[0] = ['zucker', 0, -0.35, -0.32, 0.15, 1.1]; EPOCHEN.d.l[1] = ['chemie', 0, -0.4, -0.3, 0.3, 0.72]; EPOCHEN.g.l.splice(0, 2, ['mdom', 0, 0.02, -0.2, 0.2, 0.85], ['jahrtausendturm', 0, 0.5, 0.02, 0.3, 0.7]);
+}
 export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);
 /** Bild eines einzelnen Bauwerks, auf die Platte eingepasst; einmal gezeichnet, dann gemerkt */
 const einzeln = {};
-export function bauwerk(art) { if (!(art in einzeln)) { const g = modell(art); g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, s = Math.min(1.35, 1.6 / (max.x - min.x), 1.3 / (max.z - min.z), 1.3 / max.y); einzeln[art] = bilder({ x: { extra: () => {}, hoch: max.y * s > 0.85, l: [[art, 0, 0, 0, 0.35, s]], wald: 5 } }, 360, 255).x || ''; } return einzeln[art]; }
+export function bauwerk(art) { if (!(art in einzeln)) { const g = modell(art); g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, s = Math.min(1.35, 1.6 / (max.x - min.x), 1.3 / (max.z - min.z), 1.3 / max.y); einzeln[art] = bilder({ x: { extra: () => {}, hoch: max.y * s > 0.85, l: [[art, 0, 0, 0, 0.35, s]], wald: 5, frei: NEU.has(art) ? 0.68 : 0 } }, 360, 255).x || ''; } return einzeln[art]; }
 /** Gezeichnetes Bild selbst auslesen: toDataURL einer WebGL-Leinwand liefert es auf manchen Rechnern kopfüber. readPixels beginnt immer mit der untersten Zeile, die Farben sind dort mit der Deckung malgenommen. */
 export function aufrecht(roh, B, H) { const aus = new Uint8ClampedArray(roh.length); for (let y = 0; y < H; y++) for (let x = 0; x < B; x++) { const i = ((H - 1 - y) * B + x) * 4, j = (y * B + x) * 4, a = roh[i + 3]; if (a) { for (let k = 0; k < 3; k++) aus[j + k] = roh[i + k] * 255 / a; aus[j + 3] = a; } } return aus; }
 function ablesen(gl, B, H) {

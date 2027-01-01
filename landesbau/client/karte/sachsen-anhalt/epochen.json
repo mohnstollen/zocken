@@ -1,0 +1,44 @@
+[
+ {
+  "id": "f", "name": "Frühzeit", "jahr": "um 1600 v. Chr.", "spiel": "1648 bis 1600 v. Chr.", "stand": -1600,
+  "kurz": "Bronze, Gold und Sterne: die Zeit der Himmelsscheibe von Nebra.",
+  "text": "Vor 3.600 Jahren ist Bronze das Wertvollste, was es gibt. Mächtige Fürsten herrschen über das Land an der Saale. Sie lassen sich unter Hügeln begraben, so hoch wie ein Haus. Und auf einem Berg bei Nebra liest man in den Sternen.",
+  "fakten": ["1999 graben zwei Schatzsucher auf dem Mittelberg bei Nebra die Himmelsscheibe aus. Sie ist das älteste Bild des Himmels, das wir kennen.", "Das Kupfer der Scheibe stammt aus den Alpen, das Gold und das Zinn kommen aus Cornwall in England.", "Aus dieser Zeit gibt es kein einziges geschriebenes Wort. So könnte es gewesen sein. Alle Namen von Menschen und Gegenden sind erfunden."],
+  "gebiete": [["Salzland", 11.95, 51.53], ["Unstrutland", 11.58, 51.26], ["Land am Harz", 11.12, 51.84], ["Schwarze Erde", 11.55, 52.02], ["Land der Riesengräber", 11.35, 52.62], ["Der dunkle Berg", 10.8, 51.72, 1]],
+  "nachbarn": {"s": "Zu den\nKupferbergen", "o": "", "n": "Zum Bernsteinmeer", "w": "Zum großen\nFluss im Westen"},
+  "wege": [["Weg der Bronze (vermutet)", "naumburg", "dieskau", "halle", "bernburg", "magdeburg", "stendal", [11.55, 52.95]]]
+ },
+ {
+  "id": "m", "name": "Mittelalter", "jahr": "um 1200", "stand": 1215,
+  "kurz": "Dome, Ritter, Salz und das erste Rechtsbuch in deutscher Sprache.",
+  "text": "In Magdeburg wächst ein Dom, wie es ihn im ganzen Land noch nicht gibt. In Halle siedet man Salz, im Mansfelder Land gräbt man nach Kupfer. Siedler aus Flandern und Holland legen Sümpfe trocken, und ein Ritter schreibt auf, was Recht ist.",
+  "fakten": ["Magdeburg war die Lieblingsstadt von Kaiser Otto dem Großen. Er liegt dort im Dom begraben.", "Nach 1220 schreibt Eike von Repgow den Sachsenspiegel. Es ist eines der ersten großen Bücher in deutscher Sprache.", "Das Magdeburger Recht gilt bald in Hunderten Städten, bis nach Polen und in die Ukraine."],
+  "gebiete": [["Erzstift Magdeburg", 11.62, 52.13], ["Bistum Halberstadt", 11.02, 51.95], ["Altmark", 11.45, 52.67], ["Anhalt", 11.95, 51.8], ["Grafschaft Mansfeld", 11.42, 51.57], ["Herzogtum Sachsen", 12.75, 51.85], ["Bistum Naumburg", 12.02, 51.13]],
+  "nachbarn": {"s": "Landgrafschaft\nThüringen", "o": "Mark\nBrandenburg", "n": "Mark Meißen", "w": "Land der Welfen"},
+  "wege": [["Alte Salzstraße", "salzwedel", "gardelegen", "magdeburg"], ["Hellweg", [11.03, 52.17], "magdeburg"], ["Via Regia", "eckartsberga", "naumburg", "weissenfels", [12.18, 51.28]], ["Straße nach Halle", "magdeburg", "calbe", "bernburg", "halle", "merseburg", "naumburg"]]
+ },
+ {
+  "id": "i", "name": "Industriezeit", "jahr": "um 1910", "spiel": "1838 bis 1910", "stand": 1910,
+  "kurz": "Rüben, Zucker, Kali, Kohle und Maschinen für die ganze Welt.",
+  "text": "Auf dem besten Boden Deutschlands wachsen Zuckerrüben, und überall rauchen Zuckerfabriken. In Staßfurt findet man Kali, bei Bitterfeld Braunkohle, und in Magdeburg gießt man Kräne und Panzer aus Stahl.",
+  "fakten": ["Das meiste Land gehört zur preußischen Provinz Sachsen. Dazwischen liegt das Herzogtum Anhalt mit eigenem Herzog in Dessau.", "Seit 1840 fährt die Bahn von Magdeburg über Halle nach Leipzig. Sie war die erste in Deutschland, die über eine Staatsgrenze führte, denn Preußen und Sachsen waren zwei Königreiche.", "Bei Staßfurt entsteht 1852 das erste Kalibergwerk der Welt. Das Salz macht die Felder fruchtbar."],
+  "gebiete": [["Provinz Sachsen", 11.95, 51.4, 1], ["Herzogtum Anhalt", 11.95, 51.77], ["Altmark", 11.45, 52.67], ["Magdeburger Börde", 11.4, 52.05], ["Mansfelder Land", 11.48, 51.55], ["Harz", 10.85, 51.75], ["Jerichower Land", 12.1, 52.35]],
+  "nachbarn": {"s": "Thüringische\nStaaten", "o": "Provinz\nBrandenburg", "n": "Königreich\nSachsen", "w": "Herzogtum\nBraunschweig"}
+ },
+ {
+  "id": "d", "name": "DDR", "jahr": "um 1980", "spiel": "1952 bis 1989", "stand": 1981,
+  "kurz": "Leuna, Buna, Bitterfeld: Hier schlägt das Herz der Chemie, und hier stinkt es.",
+  "text": "Seit 1952 gibt es kein Land Sachsen-Anhalt mehr, nur noch die Bezirke Halle und Magdeburg. Rund um Halle stehen die größten Chemiewerke der DDR. Neben der alten Stadt wächst Halle-Neustadt für die Arbeiter. Im Westen verläuft die Grenze.",
+  "fakten": ["In Leuna, Schkopau, Bitterfeld und Wolfen arbeiten Zehntausende Menschen in der Chemie.", "Halle-Neustadt entsteht ab 1964 auf freiem Feld. Um 1980 leben dort über 90.000 Menschen.", "In Marienborn liegt der wichtigste Übergang der ganzen Grenze. Die meisten, die mit dem Auto nach Westberlin wollen, fahren hier durch."],
+  "gebiete": [["Bezirk Magdeburg", 11.5, 52.35], ["Bezirk Halle", 11.8, 51.56], ["Bezirk Cottbus", 12.98, 51.74]],
+  "nachbarn": {"s": "Bezirk Erfurt", "o": "Bezirk Potsdam", "n": "Bezirk\nLeipzig", "w": "Niedersachsen\n(Bundesrepublik)"}
+ },
+ {
+  "id": "g", "name": "Gegenwart", "jahr": "heute", "spiel": "1990 bis heute", "stand": 2026,
+  "kurz": "Seen statt Gruben, Windräder statt Schornsteine, und eine Brücke für Schiffe.",
+  "text": "Seit 1990 gibt es das Land Sachsen-Anhalt wieder. Aus Tagebauen sind Seen geworden, aus Bitterfeld ein sauberer Ort. Viele Menschen sind weggezogen, aber Halle und Magdeburg wachsen wieder ein wenig. Und überall drehen sich Windräder.",
+  "fakten": ["Fünfmal Welterbe auf kleinem Raum: Quedlinburg, Luthers Städte, das Bauhaus, das Gartenreich und der Naumburger Dom.", "Der Geiseltalsee ist 18 Quadratkilometer groß. Vor 1990 war dort ein Tagebau.", "Bei den Hochwassern von 2002 und 2013 brachen an Elbe, Mulde und Saale viele Deiche."],
+  "gebiete": [["Altmark", 11.45, 52.67], ["Magdeburger Börde", 11.4, 52.05], ["Harz", 10.85, 51.75], ["Anhalt", 12.05, 51.77], ["Mansfelder Land", 11.48, 51.55], ["Saale-Unstrut", 11.72, 51.2], ["Fläming", 12.35, 51.98]],
+  "nachbarn": {"s": "Thüringen", "o": "Brandenburg", "n": "Sachsen", "w": "Niedersachsen"}
+ }
+]

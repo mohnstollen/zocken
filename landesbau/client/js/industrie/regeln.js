@@ -1,4 +1,5 @@
 // Spielregeln für die Industriezeit: Eisenbahn, Kohle, Fabriken und wachsende Städte. Ohne Grafik und ohne Browser.
+import { feld } from '../karte.js';
 import { AUFTRAEGE, EREIGNISSE, GEBIETE, KOHLE, SCHAETZUNG, TEXTE as T } from './inhalt.js';
 import { FERN, Revier, antworte, jahreszeit, klemme, laenge, notiz, pruefeAuftrag, pruefeEreignis, reicht, wohntNah, zahle } from '../spiel/kern.js';
 export { klemme, laenge, reicht };
@@ -25,7 +26,7 @@ export const AUSBAU = [null,
   { kosten: { geld: 450, eisen: 160, ziegel: 200 }, ew: 100000, name: 'Straßenbahn und Strom' }];
 export const GEBIET_PREIS = [null, ...T.gebietab.map((ew, i) => ({ geld: [160, 320, 550, 850][i], ew }))];
 /** Was eine Fabrik im Jahr bringt und braucht, und für wie viele Menschen sie Arbeit schafft */
-export const FABRIK = { weberei: { geld: 10, kohle: -3, leute: 4000 }, eisenwerk: { eisen: 18, kohle: -7, leute: 6000 }, maschinen: { geld: 22, kohle: -5, eisen: -4, leute: 12000 }, porzellan: { geld: 15, kohle: -4, leute: 4000 }, zeche: { kohle: 26, leute: 4500 }, ziegelei: { ziegel: 18, kohle: -2, leute: 800 } };
+export const FABRIK = { weberei: { geld: 10, kohle: -3, leute: 4000 }, eisenwerk: { eisen: 18, kohle: -7, leute: 6000 }, maschinen: { geld: 22, kohle: -5, eisen: -4, leute: 12000 }, porzellan: { geld: 15, kohle: -4, leute: 4000 }, zucker: { geld: 15, kohle: -4, leute: 4000 }, zeche: { kohle: 26, leute: 4500 }, ziegelei: { ziegel: 18, kohle: -2, leute: 800 } };
 /** Größere Städte haben größere Fabriken: Ertrag und Arbeitsplätze je Stufe */
 export const STAERKE = [1, 1.15, 1.4, 1.8], GROSS = [1, 1.6, 3, 6], WOHNEN = [9000, 60000, 220000, 900000], TEMPO = [1, 1.1, 1.3, 1.6];
 /** Beim Händler: 20 Stück kosten so viel Geld */
@@ -36,16 +37,21 @@ const WEITE = { garten: 3, talsperre: 8, ewerk: 6 }, NAH = 4.5, WEG_MAX = 21, EN
 export const AB = T.ab, jahrzahl = m => T.jahr + Math.floor((m + AB) / 12), datum = m => `${jahreszeit(m + AB)} ${jahrzahl(m)}`;
 /** Wie viele Häuschen eine Stadt zeigt, wie weit sie reicht (in Feldern), wie viele Fabriken sie mit Arbeitern versorgen kann */
 export const haeuser = ew => klemme(Math.round(Math.sqrt(ew) * 0.21), 4, 170), radius = o => Math.sqrt(haeuser(o.ew)) * 0.19, plaetze = o => Math.min(10, 1 + Math.floor(Math.sqrt(o.ew) / 70));
-const IN_STADT = /weberei|eisenwerk|maschinen|porzellan/;
+const IN_STADT = /weberei|eisenwerk|maschinen|porzellan|zucker/;
 /** Was Lärm und Rauch macht, braucht Abstand zu Wohnhäusern */
-export const INDUSTRIE = /weberei|zeche|ziegelei|eisenwerk|maschinen|porzellan|ewerk/;
+export const INDUSTRIE = /weberei|zeche|ziegelei|eisenwerk|maschinen|porzellan|zucker|ewerk/;
 const rand = (o, art) => IN_STADT.test(art) ? radius(o) + FERN : Math.max(NAH, radius(o) + FERN);
 
 /** Das Land mit allem, was in der Industriezeit zählt: Kohle, Lehm, Flüsse */
-export class Land extends Revier { constructor(karte) { super(karte, GEBIETE, 'i', KOHLE); } }
+export class Land extends Revier {
+  constructor(karte) {
+    super(karte, GEBIETE, 'i', KOHLE); const gut = (T.ruebenland || []).map(([a, b, u, v, r]) => [...feld(a, b), u, v, r]); this.rueben = new Uint8Array(this.W * this.H);
+    for (let f = 0; f < this.rueben.length; f++) if (this.drin[f] && !this.wald0[f]) { const [x, y] = this.mitte(f); this.rueben[f] = gut.some(([a, b, u, v, r]) => Math.hypot((x - a) * u, (y - b) * v) < r) ? 1 : 0; }
+  }
+}
 
 /** Einwohner zu Beginn: die älteste Zählung aus der Zeit, sonst eine Schätzung */
-export const damals = o => SCHAETZUNG[o.id] ?? o.pop[Object.keys(o.pop).find(j => j >= 1825 && j <= 1845)];
+export const damals = o => SCHAETZUNG[o.id] ?? o.pop[Object.keys(o.pop).find(j => j >= 1824 && j <= 1848)];
 
 // ---------- Spielstand ----------
 export function neu(land, seed = Math.floor(Math.random() * 1e9)) {
@@ -90,6 +96,7 @@ export function warumNicht(st, land, d, art, f) {
   if (art === 'zeche' && land.kohle[f] < 0) return 'Hier liegt keine Kohle.'; if (art === 'ziegelei') { if (d.wald(f)) return 'Hier steht Wald.'; if (land.hoch[f] > 420) return 'Im Gebirge gibt es kaum Lehm.'; }
   if (INDUSTRIE.test(art)) { const n = wohntNah(land, st.orte, radius, f); if (n) return n; }
   if (art === 'talsperre') return !land.fluss[f] || land.hoch[f] < T.sperrhoehe ? 'Eine Talsperre braucht einen Fluss im Bergland.' : st.bauten.some(b => b.art === 'talsperre' && land.weit(b.f, f) < 5) ? 'Zu nah an der nächsten Talsperre.' : null;
+  if (art === 'zucker' && !land.rueben[f]) return 'Hier wachsen Zuckerrüben nicht gut genug. Sie brauchen fette, dunkle Erde.';
   if (art === 'porzellan' && land.um(f, 1).filter(d.wald).length < 2) return 'Für die Öfen braucht es Wald ringsum.';
   if (art === 'ewerk' && st.bauten.some(b => b.art === 'ewerk' && land.weit(b.f, f) < 5)) return 'Zu nah am nächsten E-Werk.';
   if (art === 'garten') return d.orte.some(o => land.weit(o.f, f) <= WEITE.garten) ? d.wald(f) ? 'Hier steht Wald.' : null : 'Zu weit weg von der nächsten Stadt.'; if (stadtBei(land, d, art, f)) return null; if (!IN_STADT.test(art)) return 'Zu weit weg von der nächsten Stadt.';
@@ -98,7 +105,7 @@ export function warumNicht(st, land, d, art, f) {
 /** Kurze Vorschau, was ein Bau hier bringt */
 export function vorschau(st, land, d, art, f) {
   const o = stadtBei(land, d, art, f), F = FABRIK[art], j = o && d.je.get(o.i), n = v => Math.round(v);
-  if (F) { const v = (IN_STADT.test(art) ? STAERKE[o.st] : 1) * (j.wege ? 1 : OHNE_BAHN) * (j.strom ? 1.25 : 1), wasser = art === 'weberei' && land.fluss[f], g = { weberei: 'geld', maschinen: 'geld', porzellan: 'geld', eisenwerk: 'eisen', zeche: 'kohle', ziegelei: 'ziegel' }[art]; return `${n(F[g] * v)} ${{ geld: 'Geld', eisen: 'Eisen', kohle: 'Kohle', ziegel: 'Ziegel' }[g]} im Jahr${wasser ? ', mit Wasserkraft' : F.kohle < 0 ? `, braucht ${n(-F.kohle * v)} Kohle` : ''}. ${j.wege ? `Arbeit für ${o.name}.` : `${o.name} hat noch keine Bahn, darum läuft sie langsam.`}`; }
+  if (F) { const v = (IN_STADT.test(art) ? STAERKE[o.st] : 1) * (j.wege ? 1 : OHNE_BAHN) * (j.strom ? 1.25 : 1), wasser = art === 'weberei' && land.fluss[f], g = { weberei: 'geld', maschinen: 'geld', porzellan: 'geld', zucker: 'geld', eisenwerk: 'eisen', zeche: 'kohle', ziegelei: 'ziegel' }[art]; return `${n(F[g] * v)} ${{ geld: 'Geld', eisen: 'Eisen', kohle: 'Kohle', ziegel: 'Ziegel' }[g]} im Jahr${wasser ? ', mit Wasserkraft' : F.kohle < 0 ? `, braucht ${n(-F.kohle * v)} Kohle` : ''}. ${j.wege ? `Arbeit für ${o.name}.` : `${o.name} hat noch keine Bahn, darum läuft sie langsam.`}`; }
   const orte = d.orte.filter(o => land.weit(o.f, f) <= WEITE[art]); if (art === 'garten' || art === 'talsperre') { const k = orte.filter(o => o.ew >= ENG && !d.je.get(o.i).sauber).map(o => o.name); return k.length ? `${k.slice(0, 3).join(', ')}: Hier leben alle gesünder, die Stadt wächst schneller.` : `Hilft Städten ab 25.000 Menschen. In der Nähe braucht das gerade keine.`; }
   const k = orte.filter(o => !d.je.get(o.i).strom); return `Strom für ${k.length} ${k.length === 1 ? 'Stadt' : 'Städte'}: Dort schaffen Fabriken und Zechen ein Viertel mehr. Braucht 8 Kohle im Jahr.`;
 }
@@ -119,7 +126,7 @@ export function handle(st, land, h) {
   const d = rechne(st, land), nein = fehler => ({ fehler }), da = i => d.orte.find(o => o.i === i);
   if (h.t === 'bau') {
     const { art, f } = h; if (!ART[art] || art === 'weg' || !st.frei.includes(art)) return nein('Das geht noch nicht.'); const g = warumNicht(st, land, d, art, f); if (g) return nein(g); const k = kosten(st, art); if (!reicht(st, k)) return nein('Dafür fehlt noch etwas.'); zahle(st, k); const [x, y] = land.mitte(f), b = { i: st.nr++, art, f, x, y, neu: st.monat };
-    if (FABRIK[art]) b.o = stadtBei(land, d, art, f).i; st.bauten.push(b); const name = b.o && da(b.o).name; if (/zeche|eisenwerk|maschinen|porzellan/.test(art)) notiz(st, `${ART[art].name} bei ${name} eröffnet.`); if (art === 'talsperre' || art === 'ewerk') notiz(st, art === 'ewerk' ? 'Ein E-Werk liefert den ersten Strom.' : 'Eine Talsperre staut sauberes Wasser.'); return { ok: true, bau: b, name };
+    if (FABRIK[art]) b.o = stadtBei(land, d, art, f).i; st.bauten.push(b); const name = b.o && da(b.o).name; if (/zeche|eisenwerk|maschinen|porzellan|zucker/.test(art)) notiz(st, `${ART[art].name} bei ${name} eröffnet.`); if (art === 'talsperre' || art === 'ewerk') notiz(st, art === 'ewerk' ? 'Ein E-Werk liefert den ersten Strom.' : 'Eine Talsperre staut sauberes Wasser.'); return { ok: true, bau: b, name };
   }
   if (h.t === 'weg') { const a = da(h.a), b = da(h.b); if (!a || !b || !st.frei.includes('weg')) return nein('Das geht noch nicht.'); const p = wegplan(st, land, d, a, b); if (p.grund) return nein(p.grund); if (!reicht(st, p.kosten)) return nein('Dafür fehlt noch etwas.'); zahle(st, p.kosten); st.wege.push({ i: st.nr++, a: a.i, b: b.i, l: p.l, br: p.bruecken, ...(p.tal ? { tal: 1 } : {}) }); notiz(st, `Die Bahn fährt von ${a.name} nach ${b.name}.`); return { ok: true, plan: p }; }
   if (h.t === 'ausbau') { const o = da(h.i); if (!o) return nein('Das geht hier nicht.'); const a = ausbau(st, land, d, o); if (!a) return nein('Mehr geht nicht.'); if (a.grund) return nein(a.grund); if (!reicht(st, a.kosten)) return nein('Dafür fehlt noch etwas.'); zahle(st, a.kosten); o.st++; st.stat.ausbau++; notiz(st, [, `${o.name} bekommt ein Arbeiterviertel.`, `In ${o.name} brennt Gaslicht.`, `${o.name} ist Großstadt. Die Straßenbahn fährt.`][o.st]); return { ok: true, ort: o }; }

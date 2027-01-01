@@ -1,6 +1,7 @@
 // Rechnet mit der Landkarte: Höhen, Bewuchs, Orte. Ohne Grafik, damit die Tests sie auch benutzen können.
 import { LAND } from './land.js';
 export const HOCH = 3.4 / 1000; // Überhöhung: 1000 m Höhe entsprechen 3,4 Feldern (ein Feld = 2,5 km), also gut achtfach
+const SOCKEL = LAND.sockel ?? 70; // Meereshöhe der Grundplatte: ein wenig unter dem tiefsten Punkt des Landes
 
 const rle = s => { const o = []; for (const [, n, c] of s.matchAll(/(\d*)(\D)/g)) for (let i = +(n || 1); i--;) o.push(c); return o; };
 /** Länge/Breite → Feld (UTM-Zone des Landes, wie in werkzeug/karte.py) */
@@ -19,9 +20,9 @@ export class Karte {
   /** Höhe über der Grundplatte in Feldmaß, genau auf den Dreiecken des Geländes */
   hoehe(x, y) {
     const S = this.S, w = this.gw + 1, u = Math.max(0, Math.min(this.gw - 1e-6, x * S)), v = Math.max(0, Math.min(this.gh - 1e-6, y * S)), i = u | 0, j = v | 0, a = u - i, b = v - j, h = this.d.hoehe, k = j * w + i, p = h[k], r = h[k + w + 1];
-    return ((b >= a ? p + b * (h[k + w] - p) + a * (r - h[k + w]) : p + a * (h[k + 1] - p) + b * (r - h[k + 1])) - 70) * HOCH;
+    return ((b >= a ? p + b * (h[k + w] - p) + a * (r - h[k + w]) : p + a * (h[k + 1] - p) + b * (r - h[k + 1])) - SOCKEL) * HOCH;
   }
-  meter(x, y) { return this.hoehe(x, y) / HOCH + 70; }
+  meter(x, y) { return this.hoehe(x, y) / HOCH + SOCKEL; }
   /** Bewuchs im halben Feld: w Wald, f offen, t Tagebau, . außerhalb */
   grund(ep, x, y) {
     const lies = (x, y) => { const i = Math.floor(x * this.S), j = Math.floor(y * this.S); return i < 0 || j < 0 || i >= this.gw || j >= this.gh ? '.' : this.decke[ep][j * this.gw + i]; };
@@ -45,7 +46,7 @@ export function groesse(o, ep) {
 const bauten = (o, e) => (o.bau?.[e] || '').split(' ').filter(b => b && b !== 'dorf' && b !== 'mauer');
 /** Fester Bauplatz je Bauwerk: Was in mehreren Epochen steht, bleibt an seiner Stelle. Gibt [{ b, x, y, dreh, aussen }] und den Platz der Kirche zurück. */
 export function plaetze(o, ep) {
-  const zeit = ['f', 'm'].includes(ep) ? ['f', 'm'] : ['i', 'd', 'g'], art = b => b === 'ruine' ? 'frauenkirche' : b, alle = [...new Set(zeit.flatMap(e => bauten(o, e)).map(art))], aussen = b => /fabrik|zeche|platte|voelki|silber|bagger|kegel|park|schanze/.test(b), innen = alle.filter(b => !aussen(b)), w = i => 2.4 + i * 1.9 + o.x;
+  const zeit = ['f', 'm'].includes(ep) ? ['f', 'm'] : ['i', 'd', 'g'], art = b => b === 'ruine' ? 'frauenkirche' : b, alle = [...new Set(zeit.flatMap(e => bauten(o, e)).map(art))], aussen = b => /fabrik|zeche|platte|voelki|silber|bagger|kegel|park|schanze|chemie|zucker|kalihalde|rennstrecke|gradier|seilbahn|saline|bogen/.test(b), innen = alle.filter(b => !aussen(b)), w = i => 2.4 + i * 1.9 + o.x;
   const ort = b => { const i = alle.indexOf(b), a = w(i), r = aussen(b) ? Math.max(...zeit.filter(e => bauten(o, e).map(art).includes(b)).map(e => groesse(o, e).r)) * 0.86 + 0.32 : innen[0] === b ? 0 : 0.5; return b === 'bagger' ? [o.x - 0.7, o.y - 0.5] : [o.x + Math.cos(a) * r, o.y + Math.sin(a) * r]; };
   const da = innen.map(ort); let kirche = [o.x + 0.3, o.y + 0.15], best = -1; if (da.length) for (let i = 0; i < 12; i++) { const x = o.x + Math.cos(i * 0.5236 + 0.5) * 0.72, y = o.y + Math.sin(i * 0.5236 + 0.5) * 0.72, d = Math.min(...da.map(p => Math.hypot(p[0] - x, p[1] - y))); if (d > best + 0.01) { best = d; kirche = [x, y]; } }
   return { kirche, bau: bauten(o, ep).map(b => { const q = art(b), [x, y] = ort(q); return { b, x, y, aussen: aussen(b), dreh: (w(alle.indexOf(q)) * 3) % 6.28 * (aussen(b) ? 1 : 0.06) }; }) };

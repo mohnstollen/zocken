@@ -34,4 +34,23 @@ THUERINGEN = dict(
     um80=lambda t, x, feld: x > feld(10.40, 51.0)[0] if 'A4' in t else 'A9' in t,      # A 4 ab Eisenach nach Osten und A 9, alles andere ist jünger
     gesperrt=lambda t, x, feld: 'A4' in t and x < feld(10.18, 51.0)[0])                 # das westliche Stück lag an der Grenze und war bis 1984 zu
 
-LAENDER = dict(sachsen=SACHSEN, thueringen=THUERINGEN)
+SACHSEN_ANHALT = dict(
+    name='Sachsen-Anhalt', E0=602500, N0=5885000, W=77, H=97, epsg=25832,
+    bbox=(595000, 5630000, 805000, 5895000), dgm=((595000, 805000), (5630000, 5895000)),
+    fluss={'Elbe': 5, 'Saale': 4, 'Mulde': 3, 'Vereinigte Mulde': 3, 'Unstrut': 3, 'Weiße Elster': 2.6, 'Bode': 2.6, 'Havel': 3, 'Schwarze Elster': 2, 'Ohre': 1.7, 'Jeetze': 1.5, 'Milde': 1.3, 'Biese': 1.5, 'Aland': 1.6, 'Tanger': 1.1, 'Uchte': 1.1, 'Wipper': 1.5, 'Helme': 1.5, 'Selke': 1.3, 'Ilse': 1.1, 'Holtemme': 1.3, 'Großer Graben': 1,
+           'Ehle': 1.1, 'Nuthe': 1.1, 'Fuhne': 1.1, 'Eine': 1.1, 'Aller': 1.3, 'Geisel': 1, 'Salza': 1, 'Ziethe': 1, 'Trübengraben': 1, 'Rossel': 1, 'Wethau': 1, 'Dumme': 1, 'Purnitz': 1}, durch=('Bode',), breit=('Elbe',),   # breit: nördlich von Tangermünde gibt es die Elbe in den Daten nur als Fläche
+    # -9000: natürliche Seen, die es schon in der Bronzezeit gab
+    see={'Arendsee': (-9000, 0), 'Süßer See': (-9000, 0), 'Schollener See': (-9000, 0), 'Kamernscher See': (-9000, 0), 'Alte Elbe': (1500, 0), 'Kühnauer See': (1500, 0), 'Wörlitzer See': (1769, 0), 'Barleber See I': (1935, 0), 'Adamsee': (1935, 0), 'Salbker See I': (1935, 0), 'Zillierbachtalsperre': (1936, 0), 'Eckerstausee': (1942, 0), 'Talsperre Wippra': (1952, 0),
+         'Talsperre Königshütte': (1956, 0), 'Rappbodetalsperre': (1959, 0), 'Vorsperre Hassel': (1960, 0), 'Vorsperre Rappbode': (1961, 0), 'Bergwitzsee': (1964, 0), 'Talsperre Kelbra': (1966, 0), 'Talsperre Wendefurth': (1967, 0), 'Muldestausee': (1976, 0), 'Jersleber See': (1975, 0), 'Niegripper See': (1975, 0), 'Barleber See II': (1980, 0), 'Löderburger See': (1970, 0),
+         'Förstergrube': (1965, 0), 'Postgrube': (1965, 0), 'Grube Hermine': (1965, 0), 'Roitzscher Grube': (1970, 0), 'Hufeisensee': (1975, 0), 'Kiessee Barby': (1990, 0), 'Ludwigsee': (1970, 0), 'Alte Grube Möhlau': (1970, 0),
+         'Geiseltalsee': (2011, 1), 'Großer Goitzschesee': (2002, 1), 'Gremminer See': (2009, 1), 'Gröberner See': (2005, 1), 'Seelhausener See': (2005, 1), 'Holzweißiger Ost-See': (2000, 1), 'Concordia See': (2003, 1), 'Königsauer See': (2000, 1), 'Wallendorfer See': (2002, 1), 'Raßnitzer See': (2002, 1), 'Tagebaurestloch Merseburg-Ost': (2002, 1), 'Großkaynaer See': (2006, 1), 'Runstedter See': (2002, 0),
+         'Tagebausee Streckau': (1990, 1), 'Restloch Zipsendorf': (1995, 1), 'Landschaftssee Köckern': (1995, 1)},
+    namenlos=lambda x, y: 2000, grube80=('Tagebau Profen', 'Tagebau Amsdorf'), grube26=('Tagebau Profen', 'Tagebau Amsdorf'),
+    # Braunkohle um 1980: Geiseltal, Goitzsche und Harbke waren größer als die Seen von heute
+    loch80=[(11.95, 51.29, 1.6), (12.42, 51.62, 2.6), (12.47, 51.77, 1.8), (11.03, 52.17, 1.6), (11.34, 51.83, 2.2)], loch26=[],
+    alt=[(11.95, 51.48, 16), (12.10, 51.42, 11), (11.80, 51.38, 12), (11.90, 51.25, 11), (12.10, 51.10, 11), (11.75, 51.15, 8), (11.60, 51.28, 7), (11.48, 51.42, 11), (11.58, 51.55, 11), (11.75, 51.68, 12), (11.95, 51.76, 12), (11.70, 51.88, 12), (11.45, 51.80, 11), (11.25, 51.84, 11), (11.05, 51.92, 11), (11.35, 52.00, 12), (11.55, 52.08, 12),
+         (11.28, 52.18, 8), (11.42, 52.27, 6), (11.85, 51.98, 7), (11.30, 51.50, 6), (11.20, 51.42, 5), (12.10, 51.88, 5), (12.62, 51.87, 4), (11.85, 52.60, 8), (11.15, 52.82, 7), (11.00, 52.70, 6), (11.75, 52.83, 6), (11.45, 52.72, 5), (11.05, 52.52, 4), (12.0, 52.48, 4)], grenze=(260, 520),
+    um80=lambda t, x, feld: 'A2' in t or 'A9' in t or 'A14' in t and x > feld(12.05, 51.5)[0],   # A 2, A 9 und von der A 14 nur das Stück von Halle nach Leipzig
+    gesperrt=lambda t, x, feld: False)
+
+LAENDER = {'sachsen': SACHSEN, 'thueringen': THUERINGEN, 'sachsen-anhalt': SACHSEN_ANHALT}
