@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, mix, rng } from './kit.js';
 import { modell } from './modelle.js';
 import { groesse, plaetze, feld } from './karte.js';
+import { sehenswert } from './sehenswert.js';
 
 const FARBEN = {
   f: { tisch: '#b9c8b4', acker: ['#a9b85a', '#b8b862', '#9fb554'], wald: '#3f7a3c', fern: '#dfe6cf' }, m: { tisch: '#d9c9a0', acker: ['#a8b952', '#c9b95c', '#94b04c', '#d2c06a'], wald: '#4b8440', fern: '#efe3c2' },
@@ -70,7 +71,7 @@ export class Welt {
   }
   setze(ep, sofort) {
     if (this.lage?.ep.id === ep.id) return; const { k } = this, id = ep.id, F = FARBEN[id]; this.orte = k.orte.filter(o => o.ep.includes(id)).map(o => ({ ...o, ...groesse(o, id) })); this.faerben(id, F); document.documentElement.style.setProperty('--tisch', F.tisch); document.documentElement.style.setProperty('--fern', F.fern);
-    const G = new THREE.Group(), grow = { value: sofort ? 1 : 0 }, mat = wachs(THREE.MeshLambertMaterial, grow, { vertexColors: true }), tief = wachs(THREE.MeshDepthMaterial, grow, { depthPacking: THREE.RGBADepthPacking }), inst = new Map(), R = rng(31), Y = (x, y) => k.hoehe(x, y);
+    const G = new THREE.Group(), grow = { value: sofort ? 1 : 0 }, sehen = this.sehen = [], merke = (p, art, x, y, s = 1) => { if (sehenswert(p, art, id)) sehen.push({ art, x, y, s, ort: p.id, punkt: !!p.punkt }); }, mat = wachs(THREE.MeshLambertMaterial, grow, { vertexColors: true }), tief = wachs(THREE.MeshDepthMaterial, grow, { depthPacking: THREE.RGBADepthPacking }), inst = new Map(), R = rng(31), Y = (x, y) => k.hoehe(x, y);
     const setz = (art, v, x, y, rot = 0, s = 1, dy = 0) => { const q = art + '|' + v; if (!inst.has(q)) inst.set(q, []); inst.get(q).push([x, Y(x, y) + dy, y, rot, s]); };
     // Seen
     const o = { p: [], c: [] }, sf = new THREE.Color('#58acd2'); this.seen = k.seen(ep); for (const s of this.seen) for (let i = 0; i < s.t.length; i += 6) { const t = s.t.slice(i, i + 6), um = (t[2] - t[0]) * (t[5] - t[1]) - (t[4] - t[0]) * (t[3] - t[1]) > 0; for (const q of um ? [0, 4, 2] : [0, 2, 4]) { o.p.push(t[q] - this.cx, Y(t[q], t[q + 1]) + 0.014, t[q + 1] - this.cz); o.c.push(sf.r, sf.g, sf.b); } } const flach = []; if (o.p.length) flach.push(this.netz(o, 3));
@@ -84,13 +85,13 @@ export class Welt {
     const nass = (x, y) => this.seen.some(s => Math.hypot(s.x - x, s.y - y) < Math.sqrt(s.a / 6.25 / Math.PI) * 0.95 + 0.05), rauch = [], naechst = (x, y, d) => this.orte.some(p => Math.hypot(p.x - x, p.y - y) < p.r + d);
     for (const p of this.orte) {
       const bau = (p.bau?.[id] || '').split(' ').filter(b => b && b !== 'dorf' && b !== 'mauer'), belegt = []; let n = 0;
-      if (p.punkt) { const b = bau[0]; if (b) { const [x, y, dreh] = this.stelle(p, b); p.x = x; p.y = y; setz(b, 0, x, y, dreh ?? (b === 'bruecke' ? -0.5 : b === 'bagger' ? 0.6 : 0.35)); if (b === 'hallen') for (const v of [-1.3, 1.3]) { const [a, c, w] = this.stelle({ x: x + v, y }, b); setz(b, 0, a, c, w); } if (b === 'kraftwerk') rauch.push([x - 0.43, Y(x, y) + 0.72, y - 0.05, id === 'd' ? 0.62 : 0.85, 1.7], [x + 0.03, Y(x, y) + 0.72, y - 0.25, id === 'd' ? 0.62 : 0.85, 1.3]); if (b === 'zeche') rauch.push([x - 0.3, Y(x, y) + 0.55, y, 0.4, 0.7]); } continue; }
+      if (p.punkt) { const b = bau[0]; if (b) { const [x, y, dreh] = this.stelle(p, b); p.x = x; p.y = y; merke(p, b, x, y); setz(b, 0, x, y, dreh ?? (b === 'bruecke' ? -0.5 : b === 'bagger' ? 0.6 : 0.35)); if (b === 'hallen') for (const v of [-1.3, 1.3]) { const [a, c, w] = this.stelle({ x: x + v, y }, b); setz(b, 0, a, c, w); } if (b === 'kraftwerk') rauch.push([x - 0.43, Y(x, y) + 0.72, y - 0.05, id === 'd' ? 0.62 : 0.85, 1.7], [x + 0.03, Y(x, y) + 0.72, y - 0.25, id === 'd' ? 0.62 : 0.85, 1.3]); if (b === 'zeche') rauch.push([x - 0.3, Y(x, y) + 0.55, y, 0.4, 0.7]); } continue; }
       // Wahrzeichen in die Mitte, Fabriken an den Rand
       const plan = plaetze(p, id), mitKirche = p.n > 26 && !/kirche|dom/.test(p.bau?.[id] || ''); if (mitKirche) belegt.push([...plan.kirche, 0.34]);
-      for (const { b, aussen, dreh, ...q } of plan.bau) { let { x, y } = q, art = b.replace('fabrik2', 'fabrik'); if (art === 'fabrik' && (id === 'd' || id === 'g')) art = 'werk'; if (art === 'platte' && id === 'g') art = 'plattebunt'; if (!k.innen(x, y)) { x = p.x * 2 - x; y = p.y * 2 - y; } belegt.push([x, y, /burg|dom|wall/.test(b) ? 0.6 : 0.45]); setz(art, 0, x, y, dreh); if (/fabrik|zeche/.test(b) && id !== 'g') rauch.push([x + 0.05, Y(x, y) + 0.62, y - 0.1, id === 'i' ? 0.35 : 0.55, 0.7]); }
+      for (const { b, aussen, dreh, ...q } of plan.bau) { let { x, y } = q, art = b.replace('fabrik2', 'fabrik'); if (art === 'fabrik' && (id === 'd' || id === 'g')) art = 'werk'; if (art === 'platte' && id === 'g') art = 'plattebunt'; if (!k.innen(x, y)) { x = p.x * 2 - x; y = p.y * 2 - y; } belegt.push([x, y, /burg|dom|wall/.test(b) ? 0.6 : 0.45]); setz(art, 0, x, y, dreh); merke(p, art, x, y); if (/fabrik|zeche/.test(b) && id !== 'g') rauch.push([x + 0.05, Y(x, y) + 0.62, y - 0.1, id === 'i' ? 0.35 : 0.55, 0.7]); }
       for (let i = 0; n < p.n && i < p.n * 3; i++) { const r = Math.sqrt((i + 0.6) / p.n) * p.r * (0.94 + R() * 0.12), a = i * 2.39996 + p.x, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (belegt.some(b => Math.hypot(b[0] - x, b[1] - y) < b[2]) || !k.innen(x, y) || nass(x, y) || r > p.r * 1.3) continue; n++; const kern = r < p.r * 0.45, los = Math.abs(Math.sin(i * 12.9898 + p.x * 78.233) * 43758.5453) % 1, block = p.n > 40 && los < (id === 'd' ? 0.42 : id === 'g' ? 0.28 : 0); /* gleiche Nummer, gleicher Platz: Plattenbauten aus der DDR stehen heute großteils noch */ setz('haus:' + id, id === 'm' || id === 'f' || id === 'i' ? Math.floor(R() * 3) % (id === 'f' ? 2 : 3) : id === 'd' ? (block ? 0 : kern ? 2 : 1) : block ? 3 : kern ? 1 : R() < 0.25 && p.n > 35 ? 2 : 0, x, y, id === 'd' || block ? (los * 1000 & 1) * 1.57 + 0.2 : a + 1.57, 0.92 + R() * 0.2); }
       if (/mauer/.test(p.bau?.[id] || '')) G.add(this.mauer(p));
-      if (mitKirche) setz('kirche', 0, ...plan.kirche, 0.2, 0.9);
+      if (mitKirche) { setz('kirche', 0, ...plan.kirche, 0.2, 0.9); merke(p, 'kirche', ...plan.kirche, 0.9); }
     }
     // Namenlose Dörfer und Windräder
     const zahl = { f: 60, m: 150, i: 300, d: 270, g: 270 }[id], doerfer = []; for (let i = 0, n = 0; n < zahl && i < 6000; i++) { const x = R() * k.W, y = R() * k.H; if (k.grund(id, x, y) !== 'f' || !k.innen(x, y) || !k.innen(x + 0.4, y) || !k.innen(x, y + 0.4) || !k.innen(x - 0.4, y) || !k.innen(x, y - 0.4) || naechst(x, y, 0.65) || nass(x, y) || doerfer.some(d => Math.hypot(d[0] - x, d[1] - y) < 1.1)) continue; n++; doerfer.push([x, y]); if (id === 'g' && n % 4 === 0 && k.meter(x, y) > 110) { for (let q = 0; q < 3; q++) { const a = x + (q - 1) * 0.42, b = y + (q % 2) * 0.3; if (k.innen(a, b)) { setz('wind', 0, a, b, 0.7); this.neueFluegel ||= []; this.neueFluegel.push([a, Y(a, b) + 0.585, b]); } } continue; } const m = 2 + Math.floor(R() * 3); for (let q = 0; q < m; q++) { const a = q / m * 6.28 + R(), e = 0.16 + R() * 0.06; setz('haus:' + id, id === 'i' ? 2 : id === 'd' ? 1 : id === 'g' ? 0 : q % 2, x + Math.cos(a) * e, y + Math.sin(a) * e, a, 0.78); } if (id !== 'f' && n % 3 === 0) setz('kirche', 0, x, y, 0.2, 0.62); }
@@ -124,8 +125,11 @@ export class Welt {
   weite() { return klemme(112 * Math.max(0.9, 1.72 / (this.cam.aspect * (this.frei || 1))), 90, 440); } // Abstand, bei dem ganz Sachsen ins Bild passt
   neigung(d) { return 0.56 + 0.3 * klemme((d - 14) / 80, 0, 1); }
   dreh(d) { this.ziel.yaw += d; }
+  /** Norden wieder nach oben drehen, der Ausschnitt bleibt derselbe */
+  norden() { this.ziel.yaw = Math.round(this.ziel.yaw / (2 * Math.PI)) * 2 * Math.PI; }
+  get verdreht() { return Math.abs(Math.sin(this.ziel.yaw / 2)) > 0.01; }
   zoom(f, px, py) { const z = this.ziel, d = klemme(z.d * f, 9, this.weite() * 1.12); if (px !== undefined) { const p = this.punkt(px, py), k = 1 - d / z.d; if (p) { z.x += (p.x - z.x) * k; z.z += (p.z - z.z) * k; } } z.d = d; this.halt(); }
-  schieb(a, b) { const p = this.punkt(...a), q = this.punkt(...b); if (!p || !q) return; const z = this.ziel, j = this.jetzt, x = klemme(p.x - q.x, -40, 40), y = klemme(p.z - q.z, -40, 40); z.x += x; z.z += y; this.halt(); j.x = z.x; j.z = z.z; this.stell(); }
+  schieb(a, b) { const p = this.punkt(...a), q = this.punkt(...b); if (!p || !q) return; const z = this.ziel, j = this.jetzt, x = klemme(p.x - q.x, -40, 40), y = klemme(p.z - q.z, -40, 40); z.x += x; z.z += y; this.gleit = 0; this.halt(); j.x = z.x; j.z = z.z; this.stell(); }
   halt() { this.ziel.x = klemme(this.ziel.x, -46, 46); this.ziel.z = klemme(this.ziel.z, -34, 34); }
   flieg(x, y, d) { Object.assign(this.ziel, { x: x - this.cx, z: y - this.cz, d: d ?? this.ziel.d }); this.halt(); }
   ganz() { Object.assign(this.ziel, { x: 0.5, z: 1.5, d: this.weite(), yaw: Math.round(this.ziel.yaw / 6.283) * 6.283 }); }
@@ -134,9 +138,17 @@ export class Welt {
   bildFrei(x, y) { V.set(x - this.cx, -BODEN, y - this.cz).project(this.cam); return [(V.x + 1) / 2 * this.w, (1 - V.y) / 2 * this.h]; }
   stell() { const j = this.jetzt, e = this.neigung(j.d), c = this.cam; let y = 0.4; c.position.set(j.x + Math.sin(j.yaw) * Math.cos(e) * j.d, y + Math.sin(e) * j.d, j.z + Math.cos(j.yaw) * Math.cos(e) * j.d); c.lookAt(j.x, y, j.z); if (this.schub) c.setViewOffset(this.w, this.h, ...this.schub, this.w, this.h); else if (c.view) c.clearViewOffset(); c.near = Math.max(1, j.d * 0.2); c.far = j.d + 160; c.updateProjectionMatrix(); c.updateMatrixWorld(); }
 
+  /** Welches Wahrzeichen liegt unter dem Finger? Zählt von der Grundfläche bis zur Spitze (schlanke Türme etwas breiter), aber nur, wenn es groß genug zu sehen ist. */
+  wahrzeichen(px, py, luft) {
+    let best = null, bd = 1; for (const s of this.sehen || []) {
+      const g = modell(s.art); g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, r = Math.min(0.5, Math.max((max.x - min.x + max.z - min.z) / 4, max.y * 0.22) * s.s) * this.h / (this.jetzt.d * 0.4617); if (r < 11) continue;
+      const [a, b] = this.bild(s.x, s.y), [c, d] = this.bild(s.x, s.y, max.y * s.s * 0.9), u = c - a, v = d - b, t = klemme(((px - a) * u + (py - b) * v) / (u * u + v * v || 1), 0, 1), e = Math.hypot(a + u * t - px, b + v * t - py) / (r * 0.8 + luft); if (e < bd) { bd = e; best = s; }
+    } return best;
+  }
+
   /** Ein Bild zeichnen; gibt zurück, ob sich die Ansicht bewegt hat */
   tick(dt) {
-    this.groesse(); this.t += dt; const j = this.jetzt, z = this.ziel, f = 1 - Math.exp(-dt * 7); let los = this.neu; for (const q of ['x', 'z', 'd', 'yaw']) { const e = z[q] - j[q]; if (Math.abs(e) > 0.0008) { j[q] += e * f; los = true; } } this.stell();
+    this.groesse(); this.t += dt; const j = this.jetzt, z = this.ziel, f = this.ruhig && this.gleit ? 1 : 1 - Math.exp(-dt * (this.gleit || 7)); let los = this.neu; for (const q of ['x', 'z', 'd', 'yaw']) { const e = z[q] - j[q]; if (Math.abs(e) > 0.0008) { j[q] += e * f; los = true; } } this.stell();
     const l = this.lage; if (l) {
       if (l.rein < 1) { l.rein = Math.min(1, l.rein + dt / 1.7); l.grow.value = l.rein; this.misch.value = glatt(Math.min(1, l.rein * 1.5)); for (const m of l.flach) m.material.opacity = klemme(l.rein * 2 - 0.5, 0, 1); this.schatten = true; }
       for (const a of this.gehend || []) { a.raus -= dt / 0.7; a.grow.value = Math.max(0, a.raus); for (const m of a.flach) m.material.opacity = Math.max(0, a.raus); if (a.raus <= 0) this.weg(a); } if (this.gehend?.length) this.gehend = this.gehend.filter(a => a.raus > 0);

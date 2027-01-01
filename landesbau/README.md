@@ -27,6 +27,8 @@ Dann im Browser `http://localhost:8500` öffnen, im Heimnetz `http://<name-des-p
 | Schieben | ziehen, Pfeiltasten | ein Finger |
 | Vergrößern | Mausrad, `+` `-` | zwei Finger |
 | Drehen | rechte Maustaste, `Q` `E` | zwei Finger drehen |
+| Nach Norden ausrichten | Kompass, `N` | Kompass |
+| Bauwerk ansehen | anklicken | antippen |
 | Epoche wechseln | Zeitleiste, `,` `.` | Zeitleiste |
 | Im Spiel: bauen | unten auswählen oder `1` bis `9`, dann Feld anklicken | unten auswählen, Feld antippen |
 | Im Spiel: Pause | Leertaste | Pausenknopf |
@@ -35,7 +37,9 @@ Die Epochen haben eigene Adressen, zum Beispiel `http://localhost:8500/#mittelal
 
 ## So wird gespielt
 
-Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
+Auf dem Startbild bei einer Epoche auf **Spielen** tippen. Jedes neue Spiel beginnt mit einem kurzen Flug über das Land. Beim allerersten Mal folgt eine Einführung in neun Schritten: Karte bewegen, Vorräte, Auftrag, bauen. Sie lässt sich überspringen und steht später im Menü unter „So wird gespielt“.
+
+Oben stehen die Vorräte und der aktuelle Auftrag, „Zeig mir“ führt hin und wählt gleich das passende Werkzeug. Leuchtende Felder sind Bauplätze, kräftiges Gelb ist besonders gut.
 
 ## Die Frühzeit spielen
 
@@ -121,7 +125,8 @@ Der Spielstand liegt im Browser des Geräts. Läuft die Seite als Claude-Artifac
 | Namen und Lage der Orte auf -itz und -tzsch | Geographische Namen GN250, © GeoBasis-DE / BKG (2026), [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), Auswahl |
 | Erste Erwähnungen, Einwohner bis 1990 | [Digitales Historisches Ortsverzeichnis von Sachsen](https://hov.isgv.de/), ISGV |
 | Einwohner heute | [Wikidata](https://www.wikidata.org/) (CC0) |
-| Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
+| Jahreszahlen und Maße in den Texten zu den Bauwerken | [Wikipedia](https://de.wikipedia.org/), nachgelesen und neu formuliert |
+| Übrige Texte, Bauwerke, Jahreszahlen der Seen und Autobahnen | von Hand zusammengetragen |
 
 Vereinfacht oder geschätzt sind:
 
@@ -143,8 +148,9 @@ Vereinfacht oder geschätzt sind:
 | `client/karte/orte.json` | Orte: Lage, Epochen, Namen, Bauten, Texte, Einwohner. Epochen heißen kurz `f` `m` `i` `d` `g`. |
 | `client/karte/karte.json` | fertige Karte, wird von `werkzeug/karte.py` erzeugt |
 | `client/js/modelle.js` | alle Häuser, Wahrzeichen und Fahrzeuge |
+| `client/js/sehenswert.js` | Namen und kurze Texte der Bauwerke, die man antippen kann |
 | `client/js/welt.js` | Gelände, Epochenwechsel, Bewegung, Kamera |
-| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Wegsuche und Aufträge (`kern.js`) |
+| `client/js/spiel/` | was die Spiele teilen: Bedienung (`spiel.js`), Darstellung (`spielwelt.js`), Speichern (`stand.js`), Flug und Einführung (`lehre.js`), Wegsuche und Aufträge (`kern.js`) |
 | `client/js/fruehzeit/`, `client/js/mittelalter/`, `client/js/industrie/`, `client/js/ddr/`, `client/js/gegenwart/` | je Epoche ein Ordner mit denselben Dateien: |
 | … `regeln.js` | Spielregeln: Kosten, Erträge, Wachstum, Zeit. Ohne Grafik. |
 | … `inhalt.js` | Gebiete und Startwerte, dazu Erzfunde, Kohlereviere oder alte Tagebaue |

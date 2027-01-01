@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { modell } from '../modelle.js';
 import { rng } from '../kit.js';
 import { wachs } from '../welt.js';
+import { sehenswert } from '../sehenswert.js';
 
 const C = {}, col = c => C[c] ||= new THREE.Color(c), H = new THREE.Color(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler();
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), pop = t => t <= 0 ? 0 : t >= 0.7 ? 1 : 1 + 2.2 * (t / 0.7 - 1) ** 3 + 1.2 * (t / 0.7 - 1) ** 2; // wächst mit leichtem Überschwung
@@ -29,7 +30,7 @@ export class Spielwelt {
 
   /** An die Stelle der Epochenkarte treten bzw. sie wieder freigeben */
   zeig() { const w = this.w; if (w.lage) w.weg(w.lage); w.gehend?.forEach(a => w.weg(a)); w.gehend = []; w.lage = { ep: { id: 'spiel' }, G: this.G, grow: { value: 1 }, flach: [], meshes: [], rein: 1 }; this.G.wege = this.flach; w.szene.add(this.G); w.fluegel = null; const s = document.documentElement.style; s.setProperty('--tisch', this.F.tisch); s.setProperty('--fern', this.F.fern); w.schatten = w.neu = true; }
-  ende() { const w = this.w; w.szene.remove(this.G); this.fahre([]); w.steg = null; w.rauch = []; w.lage = null; w.misch.value = 1; w.boden.material.color.set('#fff'); this.G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.raeum(this.flach); this.raeum(this.marke); for (const m of this.gmat.flat()) m.dispose(); this.mat.dispose(); }
+  ende() { const w = this.w; w.szene.remove(this.G); this.fahre([]); w.steg = null; w.sehen = []; w.rauch = []; w.lage = null; w.misch.value = 1; w.boden.material.color.set('#fff'); this.G.traverse(m => { if (m.isInstancedMesh) m.dispose(); }); this.raeum(this.flach); this.raeum(this.marke); for (const m of this.gmat.flat()) m.dispose(); this.mat.dispose(); }
   raeum(g) { for (const m of [...g.children]) { g.remove(m); if (!m.userData.geteilt) { m.geometry.dispose(); m.material.dispose(); } } }
 
   /** Nächste Stelle am Fluss: [x, y, Drehung]; eine Staumauer steht quer darin, alles andere daneben */
@@ -50,12 +51,14 @@ export class Spielwelt {
     b.needsUpdate = true; this.misch = erst ? 1 : 0; w.misch.value = this.misch;
   }
   orte(erst) {
-    const { w, k } = this, L = new Map(), jetzt = this.t, sah = new Set(), Y = (x, y) => k.hoehe(x, y), setz = (key, art, v, x, y, rot = 0, s = 1) => { const q = art + '|' + v; if (!L.has(q)) L.set(q, []); if (!this.alter.has(key)) this.alter.set(key, erst ? -9 : jetzt + (this.verzug || 0) * Math.random()); sah.add(key); L.get(q).push([x - w.cx, Y(x, y), y - w.cz, rot, s, this.alter.get(key)]); };
+    const { w, k } = this, L = new Map(), jetzt = this.t, sah = new Set(), Y = (x, y) => k.hoehe(x, y), sehen = w.sehen = [], bei = new Map(this.d.orte.map(o => [String(o.i), o.k])), setz = (key, art, v, x, y, rot = 0, s = 1) => { this.merke(sehen, bei, key, art, x, y, s); const q = art + '|' + v; if (!L.has(q)) L.set(q, []); if (!this.alter.has(key)) this.alter.set(key, erst ? -9 : jetzt + (this.verzug || 0) * Math.random()); sah.add(key); L.get(q).push([x - w.cx, Y(x, y), y - w.cz, rot, s, this.alter.get(key)]); };
     const rauch = []; this.besetze(setz, rauch, Y); this.alle = rauch;
     for (const q of this.alter.keys()) if (!sah.has(q)) this.alter.delete(q); this.rauchNah(true);
     for (const [q, i] of this.I) if (!L.has(q)) i.m.count = 0;
     for (const [q, liste] of L) { let i = this.I.get(q); if (!i || i.gross < liste.length) { if (i) { this.G.remove(i.m); i.m.dispose(); } const [art, v] = q.split('|'), gross = Math.ceil(liste.length * 1.6) + 4, m = new THREE.InstancedMesh(modell(art, +v), this.mat, gross); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.G.add(m); this.I.set(q, i = { m, gross }); } i.liste = liste; i.m.count = liste.length; this.stellHaus(i); }
   }
+  /** Wahrzeichen, die man antippen kann: Der Schlüssel verrät den Ort („12bdom0“, „wmoritzburg“, „tal“), eigene Bauten haben schon ein Infoblatt */
+  merke(L, bei, key, art, x, y, s) { const ort = key === 'tal' ? 'goeltzsch' : key[0] === 'w' ? key.slice(1) : bei.get(/^(\d+)b/.exec(key)?.[1]), p = ort && this.k.orte.find(o => o.id === ort); if (p && sehenswert(p, art, this.w.epoche) && !L.some(q => q.ort === ort && q.art === art)) L.push({ art, x, y, s, ort, punkt: !!p.punkt }); }
   /** Höchstens 30 Rauchfahnen: die nächsten zur Bildmitte */
   rauchNah(neu) { const { w } = this, j = w.jetzt, x = j.x + w.cx, y = j.z + w.cz; if (!neu && (!this.rauchOrt || this.alle.length <= 30 || Math.hypot(this.rauchOrt[0] - x, this.rauchOrt[1] - y) < 5)) return; this.rauchOrt = [x, y]; w.rauch = this.alle.length <= 30 ? this.alle : [...this.alle].sort((a, b) => Math.hypot(a[0] - x, a[2] - y) - Math.hypot(b[0] - x, b[2] - y)).slice(0, 30); }
   stellHaus(i) { let lebt = false; i.liste.forEach(([x, h, y, rot, s, t], n) => { const a = this.t - t, z = s * pop(a); if (a < 0.7) lebt = true; i.m.setMatrixAt(n, M.compose(A.set(x, h, y), Q.setFromAxisAngle(U, rot), S.set(z, z, z))); }); i.m.instanceMatrix.needsUpdate = true; i.lebt = lebt; return lebt; }

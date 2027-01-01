@@ -52,6 +52,9 @@ const WERK = { f: {
   wolf: { gras: '#9aa764', extra: () => {}, l: [['wolf', 0, -0.1, 0.15, -0.35, 1.05], ['wolf', 0, 0.5, 0.42, -0.6, 0.45], ['wolf', 0, 0.2, 0.55, 0.2, 0.42]], wald: 9, gross: 1.3 }, film: { hoch: 1, gras: '#b9b8a0', extra: k => k.box(0, 0, 0.25, 1.8, 0.012, 0.9, '#cfc8b4'), l: [['haus:j', 0, -0.55, -0.4, 0, 1.6], ['haus:j', 1, 0, -0.42, 0, 1.6], ['haus:j', 2, 0.55, -0.4, 0, 1.6], ['kamera', 0, 0.3, 0.38, 2.7, 0.75]], wald: 0 }, dorf: { gras: '#a3b84e', extra: acker, l: [['kirche', 0, 0.15, -0.35, 0.2, 1.3], ['haus:g', 0, -0.5, -0.1, 0.2, 1.7], ['haus:g', 0, 0.6, 0.02, -0.3, 1.7]], wald: 4 },
 } };
 export const werkbilder = id => bilder(WERK[id], 240, 170);
+/** Bild eines einzelnen Bauwerks, auf die Platte eingepasst; einmal gezeichnet, dann gemerkt */
+const einzeln = {};
+export function bauwerk(art) { if (!(art in einzeln)) { const g = modell(art); g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, s = Math.min(1.35, 1.6 / (max.x - min.x), 1.3 / (max.z - min.z), 1.3 / max.y); einzeln[art] = bilder({ x: { extra: () => {}, hoch: max.y * s > 0.85, l: [[art, 0, 0, 0, 0.35, s]], wald: 5 } }, 360, 255).x || ''; } return einzeln[art]; }
 export function bilder(S = EPOCHEN, B = 480, HO = 340) {
   const o = {}; let r; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return o; }
   r.setSize(B, HO, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), cam = new THREE.OrthographicCamera(-1.24, 1.24, 0.94, -0.82, 0.1, 30); cam.position.set(5, 5.2, 8.4); cam.lookAt(0, 0.12, 0);
