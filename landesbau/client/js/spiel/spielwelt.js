@@ -40,6 +40,8 @@ export class Spielwelt {
   zeichne(st, d, erst) {
     this.st = st; this.d = d; this.boden(erst); this.orte(erst); this.strassen(); this.baumstand(erst); this.loses(); for (const g of st.gebiete) if (erst) this.grow[g].value = 1; this.w.schatten = this.w.neu = true;
   }
+  /** Vor dem Zurücknehmen: Fallende Bäume sofort hinlegen (baumstand richtet sie danach wieder auf), zurückgegebene Gebiete verlieren ihre Wälder */
+  zurueck(st) { for (const [b] of this.faellt) this.stellBaum(b); this.faellt = []; this.grow.forEach((g, i) => { if (!st.gebiete.includes(i)) g.value = 0; }); }
   boden(erst) {
     const { w, l, d, F } = this, g = w.boden.geometry, a = g.getAttribute('color'), b = g.getAttribute('color2'), R = rng(9), dicht = d.orte.filter(o => o.st || o.ew > 3000); if (this.misch >= 1) a.array.set(b.array); else for (let i = 0; i < a.array.length; i++) a.array[i] += (b.array[i] - a.array[i]) * w.misch.value; a.needsUpdate = true;
     for (let i = 0; i < this.tt.length; i++) {
