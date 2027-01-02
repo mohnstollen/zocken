@@ -41,7 +41,7 @@ export class Land extends Grund {
     const reich = T.gutboden.map(([a, b, u, v, r]) => [...feld(a, b), u, v, r]), steine = T.steinorte.map(([a, b, r]) => [...feld(a, b), r]);
     for (let f = 0; f < n; f++) if (this.drin[f]) { const [cx, cy] = this.mitte(f), m = this.hoch[f]; this.nass[f] = this.fluss[f] || this.see[f] || this.um(f, 1).some(t => this.fluss[t] || this.see[t]) ? 1 : 0; this.gut[f] = klemme((T.grundboden ?? 1.2) - (m - 130) / 720 - (T.sand?.(cx, cy) ? 0.2 : 0) + (reich.some(([x, y, u, v, r]) => Math.hypot((cx - x) * u, (cy - y) * v) < r) ? 0.25 : 0) - (this.wald0[f] && m < 180 ? 0.3 : 0), 0.3, 1.3); this.steinig[f] = m >= T.steinhoehe || T.lehm && this.nass[f] || steine.some(([x, y, r]) => Math.hypot(cx - x, cy - y) < r) ? 1 : 0; }
     this.erz = ERZ.map(e => { const [x, y] = feld(e.lon, e.lat); return { ...e, f: Math.floor(y) * W + Math.floor(x) }; });
-    this.alt = this.altwege(epoche); this.stadtnamen = k.orte.filter(o => !o.ep.includes('m') && !o.punkt && o.erst && !T.ohne.includes(o.id));
+    this.alt = this.altwege(epoche, id => !k.orte.find(o => o.id === id).ep.includes('m')); this.stadtnamen = k.orte.filter(o => !o.ep.includes('m') && !o.punkt && o.erst && !T.ohne.includes(o.id));
   }
   boden(f) { const g = this.gut[f]; return g >= 1.1 ? 'sehr gut' : g >= 0.85 ? 'gut' : g >= 0.6 ? 'mittel' : 'karg'; }
 }

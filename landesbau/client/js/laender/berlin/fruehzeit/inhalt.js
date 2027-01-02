@@ -1,0 +1,23 @@
+// Inhalte für die Frühzeit in Berlin: Stammesgebiete, Startorte, der Teufelssee, Namen für neue Weiler
+/** Gebiete; die Felder gehören jeweils zum nächstgelegenen Ort der Liste. Genaue Grenzen kennt niemand. */
+export const GEBIETE = [
+  { name: 'Land der Sprewanen', orte: ['koepenick', 'schmoeckwitz', 'treptow', 'stralau', 'kaulsdorf', 'mahlsdorf', 'rummelsburg', 'karlshorst', 'biesdorf', 'friedrichsfelde', 'baumschulenweg', 'schoeneweide', 'johannisthal', 'adlershof', 'altglienicke', 'bohnsdorf', 'gruenau', 'friedrichshagen', 'rahnsdorf', 'mueggelheim', [13.56, 52.485], [13.58, 52.40]], schild: [13.62, 52.4], text: 'Das Land deines Stammes. Andere nennen euch Sprewanen, die Leute von der Spree. Eure Burg Kopanica steht auf einer Insel, wo Spree und Dahme sich treffen.' },
+  { name: 'Land der Heveller', orte: ['spandau', 'gatow', 'kladow', 'wannsee', 'heiligensee', 'tegel', 'siemensstadt', 'staaken', 'falkenhagenerfeld', 'frohnau', 'eiskeller', 'pfaueninsel', 'glienickerbruecke', 'steinstuecken', [13.24, 52.56], [13.1975, 52.5165], [13.1855, 52.5015]], schild: [13.16, 52.51], text: 'Ihre große Burg steht, wo die Spree in die Havel fließt. Der Fürst der Heveller wohnt aber weiter im Westen, in der Brandenburg.', art: 'Ein Bündnis mit den Hevellern' },
+  { name: 'Barnim', orte: ['pankow', 'karow', 'malchow', 'luebars', 'buch', 'hermsdorf', 'wittenau', 'reinickendorf', 'maerkisches', 'niederschoenhausen', 'rosenthal', 'blankenfelde', 'buchholz', 'blankenburg', 'heinersdorf', 'weissensee', 'wartenberg', 'falkenberg', 'hohenschoenhausen', 'marzahn', 'hellersdorf'], schild: [13.43, 52.605], text: 'Eine flache Höhe im Norden, voller Eichen und Buchen. Nur an der Panke und an den kleinen Seen wohnen ein paar Familien.', art: 'Ein Bündnis mit den Leuten an der Panke' },
+  { name: 'Teltow', orte: ['britz', 'lankwitz', 'zehlendorf', 'neukoelln', 'buckow', 'gropiusstadt', 'rudow', 'mariendorf', 'marienfelde', 'lichtenrade', 'steglitz', 'lichterfelde', 'dahlem', 'tempelhof', 'schoeneberg', 'friedenau'], schild: [13.37, 52.44], text: 'Die Höhe im Süden. Hier glitzern viele kleine Teiche, sie heißen Pfuhle. Der Boden ist gut, aber bisher rodet ihn fast niemand.', art: 'Ein Bündnis mit den Leuten auf dem Teltow' },
+  { name: 'Der große Sumpf', orte: ['mitte', 'tiergarten', 'moabit', 'wedding', 'gesundbrunnen', 'prenzlauerberg', 'friedrichshain', 'kreuzberg', 'charlottenburg', 'westend', 'grunewald', 'wilmersdorf', 'schmargendorf', 'schildhorn', [13.21, 52.475]], schild: [13.35, 52.52], text: 'Wasser, Mücken, Kiefern, sonst nichts. Hier wohnt kein Mensch. Aber es gibt Honig und Felle, und an einer Stelle kommt man trocken durch die Spree. Genau dort steht heute Berlin.', art: 'Zeidler ziehen in den Sumpfwald' },
+];
+export const START = {
+  namen: { koepenick: 'Kopanica', schmoeckwitz: 'Smekwica', treptow: 'Trebow', stralau: 'Stralow', heiligensee: 'Swante', wannsee: 'Stolpe', luebars: 'Lubas', lankwitz: 'Lankowice' },
+  // Ort, Stufe, Menschen: frei geschätzt. Die beiden Burgen und die Siedlungen kennt man aus Grabungen. Wo der alte Name nicht bekannt ist, steht der von heute.
+  burgen: [['koepenick', 1, 210], ['schmoeckwitz', 1, 125], ['treptow', 0, 70], ['stralau', 1, 125], ['kaulsdorf', 1, 130], ['mahlsdorf', 0, 85], ['spandau', 2, 320], ['gatow', 0, 80], ['kladow', 0, 75], ['wannsee', 0, 80], ['heiligensee', 1, 130], ['pankow', 0, 85], ['karow', 0, 75], ['malchow', 0, 75], ['luebars', 1, 130], ['lankwitz', 0, 85], ['britz', 1, 130], ['zehlendorf', 0, 80]],
+  doerfer: [['Glienicke', 65], ['Seddin', 60], ['Krampe', 60], ['Dämeritz', 60], ['Tegel', 70], ['Grimnitz', 65], ['Lanke', 60], ['Krienicke', 60], ['Buch', 65], ['Marzahn', 65], ['Hönow', 60], ['Rudow', 65], ['Buckow', 65], ['Steglitz', 60]],
+};
+/** Ein dunkler Moorsee unter den Müggelbergen. Dass hier ein heiliger Ort war, erzählen nur Sagen. */
+export const QUELLE = { name: 'Teufelssee', lon: 13.633, lat: 52.418 };
+/** Hier, auf einer Insel in der Havel, bauen die neuen Herren nach 1157 ihre Burg. Heute steht dort die Zitadelle. Die Lage steht in texte.js (felsort). */
+export const FELSEN = 'zitadelle';
+/** Heutige Ortsteile mit slawischem Namen, die neue Weiler bekommen können (zusätzlich zu namen.js) */
+export const STAEDTE = [];
+/** Falls in der Nähe kein echter Name mehr frei ist: Solche Namen sind typisch für die Gegend, aber erfunden */
+export const NAMEN = [['Lub', 'Rad', 'Dob', 'Mil', 'Bor', 'Gol', 'Nem', 'Tes', 'Klep', 'Zad', 'Stor', 'Kreb', 'Ostr', 'Ribb', 'Prem', 'Jes', 'Pau', 'Sem', 'Kos', 'Wil', 'Gröb', 'Drew', 'Wust', 'Bork'], ['ow', 'in', 'itz', 'now', 'kow', 'litz', 'nitz']];

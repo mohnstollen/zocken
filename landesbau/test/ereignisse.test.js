@@ -1,7 +1,7 @@
 // Manche Geschichten passieren nur einmal, andere dürfen wiederkommen
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { pruefeEreignis } from '../client/js/spiel/kern.js';
-const LAENDER = ['brandenburg', 'mecklenburg-vorpommern', 'sachsen', 'sachsen-anhalt', 'thueringen'], EPOCHEN = ['fruehzeit', 'mittelalter', 'industrie', 'ddr', 'gegenwart'];
+const LAENDER = ['berlin', 'brandenburg', 'mecklenburg-vorpommern', 'sachsen', 'sachsen-anhalt', 'thueringen'], EPOCHEN = ['fruehzeit', 'mittelalter', 'industrie', 'ddr', 'gegenwart'];
 const spiele = L => { const st = { seed: 5, monat: 0, naechst: 0, offen: null, gesehen: [], gut: {} }, n = {}; for (let i = 0; i < 400; i++, st.monat++) { pruefeEreignis(st, {}, {}, L, () => {}); if (st.offen) { n[st.offen.id] = (n[st.offen.id] || 0) + 1; st.offen = null; } } return n; };
 const e = (id, mehr) => ({ id, wann: () => ({}), wahl: () => [{ t: 'Ja' }], ...mehr });
 

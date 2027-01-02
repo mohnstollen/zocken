@@ -1,6 +1,8 @@
 // Rechnet mit der Landkarte: Höhen, Bewuchs, Orte. Ohne Grafik, damit die Tests sie auch benutzen können.
 import { LAND } from './land.js';
-export const HOCH = 3.4 / 1000; // Überhöhung: 1000 m Höhe entsprechen 3,4 Feldern (ein Feld = 2,5 km), also gut achtfach
+/** So viele Kilometer misst ein Feld. Berlin ist klein und hat darum eine feinere Karte. */
+export const KM = LAND.km ?? 2.5;
+export const HOCH = (LAND.hoch ?? 3.4) / 1000; // Überhöhung: 1000 m Höhe entsprechen 3,4 Feldern, bei 2,5 km je Feld also gut achtfach
 const SOCKEL = LAND.sockel ?? 70; // Meereshöhe der Grundplatte: ein wenig unter dem tiefsten Punkt des Landes
 
 const rle = s => { const o = []; for (const [, n, c] of s.matchAll(/(\d*)(\D)/g)) for (let i = +(n || 1); i--;) o.push(c); return o; };
@@ -9,7 +11,7 @@ export function feld(lon, lat) {
   const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2), p = lat * Math.PI / 180, l = (lon - LAND.netz.meridian) * Math.PI / 180, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p) ** 2, C = ep * c * c, A = l * c, n = a / Math.sqrt(1 - e2 * s * s);
   const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - 35 * e2 ** 3 / 3072 * Math.sin(6 * p));
   const E = 500000 + k0 * n * (A + (1 - t + C) * A ** 3 / 6 + (5 - 18 * t + t * t + 72 * C - 58 * ep) * A ** 5 / 120), N = k0 * (M + n * Math.tan(p) * (A * A / 2 + (5 - t + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * t + t * t + 600 * C - 330 * ep) * A ** 6 / 720));
-  return [(E - LAND.netz.ost) / 2500, (LAND.netz.nord - N) / 2500];
+  return [(E - LAND.netz.ost) / (KM * 1000), (LAND.netz.nord - N) / (KM * 1000)];
 }
 
 export class Karte {
@@ -24,7 +26,7 @@ export class Karte {
     return ((b >= a ? p + b * (h[k + w] - p) + a * (r - h[k + w]) : p + a * (h[k + 1] - p) + b * (r - h[k + 1])) - SOCKEL) * HOCH;
   }
   meter(x, y) { return this.hoehe(x, y) / HOCH + SOCKEL; }
-  /** Bewuchs im halben Feld: w Wald, f offen, t Tagebau, . außerhalb */
+  /** Bewuchs im halben Feld: w Wald, f offen, h Häuser einer Großstadt, t Tagebau, . außerhalb */
   grund(ep, x, y) {
     const lies = (x, y) => { const i = Math.floor(x * this.S), j = Math.floor(y * this.S); return i < 0 || j < 0 || i >= this.gw || j >= this.gh ? '.' : this.decke[ep][j * this.gw + i]; };
     const g = lies(x + 0.3 * Math.sin(y * 3.1 + x) + 0.16 * Math.sin(y * 7.7), y + 0.3 * Math.sin(x * 2.7 - y) + 0.16 * Math.sin(x * 8.3)); return g === '.' ? lies(x, y) : g; // leicht verbogen, damit Waldränder nicht am Raster kleben
@@ -45,10 +47,14 @@ export class Karte {
   get seeweg() {
     if (!LAND.seeweg) return null; let l = LAND.seeweg.map(p => feld(...p)); for (let r = 0; r < 3; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; for (const t of [0.25, 0.75]) o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } o.push(l[l.length - 1]); l = o; } return l.flat();
   }
+  /** Streifen entlang von Linien als Kästchen von einem Viertelfeld: Dort stehen keine namenlosen Häuser */
+  streifen(linien, r = 0.15) { const o = new Set(), legen = (x, y) => o.add(Math.floor(y * 4) * 4096 + Math.floor(x * 4)); for (const l of linien) for (let i = 0; i + 3 < l.length; i += 2) { const [a, b, c, d] = [l[i], l[i + 1], l[i + 2], l[i + 3]], n = Math.ceil(Math.hypot(c - a, d - b) / 0.12); for (let q = 0; q <= n; q++) for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) legen(a + (c - a) * q / n + u, b + (d - b) * q / n + v); } return { da: (x, y) => o.has(Math.floor(y * 4) * 4096 + Math.floor(x * 4)) }; }
+  /** Wo in einer dicht bebauten Stadt namenlose Häuser stehen (Bewuchs h): kein Haus auf Fluss, Kanal, Gleis, Autobahn und Mauer. jahr: für die Kanäle */
+  frei(ep, jahr) { const { d } = this, b = ep === 'd' || ep === 'g'; return this.streifen([...d.fluss.map(f => f.l), ...(d.kanal || []).filter(k => k.j <= jahr).map(k => k.l), ...(d.bahn[ep === 'g' ? 'g' : 'i'] || []), ...(b ? d.autobahn[ep] : []), ...(ep === 'd' && this.mauer() ? [this.mauer()] : [])]); }
   seen(ep) { return this.d.see.filter(s => s.j <= ep.stand); }
   /** Die Grenze um Westberlin: der westliche Teil der Stadtgrenze und die Linie mitten durch die Stadt (LAND.mauer), als geschlossene Linie */
   mauer() {
-    const u = this.d.innen, L = LAND.mauer; if (!u || !L) return null; const P = L.map(p => feld(...p)), n = u.length / 2, nah = ([x, y]) => { let b = 0, d = 1e9; for (let i = 0; i < n; i++) { const e = Math.hypot(u[i * 2] - x, u[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }, a = nah(P.at(-1)), b = nah(P[0]);
+    if (this.d.west) return this.d.west; const u = this.d.innen, L = LAND.mauer; if (!u || !L) return null; const P = L.map(p => feld(...p)), n = u.length / 2, nah = ([x, y]) => { let b = 0, d = 1e9; for (let i = 0; i < n; i++) { const e = Math.hypot(u[i * 2] - x, u[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }, a = nah(P.at(-1)), b = nah(P[0]);
     const bogen = s => { const o = []; for (let i = a; ; i = (i + s + n) % n) { o.push([u[i * 2], u[i * 2 + 1]]); if (i === b) return o; } }, west = [bogen(1), bogen(-1)].map(l => [l.reduce((s, p) => s + p[0], 0) / l.length, l]).sort((p, q) => p[0] - q[0])[0][1]; return [...west, ...P, west[0]].flat();
   }
 }
@@ -75,5 +81,5 @@ export function plaetze(o, ep) {
 /** Liegt ein Punkt in einer Fläche? u: Ecken als Paare */
 export const imRing = (u, x, y) => { let o = false; for (let i = 0, j = u.length - 1; i < u.length; j = i++) { const [a, b] = u[i], [c, d] = u[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) o = !o; } return o; };
 /** Liegt ein Punkt im See? */
-export const imSee = (s, x, y) => { if (Math.hypot(s.x - x, s.y - y) > Math.sqrt(s.a) * 2 + 0.5) return false; const t = s.t; for (let i = 0; i < t.length; i += 6) { const q = (a, b, c, d) => (c - a) * (y - b) - (d - b) * (x - a), u = q(t[i], t[i + 1], t[i + 2], t[i + 3]), v = q(t[i + 2], t[i + 3], t[i + 4], t[i + 5]), w = q(t[i + 4], t[i + 5], t[i], t[i + 1]); if (u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0) return true; } return false; };
+export const imSee = (s, x, y) => { if (Math.hypot(s.x - x, s.y - y) > Math.sqrt(s.a) * 5 / KM + 0.5) return false; const t = s.t; for (let i = 0; i < t.length; i += 6) { const q = (a, b, c, d) => (c - a) * (y - b) - (d - b) * (x - a), u = q(t[i], t[i + 1], t[i + 2], t[i + 3]), v = q(t[i + 2], t[i + 3], t[i + 4], t[i + 5]), w = q(t[i + 4], t[i + 5], t[i], t[i + 1]); if (Math.abs(u + v + w) > 1e-7 && (u >= 0 && v >= 0 && w >= 0 || u <= 0 && v <= 0 && w <= 0)) return true; } return false; };
 export const name = (o, ep) => o.namen?.[ep] || o.name;

@@ -1,7 +1,7 @@
 // Gemeinsame Oberfläche der spielbaren Epochen: Leiste, Aufträge, Werkzeuge, Infoblatt, Ereignisse und Zeit.
 // Was nur eine Epoche betrifft (Regeln, Texte, Symbole, Infoblätter), liefert die abgeleitete Klasse.
 import { bauwerk, werkbilder } from '../bilder.js';
-import { feld } from '../karte.js';
+import { feld, KM } from '../karte.js';
 import { sehenswert } from '../sehenswert.js';
 import { Lehre } from './lehre.js';
 import { rat } from './rat.js';
@@ -101,7 +101,7 @@ export class Spiel {
   /** Alle Orte, zu denen Wege führen: eigene und die große Nachbarstadt */
   get knoten() { return this.d.knoten || this.d.orte; }
   /** Infoblatt der großen Nachbarstadt, in der man nicht selbst baut. HAUPT: Texte aus TEXTE.haupt */
-  hauptblatt(o, j) { const q = this.karte.orte.find(q => q.id === o.k), { titel, text } = this.HAUPT, t = q?.text?.[this.epoche.id]; return `<h2>${h(o.name)}</h2><p class="sub">${h(titel)}</p><p class="zahl">${zahl(o.ew)} <span>Menschen</span></p><p class="rat">${h(text)}</p><ul class="werte">${this.hauptwerte(o, j)}</ul><div class="rows"><button class="knopf" data-t="wegvon">${h(this.R.ART.weg.name)} von hier bauen</button></div>${t ? `<p class="fein">${h(t)}</p>` : ''}`; }
+  hauptblatt(o, j) { const q = this.karte.orte.find(q => q.id === o.k), { titel, text } = this.HAUPT, t = q?.text?.[this.epoche.id]; return `<h2>${h(o.name)}</h2><p class="sub">${h(titel)}</p><p class="zahl">${zahl(o.ew)} <span>Menschen</span></p><p class="rat">${h(text)}</p><ul class="werte">${this.hauptwerte(o, j)}</ul>${this.HAUPT.zu ? '' : `<div class="rows"><button class="knopf" data-t="wegvon">${h(this.R.ART.weg.name)} von hier bauen</button></div>`}${t ? `<p class="fein">${h(t)}</p>` : ''}`; }
   /** Womit man sich ein neues Gebiet verdient */
   mass() { return this.d.ew; }
   ausbaubar() { const { st, land, d } = this; return st.frei.includes('stadt') ? d.orte.filter(o => { const a = this.R.ausbau(st, land, d, o); return a && !a.grund && this.R.reicht(st, a.kosten); }).map(o => o.i) : []; }
@@ -129,7 +129,7 @@ export class Spiel {
 
   bauleiste(grund) {
     const { st, land, d } = this, w = this.werk, A = this.R.ART[w], e = $('bau'); let text = A.tipp, k = w === 'weg' ? null : this.R.kosten(st, w), ok = false, kopf = A.name;
-    if (w === 'weg') { if (this.plan) { const p = this.plan; kopf = `${this.von.name} – ${this.nach.name}`; if (p.grund) text = p.grund; else { k = p.kosten; ok = this.R.reicht(st, k); text = `${zahl(p.laenge * 2.5)} km${p.bruecken ? `, ${p.bruecken === 1 ? this.TEXT.bruecke?.[0] || 'eine Brücke' : `${p.bruecken} ${this.TEXT.bruecke?.[1] || 'Brücken'}`}` : ''}. ${this.wegtext(p)}`; } } else if (this.von) text = `Von ${this.von.name} nach … ${this.TEXT.zweiter}`; }
+    if (w === 'weg') { if (this.plan) { const p = this.plan; kopf = `${this.von.name} – ${this.nach.name}`; if (p.grund) text = p.grund; else { k = p.kosten; ok = this.R.reicht(st, k); text = `${zahl(p.laenge * KM)} km${p.bruecken ? `, ${p.bruecken === 1 ? this.TEXT.bruecke?.[0] || 'eine Brücke' : `${p.bruecken} ${this.TEXT.bruecke?.[1] || 'Brücken'}`}` : ''}. ${this.wegtext(p)}`; } } else if (this.von) text = `Von ${this.von.name} nach … ${this.TEXT.zweiter}`; }
     else if (this.platz !== null) { text = grund || this.R.vorschau(st, land, d, w, this.platz); ok = !grund && this.R.reicht(st, k); if (!grund && !ok) text += ' Dafür fehlt noch etwas.'; } else if (!this.gueltig.size) text = this.nirgends(w) || 'Im Moment passt das nirgends.'; else if (!this.R.reicht(st, k)) text = 'Dafür fehlt noch etwas. Tippe oben auf die Vorräte, um zu sehen, woher sie kommen.';
     const bereit = w === 'weg' ? !!this.plan : this.platz !== null; e.innerHTML = `<img src="${this.bilder[w] || ''}" alt=""><div class="was"><h2>${h(kopf)}</h2><p class="${grund || w === 'weg' && this.plan?.grund ? 'nein' : ''}">${h(text)}</p>${k ? `<span class="preis">${this.preis(k, st)}</span>` : ''}</div><div class="tun"><button class="knopf" data-t="ab">${w === 'roden' && this.gerodet ? 'Fertig' : 'Zurück'}</button>${w === 'roden' ? '' : `<button class="knopf rot" data-t="bauen" ${bereit && ok ? '' : 'disabled'}>Bauen</button>`}</div>`; this.rueckknopf();
   }

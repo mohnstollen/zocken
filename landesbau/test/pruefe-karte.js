@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { Karte, einwohner, groesse, plaetze, name, feld } from '../client/js/karte.js';
+import { KM, Karte, einwohner, groesse, plaetze, name, feld } from '../client/js/karte.js';
 import { LAND } from '../client/js/land.js';
 
 export function pruefe(P) {
@@ -12,7 +12,7 @@ test('Raster und Listen haben die richtige Länge', () => {
   assert.equal(D.hoehe.length, (K.gw + 1) * (K.gh + 1)); assert.equal(K.maske.length, K.gw * K.gh); for (const e of E) assert.equal(K.decke[e.id].length, K.gw * K.gh, e.id); assert.equal(D.rand.length % 6, 0); assert.ok(D.see.every(s => s.t.length % 6 === 0));
 });
 test(`Die Fläche entspricht ${LAND.name}`, () => {
-  let f = K.maske.reduce((s, m) => s + ((m & 1) + (m >> 1)) / 2 / 4, 0); const R = D.rand; for (let i = 0; i < R.length; i += 6) f += Math.abs((R[i + 2] - R[i]) * (R[i + 5] - R[i + 1]) - (R[i + 4] - R[i]) * (R[i + 3] - R[i + 1])) / 2; assert.ok(Math.abs(f * 6.25 - P.flaeche) < P.flaeche * 0.0065, `${(f * 6.25).toFixed(0)} km²`);
+  let f = K.maske.reduce((s, m) => s + ((m & 1) + (m >> 1)) / 2 / 4, 0); const R = D.rand; for (let i = 0; i < R.length; i += 6) f += Math.abs((R[i + 2] - R[i]) * (R[i + 5] - R[i + 1]) - (R[i + 4] - R[i]) * (R[i + 3] - R[i + 1])) / 2; assert.ok(Math.abs(f * KM * KM - P.flaeche) < P.flaeche * 0.0065, `${(f * KM * KM).toFixed(0)} km²`);
 });
 test('Umrechnung von Länge und Breite trifft bekannte Punkte', () => {
   for (const [lon, lat, x, y] of P.punkte) { const [a, b] = feld(lon, lat); assert.ok(Math.hypot(a - x, b - y) < 0.002); }
@@ -43,14 +43,14 @@ test(P.tagebau !== false ? 'Wald schwindet nach der Frühzeit, Tagebaue gibt es 
 });
 if (P.innen) test('Das Land in der Mitte hat eine eigene Grenze', () => { const u = D.innen, [x, y] = feld(...P.innen); let o = false; for (let i = 0, j = u.length - 2; i < u.length; j = i, i += 2) if (u[i + 1] > y !== u[j + 1] > y && x < (u[j] - u[i]) * (y - u[i + 1]) / (u[j + 1] - u[i + 1]) + u[i]) o = !o; assert.ok(o); for (let i = 0; i < u.length; i += 2) assert.ok(K.innen(u[i], u[i + 1])); });
 if (P.kanal) test('Kanäle gibt es erst, wenn sie gegraben sind', () => { for (const [n, j] of P.kanal) { const l = D.kanal.filter(k => k.n === n); assert.ok(l.length && l.every(k => k.j === j && k.l.length >= 4), n); } });
-test('Verkehr passt zur Epoche', () => { assert.deepEqual(Object.keys(D.wege).sort(), ['f', 'm']); assert.deepEqual([...new Set(D.wege.m.map(w => w.n))], P.wege); const lang = L => L.reduce((s, l) => { for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, 0); assert.ok(lang(D.autobahn.g) > lang(D.autobahn.d) * (P.mehr ?? 1.3)); assert.ok(P.luecke === false ? !D.autobahn.zu.length : lang(D.autobahn.zu) * 2.5 > 5); });
+test('Verkehr passt zur Epoche', () => { assert.deepEqual(Object.keys(D.wege).sort(), ['f', 'm']); assert.deepEqual([...new Set(D.wege.m.map(w => w.n))], P.wege); const lang = L => L.reduce((s, l) => { for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, 0); assert.ok(lang(D.autobahn.g) > lang(D.autobahn.d) * (P.mehr ?? 1.3)); assert.ok(P.luecke === false ? !D.autobahn.zu.length : lang(D.autobahn.zu) * KM > 5); });
 }
-/** Jedes Gebiet ist eine Fläche. Inseln im Meer zählen nicht. */
-export const zusammen = land => test('Jedes Gebiet hängt zusammen: Kein Ort steht in der Liste eines fremden Gebiets', async () => {
+/** Jedes Gebiet ist eine Fläche. Inseln im Meer zählen nicht. geteilt: Name → so viele Teile dürfen es sein */
+export const zusammen = (land, geteilt = {}) => test('Jedes Gebiet hängt zusammen: Kein Ort steht in der Liste eines fremden Gebiets', async () => {
   const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${land}/${f}`, import.meta.url), 'utf8')), k = new Karte(lies('karte.json'), lies('orte.json')), E = lies('epochen.json');
   for (const [i, o] of ['fruehzeit', 'mittelalter', 'industrie', 'ddr', 'gegenwart'].entries()) {
     const R = await import(`../client/js/${o}/regeln.js`), { GEBIETE } = await import(`../client/js/${o}/inhalt.js`), L = new R.Land(k, E[i]), W = L.W, da = new Uint8Array(L.drin.length), teile = GEBIETE.map(() => []);
     for (let f = 0; f < da.length; f++) { if (!L.drin[f] || da[f] || L.gebiet[f] < 0) continue; const g = L.gebiet[f], offen = [f]; let n = 0; da[f] = 1; while (offen.length) { const a = offen.pop(); n++; for (const b of [a - 1, a + 1, a - W, a + W]) if (L.drin[b] && !da[b] && L.gebiet[b] === g && Math.abs(b % W - a % W) < 2) { da[b] = 1; offen.push(b); } } teile[g].push(n); }
-    for (const [g, t] of teile.entries()) assert.ok(t.sort((a, b) => b - a).slice(1).every(n => n < 4), `${o}, ${GEBIETE[g].name}: ${t}`);
+    for (const [g, t] of teile.entries()) assert.ok(t.sort((a, b) => b - a).slice(geteilt[GEBIETE[g].name] || 1).every(n => n < 4), `${o}, ${GEBIETE[g].name}: ${t}`);
   }
 });

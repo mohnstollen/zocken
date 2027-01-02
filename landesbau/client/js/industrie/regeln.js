@@ -5,7 +5,7 @@ import { FERN, Revier, antworte, einwohnerUm, hauptstadt, jahreszeit, klemme, la
 export { klemme, laenge, reicht };
 
 export const GUETER = ['geld', 'kohle', 'eisen', 'ziegel'], KASSE = 'geld';
-export const STUFEN = ['Kleinstadt', 'Industriestadt', 'Stadt mit Gaslicht', 'Großstadt'];
+export const STUFEN = T.stufen || ['Kleinstadt', 'Industriestadt', 'Stadt mit Gaslicht', 'Großstadt'];
 /** Baukosten je Werkzeug; Strecken rechnen je Feld */
 export const ART = {
   weg: { name: 'Eisenbahn', kosten: { geld: 2, eisen: 1.5 }, kurz: 'verbindet zwei Städte', tipp: 'Tippe auf die erste Stadt.' },
@@ -31,11 +31,11 @@ export const FABRIK = { weberei: { geld: 10, kohle: -3, leute: 4000 }, eisenwerk
 /** Bringt der Hafen Kohle übers Meer, statt Ziegel zu verkaufen? */
 export const KOHLENHAFEN = FABRIK.hafen.kohle > 0;
 /** Größere Städte haben größere Fabriken: Ertrag und Arbeitsplätze je Stufe */
-export const STAERKE = [1, 1.15, 1.4, 1.8], GROSS = [1, 1.6, 3, 6], WOHNEN = [9000, 60000, 220000, 900000], TEMPO = [1, 1.1, 1.3, 1.6];
+export const STAERKE = [1, 1.15, 1.4, 1.8], GROSS = [1, 1.6, 3, 6], WOHNEN = T.wohnen || [9000, 60000, 220000, 900000], TEMPO = [1, 1.1, 1.3, 1.6];
 /** Beim Händler: 20 Stück kosten so viel Geld */
 export const KAUF = { kohle: 14, eisen: 24, ziegel: 16 }, MENGEN = [20, 100];
 export const OHNE_BAHN = 0.4;
-const WEITE = { garten: 3, talsperre: 8, ewerk: 6 }, NAH = 4.5, WEG_MAX = 21, ENG = 25000;
+const WEITE = { garten: 3, talsperre: 8, ewerk: 6, ...T.weite }, NAH = 4.5, WEG_MAX = 21, ENG = 25000;
 /** Das Spiel beginnt in Sachsen im Juni 1835, in Thüringen im August 1844 */
 export const AB = T.ab, jahrzahl = m => T.jahr + Math.floor((m + AB) / 12), datum = m => `${jahreszeit(m + AB)} ${jahrzahl(m)}`;
 /** Wie viele Häuschen eine Stadt zeigt, wie weit sie reicht (in Feldern), wie viele Fabriken sie mit Arbeitern versorgen kann */
@@ -70,7 +70,7 @@ export function neu(land, seed = Math.floor(Math.random() * 1e9)) {
 /** Alles, was sich aus dem Spielstand ergibt: Bahnnetz, Arbeit, Wohnungen, Erträge je Jahr */
 export function rechne(st, land) {
   const mein = f => st.gebiete.includes(land.gebiet[f]), wald = f => land.wald0[f] === 1, orte = st.orte.filter(o => !o.haupt && mein(o.f)), haupt = st.orte.filter(o => o.haupt), knoten = haupt.length ? [...orte, ...haupt] : orte, bauten = st.bauten.filter(b => mein(b.f)), voll = new Map(), je = new Map(), finde = new Map(knoten.map(o => [o.i, o])), nah = (art, f) => bauten.some(b => b.art === art && land.weit(b.f, f) <= WEITE[art]);
-  for (const o of st.orte) voll.set(o.f, o); for (const b of st.bauten) voll.set(b.f, b); for (const o of knoten) je.set(o.i, { wege: 0, fabriken: 0, max: plaetze(o), leute: 0, geld: 0, fahrt: 0, strom: nah('ewerk', o.f), sauber: nah('garten', o.f) || nah('talsperre', o.f), netz: o.i });
+  for (const o of st.orte) voll.set(o.f, o); for (const b of st.bauten) voll.set(b.f, b); for (const o of knoten) je.set(o.i, { wege: 0, fabriken: 0, max: plaetze(o), leute: 0, geld: 0, fahrt: 0, strom: nah('ewerk', o.f), sauber: nah('garten', o.f) || nah('talsperre', o.f) || nah('zucker', o.f), netz: o.i });
   // Bahnnetz: Städte, die miteinander verbunden sind, bekommen dieselbe Nummer
   const wege = st.wege.filter(w => finde.has(w.a) && finde.has(w.b)); for (let neu = true; neu;) { neu = false; for (const w of wege) { const a = je.get(w.a), b = je.get(w.b), n = Math.min(a.netz, b.netz); if (a.netz !== b.netz) { a.netz = b.netz = n; neu = true; } } }
   const handel = new Map(), netz = new Map(), P = { steuer: 0, fahrt: 0, fabrik: 0, messe: 0, strecke: 0, pflege: 0, zeche: 0, verbrauch: 0, ofen: 0, werk: 0, maschine: 0, ziegel: 0, kahn: 0, haupt: 0 }; for (const w of wege) { for (const [p, q] of [[w.a, w.b], [w.b, w.a]]) if (finde.get(p).haupt) { const g = T.haupt.zug * Math.sqrt(finde.get(q).ew); P.haupt += g; je.get(p).geld += g; } for (const i of [w.a, w.b]) je.get(i).wege++; handel.set(w.i, Math.sqrt(finde.get(w.a).ew) + Math.sqrt(finde.get(w.b).ew)); P.strecke -= 0.1 * laenge(w.l); }
@@ -106,10 +106,10 @@ export function warumNicht(st, land, d, art, f) {
   if (art === 'zeche' && land.kohle[f] < 0) return W.zeche || 'Hier liegt keine Kohle.'; if (art === 'ziegelei') { if (d.wald(f)) return 'Hier steht Wald.'; if (land.hoch[f] > 420) return 'Im Gebirge gibt es kaum Lehm.'; }
   if (INDUSTRIE.test(art)) { const n = wohntNah(land, st.orte, radius, f); if (n) return n; }
   if (art === 'talsperre') return !land.fluss[f] && !(T.wasser && land.see[f]) || land.hoch[f] < T.sperrhoehe ? T.wasser?.grund || 'Eine Talsperre braucht einen Fluss im Bergland.' : st.bauten.some(b => b.art === 'talsperre' && land.weit(b.f, f) < 5) ? T.wasser?.nah || 'Zu nah an der nächsten Talsperre.' : null;
-  if (art === 'werft' && !tief(land, f)) return W.werft; if (art === 'bad') { if (land.meer?.[f] !== 1) return W.bad; if (st.bauten.some(b => b.art === 'hafen' && land.weit(b.f, f) < 3)) return W.badhafen; if (st.bauten.some(b => b.art === 'bad' && land.weit(b.f, f) < 3)) return W.badnah; }
-  if (art === 'hafen') { if (!tief(land, f) && !(!T.kueste && land.kanal[f] && land.kanal[f] <= jahrzahl(st.monat))) return W.hafen || 'Kähne brauchen einen großen Fluss oder einen Kanal.'; if (st.bauten.some(b => b.art === 'hafen' && land.weit(b.f, f) < 4)) return 'Zu nah am nächsten Hafen.'; }
-  if (art === 'zucker' && !land.rueben[f]) return 'Hier wachsen Zuckerrüben nicht gut genug. Sie brauchen fette, dunkle Erde.';
-  if (art === 'porzellan' && land.um(f, 1).filter(d.wald).length < 2) return 'Für die Öfen braucht es Wald ringsum.';
+  const kanal = !T.kueste && land.kanal[f] && land.kanal[f] <= jahrzahl(st.monat); if (art === 'werft' && !tief(land, f) && !kanal) return W.werft; if (art === 'bad') { if (land.meer?.[f] !== 1) return W.bad; if (st.bauten.some(b => b.art === 'hafen' && land.weit(b.f, f) < 3)) return W.badhafen; if (st.bauten.some(b => b.art === 'bad' && land.weit(b.f, f) < 3)) return W.badnah; }
+  if (art === 'hafen') { if (!tief(land, f) && !kanal) return W.hafen || 'Kähne brauchen einen großen Fluss oder einen Kanal.'; if (st.bauten.some(b => b.art === 'hafen' && land.weit(b.f, f) < 4)) return 'Zu nah am nächsten Hafen.'; }
+  if (art === 'zucker' && !land.rueben[f]) return W.zucker || 'Hier wachsen Zuckerrüben nicht gut genug. Sie brauchen fette, dunkle Erde.';
+  if (art === 'porzellan' && (T.keller ? land.hoch[f] < T.keller : land.um(f, 1).filter(d.wald).length < 2)) return W.porzellan || 'Für die Öfen braucht es Wald ringsum.';
   if (art === 'ewerk' && st.bauten.some(b => b.art === 'ewerk' && land.weit(b.f, f) < 5)) return 'Zu nah am nächsten E-Werk.';
   if (art === 'garten') return d.orte.some(o => land.weit(o.f, f) <= WEITE.garten) ? d.wald(f) ? 'Hier steht Wald.' : null : 'Zu weit weg von der nächsten Stadt.'; if (stadtBei(land, d, art, f)) return null; if (!IN_STADT.test(art)) return 'Zu weit weg von der nächsten Stadt.';
   const [x, y] = land.mitte(f), o = d.orte.filter(o => Math.hypot(o.x - x, o.y - y) <= rand(o, art)).sort((a, b) => b.ew - a.ew)[0]; if (!o) return 'Zu weit weg von der nächsten Stadt.'; return GROSSE.test(art) && o.ew < 8000 ? `Dafür ist ${o.name} noch zu klein. Es braucht 8.000 Menschen.` : `${o.name} hat nicht genug Arbeiter für noch eine Fabrik.`;
@@ -117,7 +117,7 @@ export function warumNicht(st, land, d, art, f) {
 /** Kurze Vorschau, was ein Bau hier bringt */
 export function vorschau(st, land, d, art, f) {
   const o = stadtBei(land, d, art, f), F = FABRIK[art], j = o && d.je.get(o.i), n = v => Math.round(v);
-  if (F) { const v = (IN_STADT.test(art) ? STAERKE[o.st] : 1) * (j.wege ? 1 : OHNE_BAHN) * (j.strom ? 1.25 : 1), wasser = art === 'weberei' && land.fluss[f], g = { weberei: 'geld', maschinen: 'geld', porzellan: 'geld', zucker: 'geld', eisenwerk: 'eisen', zeche: 'kohle', ziegelei: 'ziegel', hafen: KOHLENHAFEN ? 'kohle' : 'geld', werft: 'geld', bad: 'geld' }[art]; return `${n(F[g] * v)} ${{ geld: 'Geld', eisen: 'Eisen', kohle: 'Kohle', ziegel: 'Ziegel' }[g]} im Jahr${wasser ? ', mit Wasserkraft' : F.kohle < 0 ? `, braucht ${n(-F.kohle * v)} Kohle` : F.ziegel < 0 ? `, braucht ${n(-F.ziegel * v)} Ziegel` : ''}. ${j.wege ? `Arbeit für ${o.name}.` : `${o.name} hat noch keine Bahn, darum ${{ bad: 'kommen nur wenige Gäste', hafen: 'kommt nur wenig an' }[art] || 'läuft sie langsam'}.`}`; }
+  if (F) { const v = (IN_STADT.test(art) ? STAERKE[o.st] : 1) * (j.wege ? 1 : OHNE_BAHN) * (j.strom ? 1.25 : 1), wasser = art === 'weberei' && land.fluss[f], g = { weberei: 'geld', maschinen: 'geld', porzellan: 'geld', zucker: 'geld', eisenwerk: 'eisen', zeche: 'kohle', ziegelei: 'ziegel', hafen: KOHLENHAFEN ? 'kohle' : 'geld', werft: 'geld', bad: 'geld' }[art]; return `${n(F[g] * v)} ${{ geld: 'Geld', eisen: 'Eisen', kohle: 'Kohle', ziegel: 'Ziegel' }[g]} im Jahr${wasser ? ', mit Wasserkraft' : F.kohle < 0 ? `, braucht ${n(-F.kohle * v)} Kohle` : F.ziegel < 0 ? `, braucht ${n(-F.ziegel * v)} Ziegel` : ''}. ${j.wege ? `Arbeit für ${o.name}.` : `${o.name} hat noch keine Bahn, darum ${{ bad: 'kommen nur wenige Gäste', hafen: 'kommt nur wenig an' }[art] || 'läuft sie langsam'}.`}${WEITE[art] ? ' In allen Orten im Kreis bleibt das Wasser sauber.' : ''}`; }
   const orte = d.orte.filter(o => land.weit(o.f, f) <= WEITE[art]); if (art === 'garten' || art === 'talsperre') { const k = orte.filter(o => o.ew >= ENG && !d.je.get(o.i).sauber).map(o => o.name); return k.length ? `${k.slice(0, 3).join(', ')}: Hier leben alle gesünder, die Stadt wächst schneller.` : `Hilft Städten ab 25.000 Menschen. In der Nähe braucht das gerade keine.`; }
   const k = orte.filter(o => !d.je.get(o.i).strom); return `Strom für ${k.length} ${k.length === 1 ? 'Stadt' : 'Städte'}: Dort schaffen Fabriken und Zechen ein Viertel mehr. Braucht 8 Kohle im Jahr.`;
 }

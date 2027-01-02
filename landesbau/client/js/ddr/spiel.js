@@ -1,9 +1,13 @@
 // Das Spiel in der DDR-Zeit: was die gemeinsame Oberfläche über diese Epoche wissen muss
-import * as R from './regeln.js';
+import * as Regeln from './regeln.js';
 import { AUFTRAEGE, EREIGNISSE, GEBIETE, PRODUKT, TEXTE as T } from './inhalt.js';
 import { DDRwelt } from './welt.js';
 import { Spiel, h, plus, svg, zahl, zeile } from '../spiel/spiel.js';
 import { Stand } from '../spiel/stand.js';
+import { inWorten, wortlaut } from '../spiel/wortlaut.js';
+
+/** Sätze im Wortlaut des Landes: In Berlin heißt eine Stadt hier Stadtteil */
+const W = wortlaut(T), R = inWorten(Regeln, W, T);
 
 const GUT = { geld: 'Geld', kohle: 'Kohle', beton: 'Beton', waren: 'Waren' }, IK = {
   geld: svg('<circle cx="12" cy="12" r="8.500" fill="#cfd3d1" stroke="#5a6264"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="#5a6264" stroke-width="1.300"/><path d="M9.700 14.700V9.300l2.300 3 2.300-3v5.400" stroke="#3c4345" stroke-width="1.500"/>', 'g'),
@@ -11,7 +15,7 @@ const GUT = { geld: 'Geld', kohle: 'Kohle', beton: 'Beton', waren: 'Waren' }, IK
   beton: svg('<path d="M4 5h16v14H4z" fill="#c9c6ba" stroke="#5c5a52"/><path d="M7 8.500h4v4H7zM13.500 8.500h3.500v8h-3.500z" fill="#8fa9ae" stroke="#5c5a52" stroke-width="1.300"/>', 'g'),
   waren: svg('<path d="M4.500 9h15L18 20H6z" fill="#d9693f" stroke="#7a2f17"/><path d="M8.500 11V7.500a3.500 3.500 0 0 1 7 0V11" fill="none" stroke="#7a2f17" stroke-width="1.700"/>', 'g'),
 };
-const viele = n => `${n} ${n === 1 ? 'Stadt' : 'Städte'}`, proz = v => Math.round(v) + ' %';
+const viele = n => W(`${n} ${n === 1 ? 'Stadt' : 'Städte'}`), proz = v => Math.round(v) + ' %';
 
 export class DDR extends Spiel {
   constructor(m) { super({ ...m, R, AUFTRAEGE, EREIGNISSE, GEBIETE, GUT, IK, Welt: DDRwelt, ablage: new Stand('ddr', 'ddr', 'beton') }); }
@@ -20,7 +24,7 @@ export class DDR extends Spiel {
   GUTTEXT = T.gut;
   SIEGBILD = 'kerzen';
   HAUPT = T.haupt;
-  hauptwerte(o, j) { return zeile('Fernstraßen', j.wege || 'keine', j.wege ? '' : 'warn') + zeile('Waren im Jahr', this.IK.waren + plus(j.wege * (T.haupt?.waren || 0))) + zeile('Mauer', this.st.extra.herbst ? 'offen' : this.st.extra.mauer ? 'zu' : 'noch keine', this.st.extra.mauer && !this.st.extra.herbst ? 'warn' : ''); }
+  hauptwerte(o, j) { return (T.haupt.zu ? '' : zeile('Fernstraßen', j.wege || 'keine', j.wege ? '' : 'warn') + zeile('Waren im Jahr', this.IK.waren + plus(j.wege * (T.haupt?.waren || 0)))) + zeile('Mauer', this.st.extra.herbst ? 'offen' : this.st.extra.mauer ? 'zu' : 'noch keine', this.st.extra.mauer && !this.st.extra.herbst ? 'warn' : ''); }
 
   kurzstand() { return `${proz(this.d.laune)} zufrieden`; }
   klasse(o) { return this.d.je.get(o.i).laune < 50 ? ' sorge' : ''; }
@@ -40,8 +44,8 @@ export class DDR extends Spiel {
   }
   /** So weit zieht der Rauch */
   einzug(w, f) { return R.SCHMUTZ[w] ? this.land.um(f, Math.ceil(R.SCHMUTZ[w])).filter(g => this.land.weit(f, g) <= R.SCHMUTZ[w] && this.d.mein(g)) : null; }
-  nirgends(w) { return T.nirgends?.[w] || { tagebau: 'In deinen Bezirken ist jedes Kohlefeld belegt.', see: 'Noch ist kein Tagebau leer. Das dauert 18 Jahre. Tippe auf einen Tagebau, um zu sehen, wie lange er noch läuft.', talsperre: T.ohnesperre, kali: 'In deinen Bezirken ist hier kein Platz für noch einen Schacht.', chemie: 'In deinen Bezirken ist am Fluss kein Platz mehr für ein Chemiewerk.', stahl: 'In deinen Bezirken ist am Wasser kein Platz mehr für ein Stahlwerk.', betrieb: 'Alle Arbeiter sind beschäftigt. In größeren Städten ist Platz für mehr Betriebe.' }[w]; }
-  wegtext() { return 'Die Betriebe in beiden Städten schaffen mehr, und in den Läden kommt mehr an.'; }
+  nirgends(w) { return T.nirgends?.[w] || { tagebau: 'In deinen Bezirken ist jedes Kohlefeld belegt.', see: 'Noch ist kein Tagebau leer. Das dauert 18 Jahre. Tippe auf einen Tagebau, um zu sehen, wie lange er noch läuft.', talsperre: T.ohnesperre, kali: 'In deinen Bezirken ist hier kein Platz für noch einen Schacht.', chemie: 'In deinen Bezirken ist am Fluss kein Platz mehr für ein Chemiewerk.', stahl: 'In deinen Bezirken ist am Wasser kein Platz mehr für ein Stahlwerk.', betrieb: W('Alle Arbeiter sind beschäftigt. In größeren Städten ist Platz für mehr Betriebe.') }[w]; }
+  wegtext() { return W('Die Betriebe in beiden Städten schaffen mehr, und in den Läden kommt mehr an.'); }
   fertig(w, r) { return T.fertig?.[w] || { stahl: 'Der Ofen brennt. In der Nacht glüht der Himmel rot.', neubau: `In ${r.name} ziehen die ersten Familien ein. Endlich ein eigenes Bad!`, betonwerk: 'Die ersten Wände sind trocken. Der Kran kann kommen.', betrieb: PRODUKT[r.k] ? `Aus ${r.name} kommt jetzt: ${PRODUKT[r.k]}.` : `In ${r.name} beginnt die erste Schicht.`, tagebau: 'Der Bagger gräbt. Wo er steht, lag gestern noch ein Dorf.', kali: 'Der Förderkorb fährt ein. Unten ist alles weiß vom Salz.', chemie: 'Die Anlage läuft, Tag und Nacht. Der Wind riecht jetzt anders.', kraftwerk: 'Das Kraftwerk läuft. Hängt die Wäsche lieber drinnen auf.', kultur: 'Heute Abend ist Tanz! Alle Karten sind weg.', talsperre: 'Das Wasser steigt. Im Sommer wird hier gebadet.', see: 'Das Wasser kommt. Bald liegen hier Handtücher statt Kohle.' }[w]; }
   ausgebaut(o) { return [, `${o.name} hat jetzt eine Kaufhalle und eine Poliklinik.`, `In ${o.name} werden die Heizungen von selbst warm, und die Straßenbahn fährt.`, `${o.name} hat eine neue Mitte.`][o.st]; }
   sichtweit(o) { return o.st >= 2 || o.ew > 45000 ? 999 : o.ew > 14000 ? 130 : 62; }
@@ -60,8 +64,8 @@ export class DDR extends Spiel {
   ortblatt(o, j) {
     const { st, land, d, IK } = this, a = R.ausbau(st, land, d, o), q = land.k.orte.find(q => q.id === o.k), fehlt = o.ew - j.wohnen, X = st.extra, waren = st.fehlt.includes('waren');
     let t = `<h2>${h(o.name)}</h2><p class="sub">${R.STUFEN[o.st]}, ${zahl(o.ew)} Menschen</p><p class="zahl">${proz(j.laune)} <span>zufrieden</span></p>`;
-    const rat = waren ? 'Die Regale sind leer. Baue Betriebe oder kaufe Waren.' : fehlt > o.ew * 0.1 ? 'Viele wohnen zu eng. Baue hier ein Neubaugebiet.' : j.dreck && !X.filter ? 'Rauch und Staub machen die Luft schlecht.' : !j.freizeit ? T.text.langweilig || 'Abends ist nichts los. Ein Kulturhaus oder ein Badesee hilft.' : fehlt > 0 ? 'Noch ein paar Wohnungen, dann reicht es für alle.' : !o.st ? 'Es fehlt eine Kaufhalle.' : !j.wege ? 'Mit einer Fernstraße kommt mehr in den Läden an.' : X.herbst ? 'Hier lässt es sich gut leben.' : 'Viel mehr geht nicht, solange niemand frei reisen und wählen darf.'; t += `<p class="rat">${rat}</p>`;
-    const werte = `<ul class="werte">${zeile('Wohnungen für', zahl(j.wohnen), fehlt > 0 ? 'warn' : '')}${zeile('Läden', waren ? 'leer' : o.st && j.wege ? 'gut gefüllt' : 'halb voll', waren || !o.st || !j.wege ? 'warn' : '')}${zeile('Freizeit', j.freizeit ? 'viel los' : 'nichts los', j.freizeit ? '' : 'warn')}${zeile('Luft', j.dreck ? X.filter ? 'etwas Rauch' : 'schmutzig' : 'sauber', j.dreck ? 'warn' : '')}${zeile('Frei reisen und wählen', X.herbst ? 'ja' : 'nein', X.herbst ? '' : 'warn')}${zeile('Betriebe', `${j.fabriken} von ${j.max}`)}${zeile('Fernstraßen', j.wege || 'keine', j.wege ? '' : 'warn')}${zeile('Strom vom Kraftwerk', j.strom ? 'ja' : 'nein')}</ul>`, kauf = a && st.frei.includes('stadt') ? `<div class="kauf"><h3>${h(a.name)}</h3><p class="fein">Danach passen ${zahl(R.WOHNEN[o.st + 1])} Menschen in jedes Neubaugebiet hier, und die Betriebe schaffen mehr.</p><span class="preis">${this.preis(a.kosten, st)}</span>${a.grund ? `<p class="fein">${h(a.grund)}</p>` : ''}<button class="knopf rot" data-t="ausbau" ${!a.grund && R.reicht(st, a.kosten) ? '' : 'disabled'}>Ausbauen</button></div>` : ''; t += a && !a.grund ? kauf + werte : werte + kauf; // was gerade geht, steht oben
+    const rat = waren ? 'Die Regale sind leer. Baue Betriebe oder kaufe Waren.' : fehlt > o.ew * 0.1 ? 'Viele wohnen zu eng. Baue hier ein Neubaugebiet.' : j.dreck && !X.filter ? 'Rauch und Staub machen die Luft schlecht.' : !j.freizeit ? T.text.langweilig || 'Abends ist nichts los. Ein Kulturhaus oder ein Badesee hilft.' : fehlt > 0 ? 'Noch ein paar Wohnungen, dann reicht es für alle.' : !o.st ? 'Es fehlt eine Kaufhalle.' : !j.wege ? 'Mit einer Fernstraße kommt mehr in den Läden an.' : X.herbst ? 'Hier lässt es sich gut leben.' : 'Viel mehr geht nicht, solange niemand frei reisen und wählen darf.'; t += `<p class="rat">${W(rat)}</p>`;
+    const werte = `<ul class="werte">${zeile('Wohnungen für', zahl(j.wohnen), fehlt > 0 ? 'warn' : '')}${zeile('Läden', waren ? 'leer' : o.st && j.wege ? 'gut gefüllt' : 'halb voll', waren || !o.st || !j.wege ? 'warn' : '')}${zeile('Freizeit', j.freizeit ? 'viel los' : 'nichts los', j.freizeit ? '' : 'warn')}${zeile('Luft', j.dreck ? X.filter ? 'etwas Rauch' : 'schmutzig' : 'sauber', j.dreck ? 'warn' : '')}${zeile('Frei reisen und wählen', X.herbst ? 'ja' : 'nein', X.herbst ? '' : 'warn')}${zeile('Betriebe', `${j.fabriken} von ${j.max}`)}${zeile(W('Fernstraßen'), j.wege || 'keine', j.wege ? '' : 'warn')}${zeile('Strom vom Kraftwerk', j.strom ? 'ja' : 'nein')}</ul>`, kauf = a && st.frei.includes('stadt') ? `<div class="kauf"><h3>${h(a.name)}</h3><p class="fein">Danach passen ${zahl(R.WOHNEN[o.st + 1])} Menschen in jedes Neubaugebiet hier, und die Betriebe schaffen mehr.</p><span class="preis">${this.preis(a.kosten, st)}</span>${a.grund ? `<p class="fein">${h(a.grund)}</p>` : ''}<button class="knopf rot" data-t="ausbau" ${!a.grund && R.reicht(st, a.kosten) ? '' : 'disabled'}>Ausbauen</button></div>` : ''; t += a && !a.grund ? kauf + werte : werte + kauf; // was gerade geht, steht oben
     if (st.frei.includes('weg')) t += `<div class="rows"><button class="knopf" data-t="wegvon">Straße von hier bauen</button></div>`; if (PRODUKT[o.k]) t += `<p class="fein">Hier hergestellt: ${h(PRODUKT[o.k])}.</p>`; if (q?.text?.d) t += `<p class="fein">Um 1980: ${h(q.text.d)}</p>`; const p = q?.pop; if (p?.[1990]) t += `<p class="fein">In Wirklichkeit lebten hier 1950 ${zahl(p[1950])} und 1990 ${zahl(p[1990])} Menschen.</p>`; return t;
   }
   baublatt(o) {

@@ -136,6 +136,34 @@ if (LAND.id === 'mecklenburg-vorpommern') {
   EPOCHEN.i.l[1] = ['windmuehle', 0, 0.5, -0.45, 0.2, 1.1]; EPOCHEN.d.l[1] = ['kabelkran', 0, -0.4, -0.28, 0.2, 0.72];
   EPOCHEN.f.l[0] = ['arkona', 0, -0.15, 0, 0.35, 0.95]; EPOCHEN.m.l[0] = ['rostmarien', 0, -0.3, -0.36, 0.25, 1.05]; EPOCHEN.i.l[0] = ['kohlenhafen', 0, -0.3, -0.3, 0.2, 0.85];
 }
+/** Bilder, die nur Berlin braucht */
+if (LAND.id === 'berlin') {
+  const allein = (art, gras, gr, frei = 0.72, wald = 3, y = 0, extra = () => {}) => ({ hoch: 1, gras, extra, l: [[art, 0, 0, y, 0.1, gr]], wald, frei }), findling = allein('findling', G, 1.35, 0.72);
+  Object.assign(WERK.f, {
+    siede: allein('bootsplatz', FG, 1.35, 0.78, 2), quelle: allein('moorsee', '#8aa44a', 1.3, 0.8, 2), fest: allein('moorsee', '#8aa44a', 1.3, 0.8, 2), kirche: allein('holzkirche', FG, 1.5, 0.72), schildhorn: allein('schildhorn', FG, 1.35, 0.78, 2), muenzen: allein('muenzen', FG, 1.35, 0.78, 1), furt: allein('furt', FG, 1.3, 0.8, 1), brand: brennt, findling,
+    einbaum: { gras: FG, extra: k => { k.box(0, 0, 0.12, 1.8, 0.012, 1.0, W); for (const r of [0.3, 0.42]) for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; if (i % 5) k.box(Math.sin(a) * r * 1.25, 0.013, 0.15 + Math.cos(a) * r, 0.09, 0.004, 0.02, '#cfe6ee'); } }, l: [['einbaum', 0, 0.05, 0.2, 0.9, 3.6], ['haus:f', 1, -0.5, -0.56, 0, 1.5]], wald: 2 },
+  });
+  const nikolai = allein('nikolai', G, 1.3, 0.76, 2);
+  Object.assign(WERK.m, {
+    nikolai, findling, stein: allein('feldsteine', G, 1.3, 0.78, 2), kietz: allein('kietz', G, 1.35, 0.76, 2), hafen: allein('kornhafen', G, 1.35, 0.76, 2), templer: allein('templer', G, 1.35, 0.76, 2), furt: allein('furt', G, 1.3, 0.8, 1), wolf: { ...WERK.g.wolf, gras: '#dfe6e6' }, reiter: WERK.f.reiter,
+    baer: { hoch: 1, gras: G, extra: k => k.disc(0, 0.012, 0.1, 0.72, '#c9a25c', 22), l: [['baer', 0, -0.36, 0.2, 2.2, 1], ['baer', 0, 0.36, 0.2, -2.2, 1], ['burg', 0, 0, -0.45, 0.2, 0.7]], wald: 3, frei: 0.8 }, mauerstadt: { ...WERK.m.stadt, l: [['nikolai', 0, 0, -0.35, 0.15, 0.85], ...WERK.m.stadt.l.slice(1)] },
+  });
+  const KS = '#b7ad96', mietshaus = allein('mietshaus', KS, 1.45, 0.8, 2);
+  Object.assign(WERK.i, {
+    hafen: allein('kohlenhafen', I, 1.35, 0.78, 2), kohlenhafen: allein('kohlenhafen', I, 1.35, 0.78, 2), mietshaus, porzellan: allein('brauerei', I, 1.35, 0.76, 2), zucker: allein('riesel', I, 1.35, 0.78, 2), werft: allein('siemens', I, 1.35, 0.78, 2), talsperre: allein('wasserwerk', I, 1.4, 0.7, 5), ziegelei: allein('ringofen', I, 1.4, 0.72), maschinen: allein('borsig', I, 1.35, 0.78, 2), borsig: allein('borsig', I, 1.35, 0.78, 2), garten: allein('lauben', '#9ab85a', 1.35, 0.78, 2),
+    hochbahn: allein('hochbahn', KS, 1.35, 0.8, 1), viadukt: allein('hochbahn', KS, 1.35, 0.8, 1), zoo: allein('zoo', '#9fbe58', 1.3, 0.78, 3), bertor: allein('bertor', KS, 1.35, 0.76, 2), gewerbe: allein('siemens', I, 1.35, 0.78, 2), rathauskoep: allein('koepenickrathaus', KS, 1.35, 0.76, 2), kadewe: allein('kadewe', KS, 1.35, 0.8, 1), flugfeld: allein('flugfeld', '#a9b95a', 1.3, 0.78, 2), leierkasten: allein('leierkasten', KS, 1.4, 0.8, 0), omnibus: allein('omnibus', KS, 1.35, 0.8, 0), bolle: allein('bolle', KS, 1.4, 0.8, 0), boote: allein('boote', '#8fb25a', 1.3, 0.78, 3), rathausrot: allein('rathausrot', KS, 1.3, 0.78, 2),
+  });
+  const OST = '#a8a866', mauer = allein('grenze', OST, 1.35, 0.78, 2);
+  Object.assign(WERK.d, {
+    hafen: allein('kohlenhafen', OST, 1.35, 0.78, 2), stahl: allein('peterbehrens', OST, 1.35, 0.78, 2), talsperre: allein('strandbad', '#a3b25a', 1.3, 0.78, 3), tierpark: allein('tierpark', '#a3b25a', 1.35, 0.78, 3), stalinallee: allein('stalinallee', OST, 1.35, 0.78, 1), grenze: mauer, mauer, checkpoint: allein('checkpoint', OST, 1.35, 0.78, 1), fernsehturm: allein('fernsehturm', OST, 1.15, 0.78, 2), planetarium: allein('planetarium', '#a3b25a', 1.35, 0.78, 2), kohlen: allein('kohlenmann', KS, 1.45, 0.8, 0), mietshaus, fernsehen: allein('fernseher', '#c9a877', 1.35, 0.9, 0), fabrik: allein('peterbehrens', OST, 1.35, 0.78, 2), gitarre: allein('buehne', KS, 1.4, 0.8, 0),
+  });
+  const B = '#a9bd62', reichstag = allein('reichstag', B, 1.3, 0.78, 2), regen = allein('wolkenbruch', KS, 1.25, 0.8, 0), flughafen = allein('sechseck', B, 1.25, 0.8, 1), sau = allein('wildschwein', '#98ab55', 1.35, 0.8, 1);
+  Object.assign(WERK.g, {
+    see: allein('stadtpark', B, 1.3, 0.8, 0), park: allein('kirschen', B, 1.3, 0.8, 0), deich: allein('regenspeicher', B, 1.4, 0.8, 0), weg: { hoch: 1, gras: B, extra: k => { for (const z of [0.1, 0.48]) gleis(k, z); for (const x of [-0.75, 0.05, 0.75]) { k.box(x, 0, -0.14, 0.02, 0.62, 0.02, '#54646e'); k.box(x, 0.58, 0.08, 0.014, 0.014, 0.44, '#54646e'); } }, l: [['sbahn', 0, 0.3, 0.1, 1.57, 1.35, 0.02], ['sbahn', 0, -0.25, 0.48, -1.57, 1.35, 0.02], ['mietshaus', 0, -0.35, -0.5, 0, 0.55], ['mietshaus', 0, 0.35, -0.5, 0, 0.55]], wald: 0 },
+    reichstag, verhuellt: allein('verhuellt', B, 1.3, 0.78, 2), kraene: allein('kraene', '#c9b48a', 1.15, 0.8, 0), zoo: allein('zoo', B, 1.3, 0.78, 3), flughafen, tempelfeld: allein('tempelfeld', B, 1.3, 0.8, 0), regen, flut: regen, sturm: regen, bertor: allein('bertor', KS, 1.35, 0.76, 2), wildschwein: sau, mietshaus, fuchs: allein('fuchs', KS, 1.4, 0.8, 0), fabrik: allein('peterbehrens', B, 1.35, 0.78, 2), rathaus: allein('rathausrot', KS, 1.3, 0.78, 2), bagger: allein('fundgrube', '#c9b48a', 1.35, 0.8, 0), garten: allein('lauben', B, 1.35, 0.78, 2), graffiti: allein('graffiti', KS, 1.35, 0.8, 0), fest: reichstag, gitarre: allein('buehne', KS, 1.4, 0.8, 0),
+  });
+  EPOCHEN.f.l[0] = ['slawenburg', 0, -0.12, 0.05, 0.4, 1.05]; EPOCHEN.m.l[0] = ['nikolai', 0, -0.3, -0.36, 0.25, 1]; EPOCHEN.i.l[0] = ['borsig', 0, -0.35, -0.3, 0.15, 0.85]; EPOCHEN.d.l[1] = ['fernsehturm', 0, -0.45, -0.3, 0.3, 0.85]; EPOCHEN.g.l.splice(0, 2, ['reichstag', 0, 0.05, -0.3, 0.2, 0.72], ['bertor', 0, 0.58, 0.05, 0.3, 0.6]);
+}
 export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);
 /** Bild eines einzelnen Bauwerks, auf die Platte eingepasst; einmal gezeichnet, dann gemerkt */

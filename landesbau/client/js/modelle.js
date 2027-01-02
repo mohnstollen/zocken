@@ -1,8 +1,10 @@
 // Alle Modelle der Landkarte. Gezeichnet wird in "Hausmaß", MASS verkleinert auf Feldmaß.
 import { Kit, mix } from './kit.js';
+import { LAND } from './land.js';
 import { anhalt } from './modelle-sachsen-anhalt.js';
 import { mark } from './modelle-brandenburg.js';
 import { meck } from './modelle-mecklenburg-vorpommern.js';
+import { spree } from './modelle-berlin.js';
 export const MASS = 0.25;
 const mk = (seed, fn, s = MASS) => { const k = new Kit(seed); k.at(0, 0, 0, 0, s, () => fn(k)); return k.geometry(); };
 const pick = (k, l) => l[Math.floor(k.R() * l.length)], Z = Math.PI;
@@ -156,7 +158,7 @@ Object.assign(BAU, {
   // Kaliwerk: Förderturm und der weiße Berg aus Salz
   kali: k => { k.cyl(-0.55, 0, -0.35, 0.85, 0.7, 10, '#ddd8cc', 0.34, '#ece8de'); k.cyl(-0.45, 0.68, -0.35, 0.36, 0.36, 9, '#ece8de', 0.03); k.at(-0.12, 0, 0.12, 0.55, 1, () => { for (let i = 0; i < 9; i++) k.box(0.1 - i * 0.07, 0.15 + i * 0.1, -0.12 - i * 0.01, 0.12, 0.05, 0.09, '#8d8f88'); }); for (const [x, z] of [[0.3, 0.1], [0.56, 0.1], [0.3, -0.16], [0.56, -0.16]]) k.box(x, 0, z, 0.05, 1.3, 0.05, '#4f6b78'); for (const y of [0.45, 0.9]) k.box(0.43, y, -0.03, 0.3, 0.04, 0.3, '#4f6b78'); k.box(0.43, 1.3, -0.03, 0.4, 0.06, 0.4, '#4f6b78'); for (const z of [-0.12, 0.06]) k.at(0.43, 1.5, z, 0, 1, () => { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, b = (i + 1) / 10 * 6.283, p = (w, r) => [Math.cos(w) * r, Math.sin(w) * r, 0]; for (const s of [0, 1]) { const q = [p(a, 0.18), p(b, 0.18), p(b, 0.13), p(a, 0.13)]; k.quad(...(s ? q.reverse() : q), '#33373a'); } } }); k.box(0.5, 0, 0.5, 1.1, 0.42, 0.46, '#c9c0aa', '#8f9288'); k.wins(0.5, 0.5, 1.1, 0.46, 0.14, 1, 0.24, 7, 2, 0.1, 0.16, '#6f93a0', '#f5efe0'); schlot(k, 0.75, -0.6, 1.5, '#b9aa98'); for (let i = 0; i < 3; i++) k.box(-0.35 + i * 0.22, 0.03, 0.78, 0.19, 0.11, 0.12, '#8a8d88', '#f4f1ea'); },
 });
-const mittel = { win, turm, schlot, mensch, baum, eiche, zaun, bunt, HAUS, BAU, KITTEL }, { BAUTEN, GROESSE, HELFER } = anhalt(mittel), bb = mark({ ...mittel, ...HELFER }), mv = meck({ ...mittel, ...HELFER, ...bb.HELFER }); Object.assign(BAU, BAUTEN, bb.BAUTEN, mv.BAUTEN); Object.assign(GROESSE, bb.GROESSE, mv.GROESSE); export const NEU = new Set(Object.keys(GROESSE));
+const mittel = { win, turm, schlot, mensch, baum, eiche, zaun, bunt, HAUS, BAU, KITTEL }, { BAUTEN, GROESSE, HELFER } = anhalt(mittel), bb = mark({ ...mittel, ...HELFER }), mv = meck({ ...mittel, ...HELFER, ...bb.HELFER }), be = spree({ ...mittel, ...HELFER, ...bb.HELFER }); Object.assign(BAU, BAUTEN, bb.BAUTEN, mv.BAUTEN, be.BAUTEN); Object.assign(GROESSE, bb.GROESSE, mv.GROESSE, be.GROESSE, LAND.groesse); export const NEU = new Set(Object.keys(GROESSE));
 export const KLEIN = {
   einbaum: mk(31, k => { k.hip(0, 0.07, 0, 0.13, -0.07, 0.66, '#7a5836', 0.06, 0.5); k.flat(0, 0.066, 0, 0.08, 0.56, '#4e3822'); mensch(k, 0, -0.12, KITTEL[0], 0.03); k.box(0.07, 0.05, 0, 0.015, 0.3, 0.015, '#b48f5e'); k.box(0, 0.06, 0.14, 0.08, 0.06, 0.12, '#d8cba6'); }),
   traeger: [0, 1, 2].map(i => mk(41 + i, k => { mensch(k, 0, 0, KITTEL[i]); k.cyl(0, 0.09, -0.08, 0.05, 0.13, 6, '#b48f5e', 0.06); mensch(k, 0.05, -0.28, KITTEL[i + 2]); k.box(0.11, 0, -0.26, 0.015, 0.32, 0.015, '#8a6a45'); })),
@@ -174,6 +176,7 @@ export const KLEIN = {
   trabi: mk(12, k => { k.box(0, 0.03, 0, 0.15, 0.08, 0.3, '#a9c4b4'); k.box(0, 0.11, -0.02, 0.13, 0.07, 0.16, '#5b7480', '#a9c4b4'); }), auto: mk(13, k => { k.box(0, 0.03, 0, 0.15, 0.08, 0.3, '#cf4a35'); k.box(0, 0.11, -0.02, 0.13, 0.07, 0.17, '#33505e', '#cf4a35'); }),
   // Wartburg 353: das Auto aus Eisenach
   wartburgauto: mk(28, k => { const c = '#d8cba0'; k.box(0, 0.035, 0, 0.16, 0.065, 0.36, c); k.box(0, 0.1, -0.02, 0.14, 0.055, 0.19, '#4f6672', c); for (const z of [-0.11, 0.07]) for (const x of [-0.072, 0.072]) k.box(x, 0.1, z, 0.008, 0.055, 0.012, c); for (const z of [-0.115, 0.115]) for (const x of [-0.07, 0.07]) k.box(x, 0, z, 0.03, 0.055, 0.06, '#23282b'); k.box(0, 0.06, 0.182, 0.1, 0.022, 0.006, '#33383a'); for (const x of [-0.062, 0.062]) { k.box(x, 0.058, 0.182, 0.022, 0.026, 0.008, '#fbf6e2'); k.box(x, 0.06, -0.182, 0.022, 0.024, 0.006, '#b5342a'); } for (const z of [-0.187, 0.187]) k.box(0, 0.036, z, 0.165, 0.014, 0.012, '#c9cdca'); }),
+  sbahn: mk(19, k => { for (let i = 0; i < 4; i++) { const z = 0.4 - i * 0.52; k.box(0, 0.05, z, 0.19, 0.09, 0.5, '#b5342a'); k.box(0, 0.14, z, 0.19, 0.11, 0.5, '#e8b43a', '#8b8c86'); k.box(0, 0.045, z, 0.2, 0.02, 0.5, '#33383a'); for (const q of [1, 3]) k.pane(q, 0, z, 0.19, 0.5, 0, 0.15, 0.4, 0.065, '#33434c', 0.008); if (!i) k.pane(0, 0, z, 0.19, 0.5, 0, 0.13, 0.15, 0.09, '#33434c', 0.008); } }),
   tram: mk(18, k => { for (const [z, c] of [[0, '#d9a62c'], [-0.62, '#b5422f']]) { k.box(0, 0.05, z, 0.2, 0.12, 0.56, c); k.box(0, 0.17, z, 0.18, 0.12, 0.5, '#cfe3e6'); k.box(0, 0.29, z, 0.21, 0.03, 0.58, '#efe6cf'); } k.box(0, 0.32, 0, 0.015, 0.14, 0.015, '#33383a'); }),
   // Für Länder am Meer: Kogge mit gestreiftem Segel und weiße Fähre
   seekogge: mk(42, k => { k.hip(0, 0, 0, 0.16, 0.13, 0.52, '#6b4628', 0.26, 0.66, '#b48f5e'); k.box(0, 0.13, -0.24, 0.2, 0.09, 0.14, '#8a6238'); k.box(0, 0.13, 0, 0.025, 0.6, 0.025, '#5a4128'); for (let i = 0; i < 4; i++) for (const s of [0, 1]) { const x = -0.22 + i * 0.11, q = [[x, 0.26, 0.05], [x + 0.11, 0.26, 0.05], [x + 0.11, 0.64, 0.05], [x, 0.64, 0.05]]; k.quad(...(s ? q.reverse() : q), i % 2 ? '#c9402f' : '#f8f5ec'); } }),

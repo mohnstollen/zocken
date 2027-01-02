@@ -20,7 +20,7 @@ const GRIFFE = (p, finger) => {
     { titel: 'Deine Vorräte', text: 'Große Zahl: So viel hast du. Kleine Zahl: So viel kommt jedes Jahr dazu. Tippst du einen Vorrat an, siehst du, woher er kommt.', an: '#gueter', ab: () => p.schliess() },
     ...bauen ? [
       { titel: 'Dein Auftrag', text: 'Hier steht, was als Nächstes dran ist. Tippe auf „Zeig mir“.', an: '#auftrag', ohne: true, auf: () => { p.zu = false; p.auftrag(); }, fertig: () => p.werk === a.werkzeug },
-      { titel: weg ? 'Zwei Städte verbinden' : 'Ein Platz zum Bauen', text: weg ? p.ANFANG.zwei : 'Die hellen Felder sind Bauplätze. Tippe auf eines davon.', wo: 'oben', ohne: true, fertig: sitzt, zurueck: () => !p.werk },
+      { titel: weg ? p.TEXT.verbinden || 'Zwei Städte verbinden' : 'Ein Platz zum Bauen', text: weg ? p.ANFANG.zwei : 'Die hellen Felder sind Bauplätze. Tippe auf eines davon.', wo: 'oben', ohne: true, fertig: sitzt, zurueck: () => !p.werk },
       { titel: 'Bauen', text: weg ? 'So verläuft die Strecke. Tippe auf „Bauen“.' : 'So sieht es aus. Tippe auf „Bauen“, oder wähle noch ein anderes Feld.', an: '#bau [data-t=bauen]', ohne: true, fertig: steht, zurueck: () => !sitzt() && !steht() },
     ] : [
       { titel: 'Dein Auftrag', text: 'Hier steht, was als Nächstes dran ist. „Zeig mir“ bringt dich an die richtige Stelle.', an: '#auftrag', auf: () => { p.zu = false; p.auftrag(); } },

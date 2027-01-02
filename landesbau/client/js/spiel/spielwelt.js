@@ -17,13 +17,15 @@ export class Spielwelt {
     const k = welt.k; this.w = welt; this.l = land; this.k = k; this.t = 0; this.alter = new Map(); this.I = new Map(); this.faellt = []; this.misch = 1; const G = this.G = new THREE.Group(); this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.flach = new THREE.Group(); this.marke = new THREE.Group(); this.lose = new THREE.Group(); this.blau = new THREE.Group(); G.add(this.flach, this.marke, this.lose, this.blau); const m = welt.mitte; this.tt = new Int32Array(m.length / 2); for (let i = 0; i < m.length; i += 2) this.tt[i / 2] = this.feldvon(m[i], m[i + 1]);
     // Bäume: je Gebiet ein eigener Satz, der beim Gewinnen des Gebiets aus dem Boden wächst
-    this.grow = [0, 1, 2, 3, 4].map(() => ({ value: 0 })); this.mehr(); this.gmat = this.grow.map(g => [wachs(THREE.MeshLambertMaterial, g, { vertexColors: true }), wachs(THREE.MeshDepthMaterial, g, { depthPacking: THREE.RGBADepthPacking })]); const R = rng(31), satz = new Map(); this.baum = [];
-    for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) for (let q = 0; q < (welt.klein ? 1 : 2); q++) { const x = (i + 0.5) / k.S + (R() - 0.5) * 0.5, y = (j + 0.5) / k.S + (R() - 0.5) * 0.5, z = R(), v = Math.floor(R() * 3), rot = R() * 6.28, gr = 0.8 + R() * 0.45; if (!k.innen(x, y)) continue; const f = this.feldvon(x, y), w = land.wald0[f]; if (land.gebiet[f] < 0 || !w && z > 0.03) continue; /* ganz am Rand gibt es Punkte ohne Feld */ const nadel = R() < 0.3 + klemme((land.hoch[f] - 300) / 450, 0, 0.6) + (LAND.kiefern(x, y) ? 0.3 : 0), id = land.gebiet[f] + (nadel ? 'nadel|' : 'laub|') + v; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot, s: (w ? 1.05 : 0.75) * gr * (welt.klein ? 1.25 : 1), f, id, i: satz.get(id).length, da: true }; satz.get(id).push(b); this.baum.push(b); }
+    this.grow = [0, 1, 2, 3, 4].map(() => ({ value: 0 })); this.mehr(); this.gmat = this.grow.map(g => [wachs(THREE.MeshLambertMaterial, g, { vertexColors: true }), wachs(THREE.MeshDepthMaterial, g, { depthPacking: THREE.RGBADepthPacking })]); const R = rng(31), satz = new Map(); this.baum = []; const dicht = this.HAUS, frei = dicht && k.decke[dicht].includes('h') && k.frei(dicht, 1990), sicht = frei && k.orte.filter(o => o.punkt && o.ep.includes(dicht) || o.bau?.[dicht]);
+    for (let j = 0; j < k.gh; j++) for (let i = 0; i < k.gw; i++) for (let q = 0; q < (welt.klein ? 1 : 2); q++) { const x = (i + 0.5) / k.S + (R() - 0.5) * 0.5, y = (j + 0.5) / k.S + (R() - 0.5) * 0.5, z = R(), v = Math.floor(R() * 3), rot = R() * 6.28, gr = 0.8 + R() * 0.45; if (!k.innen(x, y)) continue; const f = this.feldvon(x, y), w = land.wald0[f]; if (land.gebiet[f] < 0) continue; /* ganz am Rand gibt es Punkte ohne Feld */ if (frei && k.grund(dicht, x, y) === 'h' && z > 0.1) { if (q && z > 0.5 || frei.da(x, y) || this.spaeter(x, y) || sicht.some(o => Math.hypot(o.x - x, o.y - y) < 0.55)) continue; const [art, va, , , ro] = welt.haus(dicht, x, y, R), id = (land.tabu?.[f] ? 0 : land.gebiet[f]) + art + '|' + va; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot: ro, s: 0.78 + R() * 0.25, f, id, i: satz.get(id).length, da: true, haus: 1 }; satz.get(id).push(b); this.baum.push(b); continue; } if (land.gebiet[f] < 0 || !w && z > 0.03) continue; const nadel = R() < 0.3 + klemme((land.hoch[f] - 300) / 450, 0, 0.6) + (LAND.kiefern(x, y) ? 0.3 : 0), id = (land.tabu?.[f] ? 0 : land.gebiet[f]) + (nadel ? 'nadel|' : 'laub|') + v; if (!satz.has(id)) satz.set(id, []); const b = { x, y, h: k.hoehe(x, y), rot, s: (w ? 1.05 : 0.75) * gr * (welt.klein ? 1.25 : 1), f, id, i: satz.get(id).length, da: true }; satz.get(id).push(b); this.baum.push(b); }
     this.satz = new Map(); for (const [id, l] of satz) { const [art, v] = id.slice(1).split('|'), g = +id[0], b = new THREE.InstancedMesh(modell(art, +v), this.gmat[g][0], l.length); b.customDepthMaterial = this.gmat[g][1]; b.castShadow = true; for (const t of l) { t.m = b; this.stellBaum(t); } b.computeBoundingSphere(); G.add(b); this.satz.set(id, b); }
     welt.beweg.forEach(b => welt.szene.remove(b.m)); welt.beweg = []; welt.rauch = [];
   }
   /** Liegt hier ein See? Dort wachsen keine Bäume. */
   wasser(x, y) { return this.l.imWasser(x, y); }
+  /** In einer Großstadt stehen zwischen den Orten namenlose Häuser: die Epoche, deren Karte dafür gilt */
+  get HAUS() { return ''; }
   /** Das Jahr im Spiel: Danach richtet sich, welche Kanäle es schon gibt */
   get jahr() { return 0; }
   /** Alte Seen und Kanäle. Neu gebaut wird nur, wenn ein Kanal dazukommt. */
@@ -33,11 +35,13 @@ export class Spielwelt {
   /** Stadtteile der großen Nachbarstadt als [Länge, Breite, Häuser], damit sie so breit ist wie in echt */
   get teile() { return this.stadtkreise ||= (this.TEILE || []).map(([lon, lat, n]) => [...feld(lon, lat), n, Math.sqrt(n) * 0.19]); }
   stadtteile(setz, art) { const o = this.d.haupt?.[0]; if (o) this.teile.forEach(([x, y, n], t) => { for (let i = 0; i < n; i++) { const e = Math.sqrt(i + 0.6) * 0.19, a = i * 2.39996 + x; setz(`${o.i}h${1000 * (t + 1) + i}`, i % 4 ? art : 'haus:d', i % 3, x + Math.cos(a) * e, y + Math.sin(a) * e, 0.35 + x, 0.95); } }); }
+  /** Gibt es diese Häuser am Anfang des Spiels noch nicht? */
+  spaeter() { return false; }
   /** Was eine Epoche zusätzlich vorbereitet */
   mehr() {}
   /** Feld zu einem Punkt, mit leicht verbogenen Rändern, damit man kein Raster sieht */
   feldvon(x, y) { const { l } = this, lies = (a, b) => { const f = Math.floor(b) * l.W + Math.floor(a); return l.drin[f] ? f : -1; }; let f = lies(x + 0.2 * Math.sin(y * 3.1 + x) + 0.1 * Math.sin(y * 7.7), y + 0.2 * Math.sin(x * 2.7 - y) + 0.1 * Math.sin(x * 8.3)); if (f < 0) f = lies(x, y); if (f < 0) for (const [a, b] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) if ((f = lies(x + a, y + b)) >= 0) break; return Math.max(0, f); }
-  stellBaum(b, t = b.da ? 0 : 1) { const s = b.s * (1 - t ** 5); Q.setFromEuler(E.set(t * 1.5, b.rot, 0, 'YXZ')); b.m.setMatrixAt(b.i, M.compose(A.set(b.x - this.w.cx, b.h, b.y - this.w.cz), Q, S.set(s, s, s))); b.m.instanceMatrix.needsUpdate = true; }
+  stellBaum(b, t = b.da ? 0 : 1) { const s = b.s * (1 - (b.haus ? t : t ** 5)); Q.setFromEuler(E.set(b.haus ? 0 : t * 1.5, b.rot, 0, 'YXZ')); b.m.setMatrixAt(b.i, M.compose(A.set(b.x - this.w.cx, b.h, b.y - this.w.cz), Q, S.set(s, s, s))); b.m.instanceMatrix.needsUpdate = true; }
 
   /** An die Stelle der Epochenkarte treten bzw. sie wieder freigeben */
   zeig() { const w = this.w; if (w.lage) w.weg(w.lage); w.gehend?.forEach(a => w.weg(a)); w.gehend = []; w.lage = { ep: { id: 'spiel' }, G: this.G, grow: { value: 1 }, flach: [], meshes: [], rein: 1 }; this.G.wege = this.flach; w.szene.add(this.G); w.fluegel = null; const s = document.documentElement.style; s.setProperty('--tisch', this.F.tisch); s.setProperty('--fern', this.F.fern); w.schatten = w.neu = true; }
@@ -59,11 +63,11 @@ export class Spielwelt {
   /** Vor dem Zurücknehmen: Fallende Bäume sofort hinlegen (baumstand richtet sie danach wieder auf), zurückgegebene Gebiete verlieren ihre Wälder */
   zurueck(st) { for (const [b] of this.faellt) this.stellBaum(b); this.faellt = []; this.grow.forEach((g, i) => { if (!st.gebiete.includes(i)) g.value = 0; }); }
   boden(erst) {
-    const { w, l, d, F } = this, g = w.boden.geometry, a = g.getAttribute('color'), b = g.getAttribute('color2'), R = rng(9), dicht = (d.knoten || d.orte).filter(o => o.st || o.ew > 3000); if (this.misch >= 1) a.array.set(b.array); else for (let i = 0; i < a.array.length; i++) a.array[i] += (b.array[i] - a.array[i]) * w.misch.value; a.needsUpdate = true;
+    const { w, l, d, F, k, HAUS } = this, eng = HAUS && k.decke[HAUS].includes('h'), stadt = (x, y) => eng && k.grund(HAUS, x, y) === 'h' && !this.spaeter(x, y), g = w.boden.geometry, a = g.getAttribute('color'), b = g.getAttribute('color2'), R = rng(9), dicht = (d.knoten || d.orte).filter(o => o.st || o.ew > 3000); if (this.misch >= 1) a.array.set(b.array); else for (let i = 0; i < a.array.length; i++) a.array[i] += (b.array[i] - a.array[i]) * w.misch.value; a.needsUpdate = true;
     for (let i = 0; i < this.tt.length; i++) {
       const f = this.tt[i], z = R(), x = w.mitte[i * 2], y = w.mitte[i * 2 + 1], mein = d.mein(f), wald = d.wald(f);
       if (!mein && !this.l.tabu?.[f]) H.copy(wald ? col(F.papierwald) : col(F.papier[Math.floor(z * 3)])); else if (wald) H.copy(col(F.wald)).lerp(col(F.hoch), klemme((l.hoch[f] - 700) / 900, 0, 0.4)); else if (d.acker.has(f)) H.copy(col(F.acker[(Math.floor(x * 2.2) * 7 + Math.floor(y * 1.5) * 13 + Math.floor(z * 1.3)) % F.acker.length])); else H.copy(col(F.wiese[(Math.floor(x) * 3 + Math.floor(y) * 5 + Math.floor(z * 1.5)) % 3]));
-      H.multiplyScalar(mein ? 0.94 + z * 0.1 : 0.97 + z * 0.05); if (mein || this.l.tabu?.[f]) if (dicht.some(o => Math.hypot(o.x - x, o.y - y) < this.radius(o) + 0.2) || this.teile.some(([a, b, , r]) => Math.hypot(a - x, b - y) < r + 0.1)) H.lerp(col(F.stadt), F.stein);
+      H.multiplyScalar(mein ? 0.94 + z * 0.1 : 0.97 + z * 0.05); if (mein || this.l.tabu?.[f]) if (dicht.some(o => Math.hypot(o.x - x, o.y - y) < this.radius(o) + 0.2) || this.teile.some(([a, b, , r]) => Math.hypot(a - x, b - y) < r + 0.1) || stadt(x, y)) H.lerp(col(F.stadt), F.stein);
       for (let q = 0; q < 3; q++) b.setXYZ(i * 3 + q, H.r, H.g, H.b);
     }
     b.needsUpdate = true; this.misch = erst ? 1 : 0; w.misch.value = this.misch;
@@ -93,8 +97,8 @@ export class Spielwelt {
     for (const w of st.wege) if (d.handel.has(w.i)) for (let i = 0; i + 3 < w.l.length; i += 2) { const [a, b, c, e] = [w.l[i], w.l[i + 1], w.l[i + 2], w.l[i + 3]], n = Math.ceil(Math.hypot(c - a, e - b) / 0.12); for (let q = 0; q <= n; q++) wege.add(Math.floor((a + (c - a) * q / n) * 5) + Math.floor((b + (e - b) * q / n) * 5) * 1000); }
     const neben = new Map(); for (const q of d.bauten) { const [x, y] = this.platz(q.art, q.f, q); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const f = (Math.floor(y) + b) * l.W + Math.floor(x) + a; if (!neben.has(f)) neben.set(f, []); neben.get(f).push([x, y]); } } for (const b of this.baum) {
       const f = Math.floor(b.y) * l.W + Math.floor(b.x);
-      const weg = l.wald0[b.f] && !d.wald(b.f) || (b.see ??= this.wasser(b.x, b.y)) || neben.get(f)?.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 0.46) || wege.has(Math.floor(b.x * 5) + Math.floor(b.y * 5) * 1000) || nah.get(f)?.some(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
-      if (weg === !b.da) continue; b.da = !weg; if (weg && !erst && this.grow[l.gebiet[b.f]].value >= 1) this.faellt.push([b, -Math.random() * 0.25]); else this.stellBaum(b);
+      const weg = !b.haus && l.wald0[b.f] && !d.wald(b.f) || (b.see ??= this.wasser(b.x, b.y)) || neben.get(f)?.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 0.46) || wege.has(Math.floor(b.x * 5) + Math.floor(b.y * 5) * 1000) || nah.get(f)?.some(([x, y, r]) => Math.hypot(b.x - x, b.y - y) < r);
+      if (weg === !b.da) continue; b.da = !weg; if (weg && !erst && this.grow[+b.id[0]].value >= 1) this.faellt.push([b, -Math.random() * 0.25]); else this.stellBaum(b);
     }
   }
   /** Erzsucher und Funde */

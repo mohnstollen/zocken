@@ -8,7 +8,7 @@ const dreh = (a, b, c, d, e, f) => (c - a) * (f - b) - (e - a) * (d - b);
 /** Kreuzt die Strecke p-q das Flussstück s? */
 const quert = (s, px, py, qx, qy) => dreh(s[0], s[1], s[2], s[3], px, py) * dreh(s[0], s[1], s[2], s[3], qx, qy) <= 0 && dreh(px, py, qx, qy, s[0], s[1]) * dreh(px, py, qx, qy, s[2], s[3]) < 0;
 
-/** Unveränderliche Eigenschaften der Landschaft, je Feld von 2,5 km. wald: Epoche, deren Wald gilt */
+/** Unveränderliche Eigenschaften der Landschaft, je Feld (meist 2,5 km, in Berlin 500 m). wald: Epoche, deren Wald gilt */
 export class Grund {
   constructor(karte, gebiete, wald) {
     const k = this.k = karte, W = this.W = k.W, H = this.H = k.H, n = W * H; this.drin = new Uint8Array(n); this.hoch = new Float32Array(n); this.wald0 = new Uint8Array(n); this.fluss = new Uint8Array(n); this.gebiet = new Int8Array(n).fill(-1);
@@ -49,9 +49,9 @@ export class Grund {
     for (let r = 0; r < 2; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]); } o.push(l[l.length - 1]); l = o; }
     return l.filter((p, i) => i % 2 === 0 || i === l.length - 1).flat().map(v => Math.round(v * 100) / 100);
   }
-  /** Überlieferte oder vermutete Wege der Epoche, zerlegt in Stücke zwischen je zwei Orten */
-  altwege(epoche) {
-    const o = [], { k } = this, linien = k.d.wege[epoche.id]; epoche.wege.forEach(([n, ...st], w) => {
+  /** Überlieferte oder vermutete Wege der Epoche, zerlegt in Stücke zwischen je zwei Orten. ohne(id): Hier wohnt niemand, der Weg läuft nur vorbei */
+  altwege(epoche, ohne = () => false) {
+    const o = [], { k } = this, linien = k.d.wege[epoche.id]; epoche.wege.forEach(([n, ...alle], w) => { const st = alle.map(s => typeof s === 'string' && ohne(s) ? 0 : s).filter((s, i) => s || !i || i === alle.length - 1);
       const l = linien[w].l, m = l.length / 2, nah = (x, y, ab) => { let b = ab, d = 1e9; for (let i = ab; i < m; i++) { const e = Math.hypot(l[i * 2] - x, l[i * 2 + 1] - y); if (e < d) { d = e; b = i; } } return b; }; let v = 0;
       const p = st.map((s, i) => { if (typeof s !== 'string') return { i: i ? m - 1 : 0 }; const q = k.orte.find(o => o.id === s); return { id: s, i: v = i ? nah(q.x, q.y, v) : 0, q }; });
       for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1], z = l.slice(a.i * 2, b.i * 2 + 2); if (a.q) z.unshift(a.q.x, a.q.y); if (b.q) z.push(b.q.x, b.q.y); o.push({ n, a: a.id, b: b.id, l: z }); }
@@ -60,7 +60,7 @@ export class Grund {
   /** Kanäle je Feld: das Jahr, in dem der erste fertig war */
   kanaljahre() { this.kanal = new Uint16Array(this.W * this.H); for (const f of this.k.d.kanal || []) for (let i = 0; i + 3 < f.l.length; i += 2) { const [a, b, c, d] = f.l.slice(i, i + 4), m = Math.ceil(Math.hypot(c - a, d - b) / 0.15); for (let q = 0; q <= m; q++) { const t = Math.floor(b + (d - b) * q / m) * this.W + Math.floor(a + (c - a) * q / m); if (this.drin[t] && (!this.kanal[t] || f.j < this.kanal[t])) this.kanal[t] = f.j; } } }
   /** Die große Nachbarstadt mitten im Land: Auf diesen Feldern baut man nicht. tabu[f] ist 1, westlich der Mauer 2 */
-  nachbarland(gebiete) { const { k } = this, paare = l => l && Array.from({ length: l.length / 2 }, (_, i) => [l[i * 2], l[i * 2 + 1]]), ganz = paare(k.d.innen), west = paare(k.mauer()); if (!ganz) return; this.tabu = new Uint8Array(this.W * this.H); for (let f = 0; f < this.tabu.length; f++) { const [x, y] = this.mitte(f); if (this.drin[f] && imRing(ganz, x, y)) this.tabu[f] = west && imRing(west, x, y) ? 2 : 1; } for (const g of gebiete) for (const o of g.orte) if (typeof o === 'string') { const q = k.orte.find(p => p.id === o); this.tabu[this.fest(q.x, q.y)] = 0; } }
+  nachbarland(gebiete) { const { k } = this, paare = l => l && Array.from({ length: l.length / 2 }, (_, i) => [l[i * 2], l[i * 2 + 1]]), west = paare(k.mauer()), ganz = paare(k.d.innen) || west; if (!ganz) return; this.tabu = new Uint8Array(this.W * this.H); for (let f = 0; f < this.tabu.length; f++) { const [x, y] = this.mitte(f); if (this.drin[f] && imRing(ganz, x, y)) this.tabu[f] = west && imRing(west, x, y) ? 2 : 1; } for (const g of gebiete) for (const o of g.orte) if (typeof o === 'string') { const q = k.orte.find(p => p.id === o); this.tabu[this.fest(q.x, q.y)] = 0; } }
   /** Feld eines Orts; liegt er dicht an der Grenze, das nächste im Land */
   fest(x, y) { const f = Math.floor(y) * this.W + Math.floor(x); if (this.drin[f]) return f; const e = g => { const [a, b] = this.mitte(g); return Math.hypot(a - x, b - y); }; return this.um(f, 1).sort((a, b) => e(a) - e(b))[0]; }
   /** Große Flüsse, die ein Weg überquert (gerade Zahl von Schnitten heißt: gleiches Ufer): Liste der Breiten */
@@ -70,8 +70,8 @@ export class Grund {
   /** Über das offene Meer führt kein Weg, nur über schmale Stellen */
   zuviel(l) { return this.meer && this.seestrecke(l) > 1.9 ? 'Dazwischen liegt zu viel Meer.' : null; }
 }
-/** Große Nachbarstadt mitten im Land (TEXTE.haupt): Man baut sie nicht selbst, aber Wege führen hin. Sie wächst nach den echten Zahlen. */
-export function hauptstadt(land, id, ep, i, jahr) { const o = land.k.orte.find(o => o.id === id), ew = einwohnerUm(o.pop, jahr); return { i, k: id, name: o.namen?.[ep] || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2), st: 3, ew, ew0: ew, haupt: 1 }; }
+/** Große Nachbarstadt mitten im Land (TEXTE.haupt): Man baut sie nicht selbst, aber Wege führen hin. Sie wächst nach den echten Zahlen. mehr: eigener Name und eigene Zahlen */
+export function hauptstadt(land, id, ep, i, jahr, mehr = {}) { const o = land.k.orte.find(o => o.id === id), ew = einwohnerUm(mehr.pop || o.pop, jahr); return { i, k: id, name: mehr.name || o.namen?.[ep] || o.name, f: Math.floor(o.y) * land.W + Math.floor(o.x), x: +o.x.toFixed(2), y: +o.y.toFixed(2), st: 3, ew, ew0: ew, haupt: 1 }; }
 /** Land mit Kohlerevieren: kohle ist eine Liste von Kreisen { name, lon, lat, r } aus inhalt.js */
 export class Revier extends Grund {
   constructor(karte, gebiete, wald, kohle) {

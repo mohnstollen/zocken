@@ -20,7 +20,7 @@ function send(req, res, body, type, tag) {
 function serve(req, res) {
   let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
-  p = { '/': '/index.html', '/brandenburg': '/brandenburg.html', '/mecklenburg-vorpommern': '/mecklenburg-vorpommern.html', '/thueringen': '/thueringen.html', '/sachsen-anhalt': '/sachsen-anhalt.html' }[p] || p; const [pre, dir] = MOUNT.find(([m]) => p.startsWith(m)), base = path.join(ROOT, dir), f = path.join(base, p.slice(pre.length));
+  p = { '/': '/index.html', '/berlin': '/berlin.html', '/brandenburg': '/brandenburg.html', '/mecklenburg-vorpommern': '/mecklenburg-vorpommern.html', '/thueringen': '/thueringen.html', '/sachsen-anhalt': '/sachsen-anhalt.html' }[p] || p; const [pre, dir] = MOUNT.find(([m]) => p.startsWith(m)), base = path.join(ROOT, dir), f = path.join(base, p.slice(pre.length));
   if (!f.startsWith(base + path.sep) || f.includes('\0')) { res.writeHead(403).end(); return; }
   fs.readFile(f, (err, body) => { if (err) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nicht gefunden'); return; } send(req, res, body, MIME[path.extname(f)] || 'application/octet-stream', `"${crypto.createHash('sha1').update(f).update(body).digest('hex').slice(0, 20)}"`); });
 }
