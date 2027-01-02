@@ -113,7 +113,14 @@ if (LAND.id === 'mecklenburg-vorpommern') {
   Object.assign(WERK.f, {
     siede: allein('bernsteinkorb', FG, 1.4, 0.74), bernstein: allein('bernstein', FG, 1.35, 0.76), markt: allein('strandmarkt', FG, 1.35, 0.76, 2), hering: allein('hering', FG, 1.35, 0.76, 2), langschiff: allein('langschiff', FG, 1.25, 0.78, 2), svantevit: allein('svantevit', '#8aa44a', 1.3, 0.74), schimmel: allein('schimmel', FG, 1.35, 0.76), fest: allein('svantevit', '#8aa44a', 1.3, 0.74), brand: brennt,
   });
-  EPOCHEN.f.l[0] = ['arkona', 0, -0.15, 0, 0.35, 0.95];
+  const sturm = allein('sturmflut', '#8fa069', 1.35, 0.78, 2), hering = allein('hering', G, 1.35, 0.76, 2);
+  Object.assign(WERK.m, {
+    kogge: allein('kogge', G, 1.35, 0.78, 2), sturm, hering, kietz: hering, hafen: allein('kogge', G, 1.35, 0.78, 2), saline: allein('saline', G, 1.75, 0.72), stein: allein('ziegelhuette', G, 1.5, 0.72), wolf: { ...WERK.g.wolf, gras: '#dfe6e6' },
+  });
+  Object.assign(WERK.i, {
+    sturm, hafen: allein('kohlenhafen', I, 1.35, 0.78, 2), werft: allein('werft', I, 1.35, 0.78, 2), bad: allein('seebad', I, 1.35, 0.78, 2), zeche: allein('torfstich', I, 1.35, 0.74, 4), ziegelei: allein('ringofen', I, 1.4, 0.72), zucker: allein('zucker', I, 1.85, 0.74, 2, -0.05), talsperre: allein('wasserwerk', I, 1.4, 0.7, 5), schloss: allein('schwerinschloss', '#9fbe58', 1.35, 0.78, 3), gleiter: allein('gleiter', '#a3b05a', 1.35, 0.74, 2), troja: allein('schliemannhaus', I, 1.4, 0.72), molli: allein('molli', I, 1.35, 0.76, 2), trajekt: allein('trajekt', I, 1.35, 0.78, 2), gutshaus: allein('gutshaus', '#9fbe58', 1.35, 0.74), reuter: allein('reuterhaus', I, 1.4, 0.72), kreide: allein('kreide', I, 1.25, 0.78, 3), kutter: allein('kutter', I, 1.35, 0.78, 2),
+  });
+  EPOCHEN.f.l[0] = ['arkona', 0, -0.15, 0, 0.35, 0.95]; EPOCHEN.m.l[0] = ['rostmarien', 0, -0.3, -0.36, 0.25, 1.05]; EPOCHEN.i.l[0] = ['kohlenhafen', 0, -0.3, -0.3, 0.2, 0.85];
 }
 export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);

@@ -34,6 +34,8 @@ export class Grund {
   nass0(f) { return this.meer?.[f] === 2 ? 'Hier ist Meer.' : 'Hier ist ein See.'; }
   /** So viele Felder einer Strecke liegen über dem Meer */
   seestrecke(l) { let s = 0; if (this.meer) for (let i = 0; i + 3 < l.length; i += 2) { const [a, b, c, d] = l.slice(i, i + 4), L = Math.hypot(c - a, d - b); if (this.k.imMeer((a + c) / 2, (b + d) / 2)) s += L; } return s; }
+  /** Kommen hier Seeschiffe hin? An der Küste, auf der Elbe und dort, wo ein großer Fluss fast auf Meereshöhe fließt */
+  schiffbar(f) { return this.meer?.[f] === 1 || this.fluss[f] >= 5 || this.fluss[f] >= 3 && this.hoch[f] < 6; }
   mitte(f) { return [f % this.W + 0.5, Math.floor(f / this.W) + 0.5]; }
   /** Felder im Quadrat mit Abstand r */
   um(f, r) { const o = [], x = f % this.W, y = Math.floor(f / this.W); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if ((a || b) && x + a >= 0 && x + a < this.W && y + b >= 0 && y + b < this.H) { const t = (y + b) * this.W + x + a; if (this.drin[t]) o.push(t); } return o; }
