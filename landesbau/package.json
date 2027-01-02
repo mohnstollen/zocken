@@ -1,6 +1,6 @@
 {
   "name": "landesbau",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Aufbauspiel auf einer 3D-Landkarte von Brandenburg, Sachsen, Sachsen-Anhalt oder Thüringen in fünf Epochen: Frühzeit, Mittelalter, Industriezeit, DDR und Gegenwart",
   "type": "module",
