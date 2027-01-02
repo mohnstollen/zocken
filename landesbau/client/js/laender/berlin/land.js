@@ -3,12 +3,14 @@ export const LAND = {
   id: 'berlin', name: 'Berlin', vorsatz: 'berlin.',
   /** UTM-Zone und linke obere Ecke der Karte in Metern, wie in werkzeug/laender.py. km: So breit ist ein Feld */
   netz: { meridian: 15, ost: 369250, nord: 5838000 }, km: 0.5,
-  /** Berlin ist flach: Die Hügel sind doppelt so stark überhöht wie in den anderen Ländern. Die Havel liegt knapp 30 Meter über dem Meer. */
+  /** Berlin ist flach: Die Hügel sind viereinhalbfach überhöht. Die Havel liegt knapp 30 Meter über dem Meer. */
   hoch: 9, sockel: 20,
   /** Die Stadt ist breit: So viel weiter weg steht die Kamera beim Blick auf die ganze Karte */
   weit: 1.1,
   /** Einige Bauwerke aus Brandenburg stehen hier dicht beieinander, darum sind sie etwas kleiner */
   groesse: { bertor: 0.34, glienicke: 0.4 },
+  /** Bauwerke, die sonst im Wasser stünden: Abstand vom Ort in Feldern */
+  versatz: { 'koepenick:muenzen': [-0.88, 0.29], 'koepenick:koepenickrathaus': [-0.88, 0.29], 'heiligensee:feldkirche': [0.53, 0.42], 'weissensee:feldkirche': [-0.34, -0.35], 'weissensee:friedhof': [-0.34, -0.35], 'stralau:feldkirche': [0.15, -0.41], 'britz:feldkirche': [0.2, -0.2], 'britz:gutshaus': [0.2, -0.2], 'gatow:windmuehle': [-1, -0.3], 'rummelsburg:fabrik': [-0.61, 0.7], 'marienfelde:notaufnahme': [0.16, 0.56] },
   /** So viele Jahre darf eine Einwohnerzahl neben 1910, 1990 und 2024 liegen */
   spanne: { i: 15, d: 5, g: 4 },
   /** Flüsse mit Namen auf der Karte. strom: der Fluss, auf dem Schiffe fahren */

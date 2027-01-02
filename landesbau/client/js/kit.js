@@ -56,7 +56,7 @@ export class Kit {
   }
   /** Rechteck an einer Hauswand: dir 0 = vorn (+z), 1 = rechts (+x), 2 = hinten, 3 = links; u = Position längs der Wand */
   pane(dir, x, z, w, d, u, y, pw, ph, c, e = 0.006, glow) { const q = dir % 2 ? d : w, o = (dir % 2 ? w : d) / 2 + e; return this.at(x, 0, z, dir * Math.PI / 2, 1, () => { const a = u - pw / 2, b = u + pw / 2; this.quad([a, y, o], [b, y, o], [b, y + ph, o], [a, y + ph, o], c, glow); }); }
-  win(dir, x, z, w, d, u, y, pw, ph, c = '#86bcd8', frame = '#fbf6ea') { this.pane(dir, x, z, w, d, u, y - 0.012, pw + 0.024, ph + 0.024, frame, 0.005); return this.pane(dir, x, z, w, d, u, y, pw, ph, c, 0.009, this.R() < 0.7 ? 0.9 : 0.04); }
+  win(dir, x, z, w, d, u, y, pw, ph, c = '#86bcd8', frame = '#fbf6ea') { if (frame) this.pane(dir, x, z, w, d, u, y - 0.012, pw + 0.024, ph + 0.024, frame, 0.005); return this.pane(dir, x, z, w, d, u, y, pw, ph, c, 0.009, this.R() < 0.7 ? 0.9 : 0.04); }
   /** Fensterraster an allen vier Seiten */
   wins(x, z, w, d, y, rows, rh, nw, nd, pw, ph, c, frame, dirs = [0, 1, 2, 3]) {
     for (const k of dirs) { const n = k % 2 ? nd : nw, L = k % 2 ? d : w; for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) this.win(k, x, z, w, d, ((i + 0.5) / n - 0.5) * L * 0.94, y + r * rh, pw, ph, c, frame); } return this;
