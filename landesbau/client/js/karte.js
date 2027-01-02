@@ -15,6 +15,7 @@ export function feld(lon, lat) {
 export class Karte {
   constructor(d, orte) {
     this.d = d; this.W = d.w; this.H = d.h; this.S = d.s; this.gw = d.w * d.s; this.gh = d.h * d.s; this.maske = rle(d.maske).map(c => c.charCodeAt(0) - 97); this.decke = Object.fromEntries(Object.entries(d.decke).map(([k, v]) => [k, rle(v)]));
+    if (d.meer) { this.art = rle(d.meer.art); this.kueste = d.meer.kueste.map(l => { const r = []; let a = 1e9, b = 1e9, c = 0, e = 0; for (let i = 0; i < l.length; i += 2) { r.push([l[i], l[i + 1]]); a = Math.min(a, l[i]); c = Math.max(c, l[i]); b = Math.min(b, l[i + 1]); e = Math.max(e, l[i + 1]); } return { r, a, b, c, e }; }); }
     this.orte = orte.map(o => { const [x, y] = feld(o.lon, o.lat); return { ...o, x, y }; }); const u = d.umriss; this.umriss = []; for (let i = 0; i < u.length; i += 2) this.umriss.push([u[i], u[i + 1]]);
   }
   /** Höhe über der Grundplatte in Feldmaß, genau auf den Dreiecken des Geländes */
@@ -29,6 +30,21 @@ export class Karte {
     const g = lies(x + 0.3 * Math.sin(y * 3.1 + x) + 0.16 * Math.sin(y * 7.7), y + 0.3 * Math.sin(x * 2.7 - y) + 0.16 * Math.sin(x * 8.3)); return g === '.' ? lies(x, y) : g; // leicht verbogen, damit Waldränder nicht am Raster kleben
   }
   innen(x, y) { return imRing(this.umriss, x, y); }
+  /** Liegt die Stelle im Meer? Jedes halbe Feld ist Land (l), Meer (s) oder beides (x), dort entscheidet die Küstenlinie */
+  imMeer(x, y) {
+    if (!this.art) return false; const i = Math.floor(x * this.S), j = Math.floor(y * this.S); if (i < 0 || j < 0 || i >= this.gw || j >= this.gh) return false; const a = this.art[j * this.gw + i]; if (a !== 'x') return a === 's';
+    let land = false; for (const k of this.kueste) if (x >= k.a && x <= k.c && y >= k.b && y <= k.e && imRing(k.r, x, y)) land = !land; return !land;
+  }
+  /** Meer je Feld (1: ein Stück Küste, 2: die Mitte ist Wasser) und je Gitterpunkt für die Wegsuche; gilt für alle Epochen */
+  get meer() {
+    if (this.meer0 !== undefined) return this.meer0; if (!this.art) return this.meer0 = null; const { W, H, S, gw, gh } = this, feld = new Uint8Array(W * H), tief = new Uint8Array((gw + 1) * (gh + 1));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = ''; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) t += this.art[(y * S + b) * gw + x * S + a]; if (t === 'llll') continue; let z = 0; if (t === 'ssss') z = 25; else for (let q = 0; q < 25; q++) if (this.imMeer(x + 0.1 + q % 5 * 0.2, y + 0.1 + Math.floor(q / 5) * 0.2)) z++; feld[y * W + x] = z >= 13 || z && this.imMeer(x + 0.5, y + 0.5) ? 2 : z ? 1 : 0; }
+    for (let y = 0; y <= gh; y++) for (let x = 0; x <= gw; x++) if (this.imMeer(x / S, y / S)) tief[y * (gw + 1) + x] = 1; return this.meer0 = { feld, tief };
+  }
+  /** Linie, auf der Schiffe über das Meer fahren, in Kurven statt Ecken */
+  get seeweg() {
+    if (!LAND.seeweg) return null; let l = LAND.seeweg.map(p => feld(...p)); for (let r = 0; r < 3; r++) { const o = [l[0]]; for (let i = 0; i + 1 < l.length; i++) { const [p, q] = [l[i], l[i + 1]]; for (const t of [0.25, 0.75]) o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } o.push(l[l.length - 1]); l = o; } return l.flat();
+  }
   seen(ep) { return this.d.see.filter(s => s.j <= ep.stand); }
   /** Die Grenze um Westberlin: der westliche Teil der Stadtgrenze und die Linie mitten durch die Stadt (LAND.mauer), als geschlossene Linie */
   mauer() {

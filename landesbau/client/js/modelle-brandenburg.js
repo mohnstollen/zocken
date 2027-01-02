@@ -233,5 +233,5 @@ const BAUTEN = {
 /** Maßstab: Hausmaß → Feldmaß. Große Dinge draußen wachsen, sonst gilt die Größe einer Kirche. */
 const GROESSE = Object.fromEntries(Object.keys(BAUTEN).map(b => [b, 0.42]));
 Object.assign(GROESSE, { teerofen: 0.36, holzkirche: 0.36, triglaw: 0.4, ziegelhuette: 0.36, kietz: 0.38, kornhafen: 0.38, roland: 0.38, findling: 0.4, hafen: 0.38, ringofen: 0.38, glashuette: 0.36, wasserwerk: 0.38, windmuehle: 0.38, teich: 0.36, gurken: 0.34, obst: 0.38, spargel: 0.36, storch: 0.36, kranich: 0.36, zeltplatz: 0.38, schule: 0.36, brecht: 0.38, hutfabrik: 0.38, eko: 0.5, erdoel: 0.48, gaskombinat: 0.52, stahlwerk: 0.46, zement: 0.44, akw: 0.46, hebewerk: 0.5, hebewerkneu: 0.5, f60: 0.56, tropical: 0.52, tesla: 0.5, ber: 0.52, fernsehturm: 0.46, funkmast: 0.48, funkturm: 0.44, glienicke: 0.46, heide: 0.46, sperrzone: 0.44, slawenburg: 0.44, nagel: 0.44, leuchtturm: 0.44 });
-return { BAUTEN, GROESSE };
+return { BAUTEN, GROESSE, HELFER: { stab, gitter, staffel, chor, back, tier, see, kiefer, birke, gleise, fach, netz, kahn, rauch, auto } };
 };

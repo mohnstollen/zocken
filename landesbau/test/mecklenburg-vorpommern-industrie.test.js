@@ -1,0 +1,5 @@
+// Industriezeit in Mecklenburg-Vorpommern: Kohle kommt übers Meer, und nach Rügen fährt der Zug mit dem Schiff
+import './land-mecklenburg-vorpommern.js';
+import { pruefe } from './pruefe-industrie.js';
+
+pruefe({ beginn: 'Herbst 1846', strecke: ['ludwigslust', 'hagenow', 'schwerin', 'wismar'], km: [22, 26], winzig: 150, luftlinie: 63, abseits: 'barth', ohnekohle: 'guestrow', normal: [['rostock', 'doberan'], ['stralsund', 'grimmen'], ['bergen', 'sassnitz']], fremd: 'rostock', klein: 'schwaan', gross: 'rostock', nachbar: 'schwaan', still: ['waren', 'malchow'], ohne: 21000, badeorte: ['sellin', 'goehren', 'binz', 'boltenhagen', 'kuehlungsborn', 'rerik', 'zingst', 'putbus'], zechen: 12, netz: [['ludwigslust', 'hagenow'], ['hagenow', 'schwerin'], ['schwerin', 'wismar'], ['rostock', 'schwaan'], ['schwaan', 'buetzow']], ziel: 8e5, feste: { grundgesetz: 'Herbst 1849', schloss: 'Frühling 1857', lilienthal: 'Sommer 1862', sturmflut: 'Herbst 1872', troja: 'Sommer 1873', strandkorb: 'Sommer 1882', molli: 'Sommer 1886', koenigslinie: 'Sommer 1909' } });

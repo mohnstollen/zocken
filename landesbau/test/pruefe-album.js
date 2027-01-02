@@ -8,7 +8,7 @@ import { LAND } from '../client/js/land.js';
 
 
 export async function pruefe(P) {
-const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${LAND.id}/${f}`, import.meta.url), 'utf8')), O = lies('orte.json'), E = lies('epochen.json'), M = ['modelle', 'modelle-sachsen-anhalt', 'modelle-brandenburg'].map(f => fs.readFileSync(new URL(`../client/js/${f}.js`, import.meta.url), 'utf8')).join('\n');
+const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${LAND.id}/${f}`, import.meta.url), 'utf8')), O = lies('orte.json'), E = lies('epochen.json'), M = ['modelle', 'modelle-sachsen-anhalt', 'modelle-brandenburg', 'modelle-mecklenburg-vorpommern'].map(f => fs.readFileSync(new URL(`../client/js/${f}.js`, import.meta.url), 'utf8')).join('\n');
 test('Jede Epoche hat eine ordentliche Seite, jedes Bauwerk Namen, Text und Modell', () => {
   for (const e of E) { const L = sammlung(O, e.id); assert.ok(L.length >= 12 && L.length <= P.hoechstens, `${e.id}: ${L.length}`); assert.equal(new Set(L.map(b => b.k)).size, L.length); for (const b of L) { assert.ok(b.name.length < 30 && b.text.length > 20, b.k); assert.doesNotMatch(b.name + b.text, /[–—]/, b.k); assert.match(M, new RegExp(`^  ${b.art}: `, 'm'), b.k); assert.ok(b.o.ep.includes(e.id), b.k); } }
   const da = e => sammlung(O, e).map(b => b.k); for (const [e, k] of P.da) assert.ok(da(e).includes(k), `${e} ${k}`); for (const [e, k] of P.fehlt) assert.ok(!da(e).includes(k), `${e} ${k}`);

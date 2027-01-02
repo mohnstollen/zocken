@@ -7,7 +7,7 @@ import { LAND } from '../client/js/land.js';
 
 
 export async function pruefe(P) {
-const lies = f => fs.readFileSync(new URL('../client/' + f, import.meta.url), 'utf8'), O = JSON.parse(lies(`karte/${LAND.id}/orte.json`)), M = lies('js/modelle.js') + lies('js/modelle-sachsen-anhalt.js') + lies('js/modelle-brandenburg.js'), EP = ['f', 'm', 'i', 'd', 'g'];
+const lies = f => fs.readFileSync(new URL('../client/' + f, import.meta.url), 'utf8'), O = JSON.parse(lies(`karte/${LAND.id}/orte.json`)), M = lies('js/modelle.js') + lies('js/modelle-sachsen-anhalt.js') + lies('js/modelle-brandenburg.js') + lies('js/modelle-mecklenburg-vorpommern.js'), EP = ['f', 'm', 'i', 'd', 'g'];
 
 test('Jedes Bauwerk gehört zu einem bekannten Ort und hat ein Modell', () => {
   for (const k of alle) { const [o, art] = k.split(':'); assert.ok(O.some(q => q.id === o), k); assert.match(M, new RegExp(`^  ${art}: `, 'm'), k); assert.ok(EP.some(e => sehenswert(O.find(q => q.id === o), art, e)), k); }

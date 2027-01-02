@@ -18,6 +18,8 @@ export const ART = {
   deich: { name: 'Hochwasserschutz', knopf: 'Schutzmauer', kosten: { geld: 45 }, kurz: 'hält den Fluss draußen', tipp: 'Leuchtende Felder: Hier fließt ein Fluss an einer gefährdeten Stadt vorbei.' },
   sonne: { name: 'Solarpark', knopf: 'Sonne', kosten: { geld: 40, wissen: 15 }, kurz: 'Strom ohne Rauch', tipp: 'Tippe auf ein freies Feld. In leeren Tagebauen ist auch Platz.' },
 };
+/** Was dieses Land anders begründet oder benennt */
+const W = T.grund || {}, N = T.posten || {};
 // Ein Land kann Werkzeuge anders nennen oder eigene mitbringen
 for (const [art, t] of Object.entries(T.art)) if (t) ART[art] = { ...ART[art], ...t }; else delete ART[art];
 export const AUSBAU = [null,
@@ -27,9 +29,9 @@ export const AUSBAU = [null,
 /** Weitere Regionen verdient man sich mit neuer Arbeit (ew: Menschen, die davon leben) */
 export const GEBIET_PREIS = [null, ...T.gebietab.map((ew, i) => ({ geld: [120, 260, 420][i], ew }))];
 /** Was eine Anlage im Jahr bringt und braucht */
-export const FABRIK = { gewerbe: { geld: 5, strom: -2 }, werk: { geld: 14, strom: -7 }, institut: { wissen: 15, geld: -3 }, kraftwerk: { strom: T.kraft }, wind: { strom: 20 }, sonne: { strom: 15 } };
+export const FABRIK = { gewerbe: { geld: 5, strom: -2 }, werk: { geld: 14, strom: -7 }, institut: { wissen: 15, geld: -3 }, kraftwerk: { strom: T.kraft }, wind: { strom: 20 }, sonne: { strom: 15 }, seewind: { strom: 50 } };
 /** Je Ausbaustufe: Ertrag und Menschen, die von einem Gewerbepark leben. Eine moderne Fabrik gibt doppelt so vielen Arbeit. */
-export const STAERKE = [1, 1.2, 1.5, 1.9], ARBEIT = [5000, 9000, 15000, 24000], KRAFTWERKER = 9000;
+export const STAERKE = [1, 1.2, 1.5, 1.9], ARBEIT = [5000, 9000, 15000, 24000], KRAFTWERKER = T.kraftwerker ?? 9000;
 export const KAUF = { strom: 14, wissen: 30 }, MENGEN = [20, 100], OHNE_STRASSE = 0.75, UMBRUCH = 48, FLUTZEIT = 24;
 const WEITE = { kultur: 3.5, see: 6, park: 6, institut: 7, deich: 3, aue: 8 }, NAH = 4.5, WEG_MAX = 21, STAEDTISCH = /gewerbe|werk/, VERKAUF = { strom: 0.3, wissen: 0.2 };
 /** So weit reichen Staub und Rauch */
@@ -45,6 +47,11 @@ export class Land extends Revier {
     this.autobahn = new Set(karte.orte.filter(o => nah(o, [...karte.d.autobahn.d, ...karte.d.autobahn.zu])).map(o => o.id));
     /** Lage der alten Tagebaue, Kraftwerke und Halden */
     this.erbe = [...KRAFTWERKE.map(e => ({ ...e, art: 'kraftwerk', kw: e.k })), ...TAGEBAUE.map(e => ({ ...e, art: 'tagebau' })), ...HALDEN.map(e => ({ ...e, art: 'halde' }))].map(e => { const s = e.see && karte.d.see.find(s => s.n === e.see), [x, y] = s ? [s.x, s.y] : feld(e.lon, e.lat); return { ...e, f: this.fest(x, y) }; }); if (T.haupt) this.nachbarland(GEBIETE);
+  }
+  /** Felder bis zur Ostsee, höchstens 12 */
+  zurSee(f) {
+    if (!this.ufernah) { const n = this.ufernah = new Uint8Array(this.drin.length).fill(12); let L = [...n.keys()].filter(g => this.meer?.[g] === 2); for (const g of L) n[g] = 0; for (let e = 1; e < 12 && L.length; e++) { const M = []; for (const g of L) for (const q of this.um(g, 1)) if (n[q] === 12) { n[q] = e; M.push(q); } L = M; } }
+    return this.ufernah[f];
   }
 }
 
@@ -75,21 +82,21 @@ export function rechne(st, land) {
     const o = finde.get(b.o), j = o && je.get(o.i), F = FABRIK[b.art], e = {}; ertrag.set(b.i, e);
     if (!F) { const v = { kultur: -1, deich: -1, see: 5, park: 5, aue: 2 }[b.art]; if (v) { e.geld = v; P[v > 0 ? 'gaeste' : 'pflege'] += v; } continue; }
     if (b.art === 'kraftwerk') { e.strom = F.strom; P.kohle += F.strom; e.arbeit = KRAFTWERKER; if (j) j.kohle += KRAFTWERKER; continue; }
-    if (b.art === 'wind' || b.art === 'sonne') { e.strom = F.strom * (b.art === 'wind' ? windig(land, b.f) : 1); P.sauber += e.strom; continue; }
+    if (/wind|sonne/.test(b.art)) { e.strom = F.strom * (b.art === 'wind' ? windig(land, b.f) : 1); P.sauber += e.strom; continue; }
     if (b.art === 'institut') { e.wissen = F.wissen; e.geld = F.geld; P.wissen += F.wissen; P.forschung += F.geld; continue; } if (!o) continue;
     const kraft = (j.wege ? 1 : OHNE_STRASSE) * STAERKE[o.st] * mangel * (b.art === 'werk' && j.wissen ? 1.3 : 1); e.arbeit = ARBEIT[o.st] * (b.art === 'werk' ? 2 : 1); e.geld = F.geld * kraft; e.strom = F.strom * STAERKE[o.st] * mangel; j.neu += e.arbeit; if (b.art === 'werk') j.fabriken++; j.geld += e.geld; P.firmen += e.geld; P.betrieb += e.strom;
   }
   let laune = 0; for (const o of orte) { const j = je.get(o.i); j.pendler = j.wege && haupt[0] && land.weit(o.f, haupt[0].f) <= T.haupt.weit ? Math.round(o.ew * T.haupt.pendler) : 0; j.arbeit = o.alt + j.neu + j.kohle + j.pendler; j.laune = zufrieden(st, o, j); laune += j.laune * o.ew; arbeit += Math.min(j.neu, o.ew); }
-  const posten = { geld: [['Steuern', P.steuern], ['Firmen und Fabriken', P.firmen], [T.gaeste, P.gaeste], ['Forschung', P.forschung], ['Museen und Schutzmauern', P.pflege], ['Autobahnen erhalten', P.strasse]], strom: [['Kohlekraftwerke', P.kohle], ['Wind und Sonne', P.sauber], ['Häuser und Bahnen', P.haushalt], ['Firmen und Fabriken', P.betrieb]], wissen: [['Institute', P.wissen]] }, jahr = {}; for (const g of GUETER) { posten[g] = posten[g].filter(p => Math.round(p[1])); jahr[g] = posten[g].reduce((s, p) => s + p[1], 0); }
+  const posten = { geld: [['Steuern', P.steuern], ['Firmen und Fabriken', P.firmen], [T.gaeste, P.gaeste], ['Forschung', P.forschung], [N.pflege || 'Museen und Schutzmauern', P.pflege], ['Autobahnen erhalten', P.strasse]], strom: [[N.kohle || 'Kohlekraftwerke', P.kohle], ['Wind und Sonne', P.sauber], ['Häuser und Bahnen', P.haushalt], ['Firmen und Fabriken', P.betrieb]], wissen: [['Institute', P.wissen]] }, jahr = {}; for (const g of GUETER) { posten[g] = posten[g].filter(p => Math.round(p[1])); jahr[g] = posten[g].reduce((s, p) => s + p[1], 0); }
   return { mein, wald, orte, haupt, knoten, bauten, voll, acker: { has: f => !wald(f) }, je, wege, handel, ertrag, posten, jahr, ew: Math.round(ew), arbeit: Math.round(arbeit), laune: ew ? laune / ew : 0, sauber: Math.round(100 * P.sauber / (P.sauber + P.kohle || 1)), staedte: orte.filter(o => o.st).length, angebunden: orte.filter(o => je.get(o.i).wege).length };
 }
 export const ort = (st, k) => st.orte.find(o => o.k === k);
-/** Auf den Bergen weht mehr Wind */
-export const windig = (land, f) => 0.8 + klemme(land.hoch[f] / (T.windhoch || 1000), 0, 0.8);
+/** Auf den Bergen weht mehr Wind, und am Meer auch */
+export const windig = (land, f) => 0.8 + Math.max(klemme(land.hoch[f] / (T.windhoch || 1000), 0, 0.8), T.kueste ? 0.8 * klemme(1.1 - land.zurSee(f) / 9, 0, 1) : 0);
 
 // ---------- Bauen ----------
 /** Jede weitere Anlage derselben Art kostet etwas mehr */
-export function kosten(st, art) { const n = st.bauten.filter(b => b.art === art).length, m = 1 + ({ gewerbe: 0.03, werk: 0.05, institut: 0.14, wind: 0.05, sonne: 0.05 }[art] || 0.07) * n; return Object.fromEntries(Object.entries(ART[art].kosten).map(([g, k]) => [g, Math.round(k * m)])); }
+export function kosten(st, art) { const n = st.bauten.filter(b => b.art === art).length, m = 1 + ({ gewerbe: 0.03, werk: 0.05, institut: 0.14, wind: 0.05, sonne: 0.05, seewind: 0.1 }[art] || 0.07) * n; return Object.fromEntries(Object.entries(ART[art].kosten).map(([g, k]) => [g, Math.round(k * m)])); }
 const rand = o => radius(o) + FERN;
 /** Die Stadt, zu der ein Bau auf diesem Feld gehört. Ein Gewerbepark kommt zuerst der Stadt zugute, die Arbeit braucht. */
 export function stadtBei(land, d, art, f) {
@@ -98,10 +105,10 @@ export function stadtBei(land, d, art, f) {
 const zuNah = (st, land, art, f, r) => st.bauten.some(b => b.art === art && land.weit(b.f, f) < r);
 /** Darf hier gebaut werden? null = ja, sonst der Grund */
 export function warumNicht(st, land, d, art, f) {
-  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (land.tabu?.[f]) return T.haupt.tabu; if (!d.mein(f)) return 'Hier planst du noch nicht.'; if (land.see[f] === 2) return 'Hier ist ein See.'; const da = d.voll.get(f), loch = da?.art === 'tagebau';
+  if (!land.drin[f]) return 'Das liegt außerhalb.'; if (land.tabu?.[f]) return T.haupt.tabu; if (!d.mein(f)) return 'Hier planst du noch nicht.'; if (art === 'seewind') return land.meer?.[f] !== 2 ? 'Diese Windräder stehen im Meer. Tippe auf die Ostsee.' : d.voll.get(f) ? 'Hier steht schon etwas.' : land.um(f, 2).some(g => land.drin[g] && land.meer[g] !== 2) ? 'Zu nah am Strand. Baue weiter draußen im Meer.' : zuNah(st, land, 'seewind', f, 2) ? 'Zu nah am nächsten Windpark.' : null; if (land.see[f] === 2) return land.nass0(f); const da = d.voll.get(f), loch = da?.art === 'tagebau';
   if (art === 'park') return da?.art === 'halde' ? null : T.halde?.nur || 'Ein Landschaftspark entsteht nur auf einer alten Halde.';
   if (art === 'see' || art === 'sonne' && loch) return !loch ? T.loch.nur : leer(st, da) ? null : da.kw ? 'Hier wird Kohle gefördert, solange das Kraftwerk läuft.' : T.loch.noch(jahrzahl(da.bis)); if (da) return 'Hier steht schon etwas.'; const [x, y] = land.mitte(f), dicht = r => d.orte.some(o => Math.hypot(o.x - x, o.y - y) < radius(o) + r);
-  if (art === 'deich') return !land.fluss[f] ? 'Eine Schutzmauer gehört an einen Fluss.' : zuNah(st, land, 'deich', f, 1.5) ? 'Hier steht schon eine Schutzmauer.' : d.orte.some(o => FLUTORTE.includes(o.k) && land.weit(o.f, f) <= 2.5) ? null : 'Hier liegt keine gefährdete Stadt.';
+  if (art === 'deich') return !land.fluss[f] && !(T.kueste && land.meer[f]) ? W.deich || 'Eine Schutzmauer gehört an einen Fluss.' : zuNah(st, land, 'deich', f, 1.5) ? W.deichda || 'Hier steht schon eine Schutzmauer.' : d.orte.some(o => FLUTORTE.includes(o.k) && land.weit(o.f, f) <= 2.5) ? null : 'Hier liegt keine gefährdete Stadt.';
   if (art === 'aue') return land.fluss[f] < 3 ? 'Ein Auwald braucht einen großen Fluss.' : dicht(1) ? 'Hier wohnen Menschen. Im Auwald steht manchmal das Wasser.' : zuNah(st, land, 'aue', f, 5) ? 'Zu nah am nächsten Auwald.' : null;
   if (d.wald(f) && !STAEDTISCH.test(art)) return 'Hier steht Wald.'; if (art === 'wind') return dicht(1.3) ? 'Zu nah an einer Stadt. Windräder brauchen Abstand.' : zuNah(st, land, 'wind', f, 1.5) ? 'Zu nah am nächsten Windpark.' : null; if (art === 'sonne') return dicht(0.3) ? 'Hier stehen Häuser.' : null;
   if (art === 'kultur') return d.orte.some(o => land.weit(o.f, f) <= WEITE.kultur) ? null : 'Zu weit weg von der nächsten Stadt.'; if (art === 'institut' && zuNah(st, land, 'institut', f, 3)) return 'Zu nah am nächsten Institut.'; if (STAEDTISCH.test(art)) { const n = wohntNah(land, st.orte, radius, f); if (n) return n; } if (stadtBei(land, d, art, f)) return null;
@@ -115,16 +122,17 @@ export function vorschau(st, land, d, art, f) {
   if (art === 'park') { const n = nach(orte(WEITE.park).filter(o => !d.je.get(o.i).freizeit)); return `Hier entsteht: ${d.voll.get(f).park}. Die Luft wird sauber.${n.length ? ` Freizeit für ${namen(n)}.` : ' Der Park lockt Gäste an.'}`; }
   if (art === 'see') { const n = nach(orte(WEITE.see).filter(o => !d.je.get(o.i).freizeit)); return `Hier entsteht: ${d.voll.get(f).see}. ${n.length ? `Freizeit für ${namen(n)}.` : 'Er lockt Gäste an.'}`; }
   if (art === 'institut') { const n = nach(orte(WEITE.institut)); return `${FABRIK.institut.wissen} Wissen im Jahr. Moderne Fabriken in ${namen(n)} verdienen ein Drittel mehr.`; }
-  if (art === 'wind') { const s = Math.round(FABRIK.wind.strom * windig(land, f)); return `${s} Strom im Jahr. ${s >= 24 ? 'Hier oben weht kräftiger Wind.' : s >= 20 ? 'Hier weht ordentlich Wind.' : T.windtipp || 'Weiter oben im Bergland wäre es mehr.'}`; } if (art === 'sonne') return `${FABRIK.sonne.strom} Strom im Jahr.${d.voll.get(f) ? ` ${T.loch.keinsee}` : ''}`;
+  if (art === 'seewind') return `${FABRIK.seewind.strom} Strom im Jahr. Hier draußen weht der Wind fast immer.`;
+  if (art === 'wind') { const s = Math.round(FABRIK.wind.strom * windig(land, f)); return `${s} Strom im Jahr. ${s >= 24 ? W.wind || 'Hier oben weht kräftiger Wind.' : s >= 20 ? 'Hier weht ordentlich Wind.' : T.windtipp || 'Weiter oben im Bergland wäre es mehr.'}`; } if (art === 'sonne') return `${FABRIK.sonne.strom} Strom im Jahr.${d.voll.get(f) ? ` ${T.loch.keinsee}` : ''}`;
   if (art === 'aue') { const n = nach(orte(WEITE.aue).filter(o => d.je.get(o.i).flut && !d.je.get(o.i).schutz)); return `Steigt der Fluss, breitet er sich hier aus.${n.length ? ` Das schützt ${namen(n)}.` : ' Alle Städte in der Nähe sind schon geschützt.'}`; }
-  if (art === 'deich') { const n = nach(orte(WEITE.deich).filter(o => d.je.get(o.i).flut && !d.je.get(o.i).schutz)); return n.length ? `Schützt ${namen(n)}, wenn der Fluss steigt.` : 'Die Stadt ist schon geschützt.'; }
+  if (art === 'deich') { const n = nach(orte(WEITE.deich).filter(o => d.je.get(o.i).flut && !d.je.get(o.i).schutz)); return n.length ? `Schützt ${namen(n)}, wenn ${W.steigt || 'der Fluss steigt'}.` : 'Die Stadt ist schon geschützt.'; }
   const n = nach(orte(WEITE[art]).filter(o => !d.je.get(o.i).freizeit)); return n.length ? `Freizeit für ${namen(n)}: Dort werden die Menschen zufriedener.` : 'Hier haben schon alle Städte etwas für die Freizeit.';
 }
 export const reichweite = art => WEITE[art] || 0;
 /** Plan für eine Autobahn zwischen zwei Städten: Linie, Kosten, Brücken oder ein Grund, warum es nicht geht */
 export function wegplan(st, land, d, a, b) {
   if (a.i === b.i) return { grund: 'Wähle eine zweite Stadt.' }; if (st.wege.some(w => w.a === a.i && w.b === b.i || w.a === b.i && w.b === a.i)) return { grund: 'Diese Städte sind schon verbunden.' }; const weit = { grund: 'Das ist zu weit. Baue über eine Stadt dazwischen.' }; if (Math.hypot(a.x - b.x, a.y - b.y) > WEG_MAX - 2) return weit;
-  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; const L = laenge(l); if (L > WEG_MAX) return weit; const br = land.bruecken(l); return { l, laenge: L, bruecken: br.length, kosten: { geld: Math.ceil(L * ART.weg.kosten.geld) + br.reduce((s, x) => s + (x >= 5 ? 20 : 8), 0) } };
+  const l = land.pfad(a.x, a.y, b.x, b.y); if (!l) return { grund: 'Hier findet sich kein Weg.' }; if (land.zuviel(l)) return { grund: land.zuviel(l) }; const L = laenge(l); if (L > WEG_MAX) return weit; const br = land.bruecken(l); return { l, laenge: L, bruecken: br.length, kosten: { geld: Math.ceil(L * ART.weg.kosten.geld) + br.reduce((s, x) => s + (x >= 5 ? 20 : 8), 0) } };
 }
 export function ausbau(st, land, d, o) { const a = AUSBAU[o.st + 1]; if (!a) return null; const j = d.je.get(o.i), n = st.orte.filter(p => !p.haupt && p.st > o.st).length, m = 1 + 0.04 * n * (o.st + 1); return { ...a, kosten: Object.fromEntries(Object.entries(a.kosten).map(([g, k]) => [g, Math.round(k * m)])), grund: o.ew < a.ew ? `Dafür müssen hier ${a.ew.toLocaleString('de-DE')} Menschen leben.` : o.st && !j.wege ? 'Die Stadt braucht zuerst eine Autobahn.' : o.st === 2 && !j.wissen ? 'Dafür braucht es ein Forschungsinstitut in der Nähe.' : null }; }
 
@@ -136,7 +144,7 @@ export function handle(st, land, h) {
     const loch = d.voll.get(f); if (loch?.art === 'halde') { const n = loch.name; Object.assign(loch, { art, neu: st.monat, name: loch.park }); st.stat.parks++; notiz(st, `${n}: ${T.halde?.notiz || 'Alles wird zugedeckt und begrünt. Hier entsteht ein Park.'}`); return { ok: true, bau: loch, name: loch.name }; }
     if (loch) { const n = loch.name; loch.art = art; loch.neu = st.monat; delete loch.kw; delete loch.bis; if (art === 'see') { loch.name = loch.see; st.stat.seen++; notiz(st, T.loch.see(n)); } else { loch.name = undefined; notiz(st, T.loch.sonne(n)); } return { ok: true, bau: loch, name: loch.name }; }
     const [x, y] = land.mitte(f), b = { i: st.nr++, art, f, x, y, neu: st.monat }; if (STAEDTISCH.test(art) || art === 'institut') b.o = o.i; st.bauten.push(b);
-    if (/werk|institut/.test(art)) notiz(st, art === 'werk' ? `In ${o.name} öffnet eine moderne Fabrik.` : `In ${o.name} öffnet ein Forschungsinstitut.`); if (/wind|sonne/.test(art) && st.bauten.filter(b => b.art === art).length === 1) notiz(st, art === 'wind' ? 'Der erste Windpark dreht sich.' : 'Der erste Solarpark liefert Strom.'); if (art === 'aue') notiz(st, 'Ein Deich rückt ins Land zurück. Der Fluss bekommt wieder einen Auwald.'); return { ok: true, bau: b, name: o?.name, k: o?.k };
+    if (/werk|institut/.test(art)) notiz(st, art === 'werk' ? `In ${o.name} öffnet eine moderne Fabrik.` : `In ${o.name} öffnet ein Forschungsinstitut.`); if (/wind|sonne/.test(art) && st.bauten.filter(b => b.art === art).length === 1) notiz(st, { wind: 'Der erste Windpark dreht sich.', sonne: 'Der erste Solarpark liefert Strom.', seewind: 'Draußen in der Ostsee dreht sich der erste Windpark.' }[art]); if (art === 'aue') notiz(st, 'Ein Deich rückt ins Land zurück. Der Fluss bekommt wieder einen Auwald.'); return { ok: true, bau: b, name: o?.name, k: o?.k };
   }
   if (h.t === 'weg') { const [a, b] = [h.a, h.b].map(i => d.knoten.find(o => o.i === i)); if (!a || !b || !st.frei.includes('weg')) return nein('Das geht noch nicht.'); const p = wegplan(st, land, d, a, b); if (p.grund) return nein(p.grund); if (!reicht(st, p.kosten)) return nein('Dafür fehlt noch etwas.'); zahle(st, p.kosten); st.wege.push({ i: st.nr++, a: a.i, b: b.i, l: p.l, br: p.bruecken }); return { ok: true, plan: p }; }
   if (h.t === 'ausbau') { const o = da(h.i); if (!o || !st.frei.includes('stadt')) return nein('Das geht hier nicht.'); const a = ausbau(st, land, d, o); if (!a) return nein('Mehr geht nicht.'); if (a.grund) return nein(a.grund); if (!reicht(st, a.kosten)) return nein('Dafür fehlt noch etwas.'); zahle(st, a.kosten); o.st++; o.nass = -99; st.stat.ausbau++; notiz(st, [, `${o.name} streicht seine grauen Häuser bunt.`, `${o.name} bekommt schnelles Internet und neue Bahnen.`, `${o.name} hat eine ${T.bahn} und eine neue Mitte.`][o.st]); return { ok: true, ort: o }; }
