@@ -9,7 +9,7 @@ import { AB, am, haeuser, jahrzahl, leer, radius } from './regeln.js';
 
 const klemme = (v, a, b) => Math.max(a, Math.min(b, v)), STADT = /gewerbe|werk|institut/, DOM = /ruine|dom|frauenkirche/, TRABI = am(1994, 1), ICE = am(2000, 1);
 /** Drei Windräder je Windpark */
-const RAD = [[-0.34, 0.16], [0.04, -0.24], [0.34, 0.2]];
+const RAD = [[-0.34, 0.16], [0.04, -0.24], [0.34, 0.2]], SEERAD = [[-0.36, -0.3], [0.3, -0.36], [-0.3, 0.34], [0.36, 0.28]];
 export class GegenwartWelt extends Spielwelt {
   F = { tisch: '#c8d3d2', fern: '#e9edea', wald: '#4f8a45', hoch: '#7d9a6a', wiese: ['#a3bf62', '#98b55a', '#adc66c'], leer: '#fffbe6', voll: '#ff9d1e', acker: ['#dcc968', '#c5c360', '#a5bd58', '#e3d58a', '#b8c264'], stadt: '#b9b3a4', stein: 0.55, papier: ['#dfe0d4', '#d8dacd', '#e4e5da'], papierwald: '#c6cfb6' };
   BILD = { gewerbe: 'gewerbe', see: 'see', institut: 'institut', werk: 'chipwerk', wind: 'wind', kultur: 'museum', deich: 'deich', sonne: 'solar', park: 'park', halde: 'kegel', aue: 'aue', ...T.werkbild };
@@ -34,7 +34,8 @@ export class GegenwartWelt extends Spielwelt {
     }
     this.raeder = []; for (const { b, x, y, rot } of bau) {
       if (b.art === 'wind') { RAD.forEach(([u, v], i) => { const a = x + u, c = y + v; if (!k.innen(a, c)) return; setz(`b${b.i}w${i}`, 'wind', 0, a, c, 0.7, 1); this.raeder.push([a, Y(a, c) + 0.585, c]); }); continue; }
-      const art = b.art === 'tagebau' ? leer(st, b) ? 'tagebauleer' : 'tagebau' : b.art === 'kraftwerk' ? 'kraftwerk' : this.BILD[b.art]; setz(`b${b.i}${art}`, art, 0, x, y, rot, b.art === 'kraftwerk' ? 1.05 : 1);
+      if (b.art === 'seewind') { SEERAD.forEach(([u, v], i) => { const a = x + u, c = y + v; setz(`b${b.i}w${i}`, 'wind', 0, a, c, 0.7, 1.1); this.raeder.push([a, Y(a, c) + 0.64, c]); }); continue; }
+      const loch = leer(st, b) ? 'tagebauleer' : 'tagebau', art = b.art === 'tagebau' ? this.BILD[loch] || loch : b.art === 'kraftwerk' ? 'kraftwerk' : this.BILD[b.art]; setz(`b${b.i}${art}`, art, 0, x, y, rot, b.art === 'kraftwerk' ? 1.05 : 1);
       if (b.art === 'kraftwerk') { const f = st.extra.filter; an(x, y, rot, 0.52, -0.8, 1.35, -0.35, 0.95, 1.5); an(x, y, rot, 0.52, -0.15, 1.35, -0.55, 0.95, 1.4); an(x, y, rot, 0.52, 0.95, 2.45, -0.5, f ? 0.8 : 0.35, f ? 0.7 : 1.4); }
     }
     for (const [id, art, ab = 0] of WAHRZEICHEN) { const o = k.orte.find(o => o.id === id); if (st.monat < ab || !d.mein(Math.floor(o.y) * l.W + Math.floor(o.x))) continue; const [x, y, r = 0.35] = this.w.stelle(o, art); setz('w' + id, art, 0, x, y, r, art === 'bruecke' ? 0.62 : 0.85); }
