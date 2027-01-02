@@ -10,7 +10,7 @@ import { pruefe } from './pruefe-karte.js';
 
 pruefe({
   flaeche: 27651, punkte: [[12.14, 54.09, 44.1828, 29.0730], [11.41, 53.63, 24.0566, 48.6610], [13.43, 54.68, 78.5104, 3.8741], [14.2, 53.45, 97.7488, 58.9483]], berg: ['woldegk', 100], tal: ['wolgast', 12],
-  namen: { franzburg: [false, 'Neuenkamp', 'Franzburg', 'Franzburg', 'Franzburg'], garz: ['Charenza', 'Garz/Rügen', 'Garz', 'Garz/Rügen', 'Garz/Rügen'], neukloster: [false, 'Sonnenkamp', 'Neukloster', 'Neukloster', 'Neukloster'] }, bleibt: [['schwerin', 'schwerinschloss', 'schwerinschloss'], ['stralsund', 'stralrathaus', 'stralrathaus'], ['binz', 'rettungsturm', 'rettungsturm']],
+  namen: { franzburg: [false, 'Neuenkamp', 'Franzburg', 'Franzburg', 'Franzburg'], garz: ['Charenza', 'Garz', 'Garz', 'Garz/Rügen', 'Garz/Rügen'], neukloster: [false, 'Sonnenkamp', 'Neukloster', 'Neukloster', 'Neukloster'] }, bleibt: [['schwerin', 'schwerinschloss', 'schwerinschloss'], ['stralsund', 'stralrathaus', 'stralrathaus'], ['binz', 'rettungsturm', 'rettungsturm']],
   gross: ['rostock', [1910, 65383], [1990, 248800]], klein: 'brueel', tagebau: 0, wege: ['Küstenstraße der Hanse', 'Weg nach Brandenburg', 'Landweg durch Stargard'], luecke: false, mehr: 1.1, kanal: [['Ludwigsluster Kanal', 1760], ['Störkanal', 1836], ['Bützow-Güstrow-Kanal', 1896]],
 });
 const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/mecklenburg-vorpommern/${f}`, import.meta.url), 'utf8')), K = new Karte(lies('karte.json'), lies('orte.json')), E = lies('epochen.json'), da = (lon, lat) => K.imMeer(...feld(lon, lat));
