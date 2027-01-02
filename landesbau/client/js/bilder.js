@@ -52,6 +52,8 @@ const WERK = { f: {
   flut: { hoch: 1, gras: '#8fa069', extra: k => { k.box(0, 0, 0, 1.8, 0.1, 1.5, '#7f9da3', '#86a9b0'); for (let i = 0; i < 16; i++) k.box((k.R() - 0.5) * 1.5, 0.1, (k.R() - 0.5) * 1.3, 0.16, 0.004, 0.016, '#a9c6ca'); }, l: [['hausboot', 0, 0, -0.02, 0.1, 1.05]], wald: 5 }, fest: { hoch: 1, gras: '#8f8d88', extra: k => { k.box(0, 0, 0, 1.8, 0.012, 1.5, '#a5a39d'); for (let i = 0; i < 46; i++) { const x = (k.R() - 0.5) * 1.65, z = 0.12 + k.R() * 0.58; k.box(x, 0.012, z, 0.06, 0.1, 0.05, ['#c9402f', '#e0a030', '#2f6fb0', '#2f8f6a', '#8a5a9a'][i % 5]); k.ball(x, 0.15, z, 0.03, '#ecc9a5'); } for (const [x, c] of [[-0.75, '#e0a030'], [0.75, '#2f8f6a']]) { k.box(x, 0, -0.1, 0.02, 0.8, 0.02, '#e9e9e4'); k.box(x + 0.09, 0.38, -0.1, 0.16, 0.4, 0.01, c); } }, l: [['marx', 0, 0, -0.28, 0.1, 1.9]], wald: 0 },
   wolf: { gras: '#9aa764', extra: () => {}, l: [['wolf', 0, -0.1, 0.15, -0.35, 1.05], ['wolf', 0, 0.5, 0.42, -0.6, 0.45], ['wolf', 0, 0.2, 0.55, 0.2, 0.42]], wald: 9, gross: 1.3 }, film: { hoch: 1, gras: '#b9b8a0', extra: k => k.box(0, 0, 0.25, 1.8, 0.012, 0.9, '#cfc8b4'), l: [['haus:j', 0, -0.55, -0.4, 0, 1.6], ['haus:j', 1, 0, -0.42, 0, 1.6], ['haus:j', 2, 0.55, -0.4, 0, 1.6], ['kamera', 0, 0.3, 0.38, 2.7, 0.75]], wald: 0 }, dorf: { gras: '#a3b84e', extra: acker, l: [['kirche', 0, 0.15, -0.35, 0.2, 1.3], ['haus:g', 0, -0.5, -0.1, 0.2, 1.7], ['haus:g', 0, 0.6, 0.02, -0.3, 1.7]], wald: 4 },
 } };
+const flammen = (k, x, z, s) => { k.cyl(x, 0, z, 0.075 * s, 0.3 * s, 6, '#e0662a', 0); k.cyl(x + 0.05 * s, 0, z + 0.03 * s, 0.05 * s, 0.2 * s, 6, '#f4b53f', 0); k.cyl(x - 0.05 * s, 0, z + 0.02 * s, 0.045 * s, 0.17 * s, 6, '#f08a2c', 0); };
+const brennt = { hoch: 1, gras: '#8f9a4c', extra: k => { for (const [x, z, s] of [[-0.3, -0.1, 1.25], [0.05, 0.22, 1.1], [0.34, -0.12, 1.4], [-0.02, -0.25, 1.6], [0.55, 0.2, 0.9], [-0.55, 0.15, 0.95]]) flammen(k, x, z, s); for (const [x, y, z, r] of [[0.02, 0.62, -0.25, 0.1], [0.1, 0.82, -0.28, 0.13], [0.36, 0.6, -0.14, 0.09], [0.44, 0.78, -0.18, 0.11]]) k.ball(x, y, z, r, '#6f6a66'); }, l: [['brand', 0, 0, 0, 0.1, 1.15]], wald: 5, frei: 0.74 };
 const schnee = k => k.box(0.1, 0, 0.3, 1.6, 0.012, 0.8, '#eef4f6');
 /** Bilder, die nur Thüringen braucht */
 if (LAND.id === 'thueringen') {
@@ -76,12 +78,11 @@ if (LAND.id === 'sachsen-anhalt') {
 /** Bilder, die nur Brandenburg braucht */
 if (LAND.id === 'brandenburg') {
   const allein = (art, gras, gr, frei = 0.7, wald = 4, y = 0, extra = () => {}) => ({ hoch: 1, gras, extra, l: [[art, 0, 0, y, 0.1, gr]], wald, frei }), BG = '#a5bb5e';
-  const flammen = (k, x, z, s) => { k.cyl(x, 0, z, 0.075 * s, 0.3 * s, 6, '#e0662a', 0); k.cyl(x + 0.05 * s, 0, z + 0.03 * s, 0.05 * s, 0.2 * s, 6, '#f4b53f', 0); k.cyl(x - 0.05 * s, 0, z + 0.02 * s, 0.045 * s, 0.17 * s, 6, '#f08a2c', 0); };
   /** Kahn auf einem Fluss, der fast leer oder zugefroren ist: bett = Ufer, wasser = Rinne */
   const kahn = (gras, bett, wasser, dinge, haus) => ({ gras, extra: k => { k.box(0, 0, 0.16, 1.8, 0.01, 1.05, bett); k.box(0, 0.01, 0.2, 1.8, 0.008, 0.5, wasser); dinge(k); }, l: [['kahn', 0, 0.02, 0.2, 1.2, 2.3, 0.02], [haus, 1, -0.5, -0.56, 0, 1.5], [haus, 0, 0.25, -0.58, 0, 1.5]], wald: 0 });
   Object.assign(WERK.f, {
     siede: allein('teerofen', FG, 1.45, 0.72), teerofen: allein('teerofen', FG, 1.45, 0.72), triglaw: allein('triglaw', '#8aa44a', 1.35, 0.74), hain: allein('triglaw', '#8aa44a', 1.35, 0.74), fest: allein('triglaw', '#8aa44a', 1.35, 0.74), kirche: allein('holzkirche', FG, 1.5, 0.72),
-    brand: { hoch: 1, gras: '#8f9a4c', extra: k => { for (const [x, z, s] of [[-0.3, -0.1, 1.25], [0.05, 0.22, 1.1], [0.34, -0.12, 1.4], [-0.02, -0.25, 1.6], [0.55, 0.2, 0.9], [-0.55, 0.15, 0.95]]) flammen(k, x, z, s); for (const [x, y, z, r] of [[0.02, 0.62, -0.25, 0.1], [0.1, 0.82, -0.28, 0.13], [0.36, 0.6, -0.14, 0.09], [0.44, 0.78, -0.18, 0.11]]) k.ball(x, y, z, r, '#6f6a66'); }, l: [['brand', 0, 0, 0, 0.1, 1.15]], wald: 5, frei: 0.74 },
+    brand: brennt,
   });
   Object.assign(WERK.m, {
     kietz: allein('kietz', G, 1.35, 0.76, 2), hafen: allein('kornhafen', G, 1.35, 0.76, 2), stein: allein('ziegelhuette', G, 1.5, 0.72), havelmark: allein('havelmark', G, 1.3, 0.72), findling: allein('findling', '#98ab4f', 1.3, 0.72, 5), reiter: { ...WERK.f.reiter, gras: G }, wolf: { ...WERK.g.wolf, gras: '#dfe6e6' },
@@ -105,6 +106,14 @@ if (LAND.id === 'brandenburg') {
   });
   WERK.g.fest.l = [['landtag', 0, 0, -0.32, 0.1, 1]];
   EPOCHEN.f.l[0] = ['slawenburg', 0, -0.12, 0.05, 0.4, 1.05]; EPOCHEN.m.l[0] = ['havelmark', 0, -0.3, -0.36, 0.25, 1.05]; EPOCHEN.i.l[0] = ['ringofen', 0, -0.35, -0.3, 0.15, 0.92]; EPOCHEN.d.l[1] = ['eko', 0, -0.42, -0.28, 0.3, 0.68]; EPOCHEN.g.l.splice(0, 2, ['landtag', 0, 0.02, -0.3, 0.2, 0.75], ['fernsehturm', 0, 0.55, 0.0, 0.3, 0.75]);
+}
+/** Bilder, die nur Mecklenburg-Vorpommern braucht */
+if (LAND.id === 'mecklenburg-vorpommern') {
+  const allein = (art, gras, gr, frei = 0.72, wald = 3, y = 0, extra = () => {}) => ({ hoch: 1, gras, extra, l: [[art, 0, 0, y, 0.1, gr]], wald, frei });
+  Object.assign(WERK.f, {
+    siede: allein('bernsteinkorb', FG, 1.4, 0.74), bernstein: allein('bernstein', FG, 1.35, 0.76), markt: allein('strandmarkt', FG, 1.35, 0.76, 2), hering: allein('hering', FG, 1.35, 0.76, 2), langschiff: allein('langschiff', FG, 1.25, 0.78, 2), svantevit: allein('svantevit', '#8aa44a', 1.3, 0.74), schimmel: allein('schimmel', FG, 1.35, 0.76), fest: allein('svantevit', '#8aa44a', 1.3, 0.74), brand: brennt,
+  });
+  EPOCHEN.f.l[0] = ['arkona', 0, -0.15, 0, 0.35, 0.95];
 }
 export const szenen = id => id ? WERK[id] : EPOCHEN;
 export const werkbilder = id => bilder(WERK[id], 240, 170);

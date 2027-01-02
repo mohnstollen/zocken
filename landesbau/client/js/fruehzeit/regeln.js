@@ -23,7 +23,7 @@ export const ART = {
 // Ein Land kann Werkzeuge anders nennen oder eigene mitbringen
 for (const [art, t] of Object.entries(T.art)) ART[art] = { ...ART[art], ...t };
 /** Wörter, die nicht in jede Zeit passen: In Sachsen-Anhalt spielt die Frühzeit in der Bronzezeit */
-export const WORT = { metall: 'Eisen', oefen: 'Rennöfen', ofennah: 'Zu nah am nächsten Rennofen.', keinerz: 'Hier gibt es kein Erz. Suche in den Niederungen am Fluss.', burg: 'Burg', eigene: 'eigene Burg', burgnah: 'Zu nah an der nächsten Burg.', bezirk: 'Burgbezirk', bezirke: 'Burgbezirke', hain: 'Heiliger Hain', feste: 'Feste im Hain', hinter: 'Fremde Krieger ziehen durchs Land. Aber alle sitzen sicher hinter den Wällen.', beiburg: 'Im Herbst droht ein Überfall. Nur Orte bei einer Burg sind sicher.', burgbau: 'wall', siedeplatz: 'Hier quillt kein salziges Wasser.', siedenah: 'Zu nah an den nächsten Salzsiedern.', siedegut: 'Salz', siedeholz: 'zum Sieden', wasser: 'Hier fließt kein größeres Wasser.', ...T.worte };
+export const WORT = { metall: 'Eisen', oefen: 'Rennöfen', ofennah: 'Zu nah am nächsten Rennofen.', keinerz: 'Hier gibt es kein Erz. Suche in den Niederungen am Fluss.', burg: 'Burg', eigene: 'eigene Burg', burgnah: 'Zu nah an der nächsten Burg.', bezirk: 'Burgbezirk', bezirke: 'Burgbezirke', hain: 'Heiliger Hain', feste: 'Feste im Hain', hinter: 'Fremde Krieger ziehen durchs Land. Aber alle sitzen sicher hinter den Wällen.', beiburg: 'Im Herbst droht ein Überfall. Nur Orte bei einer Burg sind sicher.', burgbau: 'wall', siedeplatz: 'Hier quillt kein salziges Wasser.', siedenah: 'Zu nah an den nächsten Salzsiedern.', siedegut: 'Salz', siedeholz: 'zum Sieden', wasser: 'Hier fließt kein größeres Wasser.', handelsplatz: 'Händler brauchen einen größeren Fluss.', ...T.worte };
 export const AUSBAU = [null,
   { kosten: { holz: 35, eisen: 8, ware: 25 }, ew: 90, name: T.ausbau[0] },
   { kosten: { nahrung: 60, holz: 80, eisen: 25, ware: 90 }, ew: 220, name: T.ausbau[1] }];
@@ -32,13 +32,13 @@ export const GEBIET_PREIS = [null, ...[120, 240, 380, 550].map((ware, i) => ({ w
 export const ERNTE = 3, HAENDLER = [0, 2, 4], BEZIRK = 3;
 /** Beim Händler: 20 Stück kosten so viel Tauschware */
 export const MENGEN = [20], KAUF = { nahrung: 13, holz: 16, eisen: 36 };
-const HOLZ = T.holz, HONIG = 0.6, GABEN = 14, WEITE = { wall: 3.2, hain: 3.6 }, PLATZ = [0, 260, 520], HANDWERK = [0, 1.5, 5], WEG_MAX = 17, WASSER = 'Zu weit weg vom Wasser. Ein Weiler braucht einen Fluss oder Bach gleich nebenan.', WEIDE = 1.1, SIEDE = 9, SIEDEHOLZ = 5;
+const HOLZ = T.holz, HONIG = 0.6, GABEN = 14, WEITE = { wall: 3.2, hain: 3.6 }, PLATZ = [0, 260, 520], HANDWERK = [0, 1.5, 5], WEG_MAX = 17, WASSER = 'Zu weit weg vom Wasser. Ein Weiler braucht einen Fluss oder Bach gleich nebenan.', WEIDE = 1.1, SIEDE = 9, SIEDEHOLZ = T.siedeverbrauch ?? 5;
 
 /** Das Land mit allem, was in der Frühzeit zählt: Boden, Wasser, Sumpferz, der alte Weg */
 export class Land extends Grund {
   constructor(karte, epoche) {
     super(karte, GEBIETE, 'f'); const k = karte, { W, H } = this, n = W * H; this.gut = new Float32Array(n); this.nass = new Uint8Array(n); this.sumpf = new Uint8Array(n); this.sole = new Uint8Array(n); const quellen = (T.solquellen || []).map(q => feld(...q)), reich = T.gutboden.map(([a, b, u, v, r]) => [...feld(a, b), u, v, r]), arm = f => k.decke.m[Math.floor(f / W) * 2 * k.gw + f % W * 2] === 'w';
-    for (let f = 0; f < n; f++) if (this.drin[f]) { const [cx, cy] = this.mitte(f), m = this.hoch[f]; this.nass[f] = this.fluss[f] || this.see[f] || this.um(f, 1).some(t => this.fluss[t] || this.see[t]) ? 1 : 0; this.sumpf[f] = this.nass[f] && m < T.niederung ? 1 : 0; this.sole[f] = quellen.some(([x, y]) => Math.hypot(cx - x, cy - y) < 1.5) ? 1 : 0; this.gut[f] = klemme((T.grundboden ?? 1.2) - (m - 130) / 720 - (T.sand?.(cx, cy) ? 0.2 : 0) + (reich.some(([x, y, u, v, r]) => Math.hypot((cx - x) * u, (cy - y) * v) < r) ? 0.25 : 0) - (arm(f) && m < 180 ? 0.3 : 0), 0.3, 1.3); }
+    for (let f = 0; f < n; f++) if (this.drin[f]) { const [cx, cy] = this.mitte(f), m = this.hoch[f]; this.nass[f] = this.fluss[f] || this.see[f] || this.um(f, 1).some(t => this.fluss[t] || this.see[t]) ? 1 : 0; this.sumpf[f] = this.nass[f] && m < T.niederung ? 1 : 0; this.sole[f] = (T.strand ? this.meer?.[f] === 1 : quellen.some(([x, y]) => Math.hypot(cx - x, cy - y) < 1.5)) ? 1 : 0; this.gut[f] = klemme((T.grundboden ?? 1.2) - (m - 130) / 720 - (T.sand?.(cx, cy) ? 0.2 : 0) + (reich.some(([x, y, u, v, r]) => Math.hypot((cx - x) * u, (cy - y) * v) < r) ? 0.25 : 0) - (arm(f) && m < 180 ? 0.3 : 0), 0.3, 1.3); }
     const ort = id => k.orte.find(o => o.id === id), auf = (x, y) => Math.floor(y) * W + Math.floor(x), [qx, qy] = feld(QUELLE.lon, QUELLE.lat), m = T.felsort ? (([x, y]) => ({ x, y }))(feld(...T.felsort)) : ort(FELSEN); this.quelle = { x: +qx.toFixed(2), y: +qy.toFixed(2), f: auf(qx, qy) }; this.felsen = { x: +m.x.toFixed(2), y: +m.y.toFixed(2), f: auf(m.x, m.y) };
     this.alt = this.altwege(epoche); this.erz = []; this.namen = [...ORTSNAMEN, ...STAEDTE.map(ort).map(o => ({ name: o.name, x: o.x, y: o.y, echt: o.erst?.[0] }))];
   }
@@ -73,7 +73,7 @@ export function rechne(st, land) {
   return { mein, wald, orte, bauten, voll, acker, je, wege, handel, burgen, ertrag, posten, jahr, ew: Math.round(ew), bezirke: burgen.filter(b => b.n >= BEZIRK).length, doerfer: orte.filter(o => o.st).length };
 }
 /** Überlieferte Befestigung eines Ortes; die Wälle der Startburgen gehören zum Ort */
-export const bau = (land, o) => o.k ? (land.kb ||= new Map(land.k.orte.map(q => [q.id, q.bau?.f || '']))).get(o.k) : '';
+export const bau = (land, o) => o.k ? (land.kb ||= new Map(land.k.orte.map(q => [q.id, (q.bau?.f || '') + (T.burgen?.[q.id] ? ' ' + WORT.burgbau : '')]))).get(o.k) : '';
 const fisch = (land, f) => Math.round(Math.max(land.see[f] ? 8 : 0, 4 + 1.6 * land.fluss[f]));
 /** Kiefern ringsum: Aus ihrem Holz brennt man Teer */
 export const kiefern = (land, d, f) => land.um(f, 1).filter(t => d.wald(t) && LAND.kiefern(...land.mitte(t))).length;
@@ -91,7 +91,7 @@ export function warumNicht(st, land, d, art, f) {
   if (art === 'ofen') return !land.sumpf[f] ? WORT.keinerz : kohlholz(land, d, f) < 2 ? 'Für die Holzkohle fehlt Wald ringsum.' : gleich(3) ? WORT.ofennah : null;
   if (art === 'wall') { if (wild) return T.urwald; if (d.burgen.some(b => land.weit(b.f, f) < 3.5)) return WORT.burgnah; return d.orte.filter(o => land.weit(o.f, f) <= WEITE.wall).length < BEZIRK ? 'Zu wenige Orte im Kreis. Drei müssen mitbauen.' : null; }
   if (art === 'hain') return T.hainfrei && d.wald(f) ? 'Hier steht Wald. Rode ihn zuerst.' : !T.hainfrei && !d.wald(f) ? 'Ein Hain ist ein Stück Wald.' : gleich(6) || land.weit(land.quelle.f, f) < 3 ? 'Zu nah am nächsten Heiligtum.' : d.orte.filter(o => land.weit(o.f, f) <= WEITE.hain).length < 2 ? 'Zu wenige Orte in der Nähe.' : null;
-  if (art === 'markt') return land.fluss[f] < 2 ? 'Händler brauchen einen größeren Fluss.' : gleich(8) ? 'Zu nah am nächsten Tauschplatz.' : nah(d.orte.filter(o => o.st && d.je.get(o.i).wege), 3) ? null : 'In der Nähe fehlt ein großes Dorf mit einem Pfad.'; return null;
+  if (art === 'markt') return land.fluss[f] < 2 && !(T.strand && land.meer?.[f] === 1) ? WORT.handelsplatz : gleich(8) ? 'Zu nah am nächsten Tauschplatz.' : nah(d.orte.filter(o => o.st && d.je.get(o.i).wege), 3) ? null : 'In der Nähe fehlt ein großes Dorf mit einem Pfad.'; return null;
 }
 export const aecker = (land, d, f) => land.um(f, 1).filter(t => !d.wald(t) && !d.voll.has(t) && d.mein(t) && land.see[t] !== 2 && (!d.acker.has(t) || land.weit(d.acker.get(t).f, t) > land.weit(f, t)));
 /** Freies Grasland ringsum, das niemand beackert: Futter für eine Koppel */
@@ -103,7 +103,7 @@ const viele = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export function vorschau(st, land, d, art, f) {
   const um = r => d.orte.filter(o => land.weit(o.f, f) <= r), wald = () => land.um(f, 1).filter(d.wald).length;
   if (art === 'dorf') { const a = aecker(land, d, f), e = a.reduce((s, t) => s + land.gut[t] * ERNTE, 0); return `Boden: ${land.boden(f)}. ${a.length} Felder geben später bis zu ${Math.round(e)} Nahrung im Jahr. Dazu ${Math.round(HOLZ * wald())} Holz aus dem Wald nebenan.`; } if (art === 'roden') return `Boden: ${land.boden(f)}. Bringt sofort ${ART.roden.gibt.holz} Holz.`;
-  if (art === 'fischer') return `${fisch(land, f)} Nahrung im Jahr.`; if (art === 'zeidler') return `${Math.round(HONIG * wald())} Tauschwaren im Jahr, solange der Wald steht.`; if (art === 'koppel') return `${Math.round(WEIDE * koppelgras(land, d, f))} Tauschwaren im Jahr, solange ringsum Gras wächst.`; if (art === 'ofen') return `7 ${WORT.metall} im Jahr. Verbraucht 6 Holz für Holzkohle.`; if (art === 'siede') return `${SIEDE} Tauschwaren im Jahr. Verbraucht ${SIEDEHOLZ} Holz ${WORT.siedeholz}.`;
+  if (art === 'fischer') return `${fisch(land, f)} Nahrung im Jahr.`; if (art === 'zeidler') return `${Math.round(HONIG * wald())} Tauschwaren im Jahr, solange der Wald steht.`; if (art === 'koppel') return `${Math.round(WEIDE * koppelgras(land, d, f))} Tauschwaren im Jahr, solange ringsum Gras wächst.`; if (art === 'ofen') return `7 ${WORT.metall} im Jahr. Verbraucht 6 Holz für Holzkohle.`; if (art === 'siede') return `${SIEDE} Tauschwaren im Jahr.${SIEDEHOLZ ? ` Verbraucht ${SIEDEHOLZ} Holz ${WORT.siedeholz}.` : ''}`;
   if (art === 'wall') { const L = um(WEITE.wall), n = L.filter(o => !d.je.get(o.i).sicher).length; return `Schützt ${viele(L.length, 'Ort', 'Orte')}, ${n} davon ${n === 1 ? 'war' : 'waren'} noch ohne Schutz.`; } if (art === 'hain') return `${viele(um(WEITE.hain).length, 'Ort feiert', 'Orte feiern')} hier. Sie wachsen schneller und tauschen Waren.`; if (art === 'markt') return '7 Tauschwaren im Jahr.'; return '';
 }
 /** Wo ein weiterer Weiler einen Burgbezirk voll macht: { f, art } mit art „dorf“, „roden“ (erst Platz schaffen) oder null */

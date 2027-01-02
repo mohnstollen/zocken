@@ -210,7 +210,7 @@ def weg(a, b):
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1), (2, 1), (1, 2), (-1, 2), (-2, 1), (-2, -1), (-1, -2), (1, -2), (2, -1)):
             n = (p[0] + dx, p[1] + dy)
             if not (0 <= n[0] <= GW and 0 <= n[1] <= GH) or n != b and not land.contains(Point(n[0] / S, n[1] / S)): continue
-            d = (dx * dx + dy * dy) ** .5; k = c + d * (1 + (abs(float(h[n[1], n[0]] - h[p[1], p[0]])) / d / 22) ** 1.5)
+            d = (dx * dx + dy * dy) ** .5; k = c + d * (1 + (abs(float(h[n[1], n[0]] - h[p[1], p[0]])) / d / 22) ** 1.5) + (12 * d if meer is not None and meer.contains(Point(n[0] / S, n[1] / S)) else 0)
             if k < best.get(n, 1e9): best[n] = k; von[n] = p; heapq.heappush(q, (k, n))
     o = [b]
     while o[-1] != a: o.append(von[o[-1]])
