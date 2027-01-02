@@ -3,7 +3,7 @@ import { LAND } from '../land.js';
 export const TEXTE = {
   art: {
     fischer: { kurz: 'Hering, Dorsch und Hecht', tipp: 'Tippe auf die Küste, einen See oder einen Fluss nah bei einem Ort.' },
-    siede: { name: 'Bernsteinsammler', kosten: { nahrung: 30, holz: 10 }, kurz: 'Gold des Meeres zum Tauschen', tipp: 'Bernstein liegt nach jedem Sturm am Strand. Tippe auf ein Feld an der Küste, nah bei einem Ort.' },
+    siede: { name: 'Bernsteinsammler', knopf: 'Bernstein', kosten: { nahrung: 30, holz: 10 }, kurz: 'Gold des Meeres zum Tauschen', tipp: 'Bernstein liegt nach jedem Sturm am Strand. Tippe auf ein Feld an der Küste, nah bei einem Ort.' },
     ofen: { tipp: 'Erz liegt in feuchten Wiesen am Wasser. Für die Holzkohle muss Wald in der Nähe sein.' },
     markt: { tipp: 'Händler kommen mit Schiffen. Tippe auf die Küste oder einen größeren Fluss, nah bei einem großen Dorf mit einem Pfad.' },
   },

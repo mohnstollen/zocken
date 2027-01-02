@@ -6,7 +6,7 @@ export const TEXTE = {
     park: { name: 'Naturpark', knopf: 'Natur', kosten: { geld: 75 }, kurz: 'statt Zaun und Panzern', tipp: 'Tippe auf den alten Grenzzaun oder einen Übungsplatz. Alles wird weggeräumt, dann gehört der Ort der Natur.' },
     wind: { name: 'Windpark', knopf: 'Wind', kosten: { geld: 60, wissen: 5 }, kurz: 'sauberer Strom', tipp: 'Tippe auf ein freies Feld mit Abstand zu den Städten. Am Meer und auf Hügeln weht mehr Wind.' },
     seewind: { name: 'Windpark im Meer', knopf: 'Seewind', kosten: { geld: 170, wissen: 40 }, kurz: 'sehr viel sauberer Strom', tipp: 'Tippe auf die offene Ostsee, weit weg vom Strand.' },
-    deich: { name: 'Deich', kosten: { geld: 45 }, kurz: 'hält das Meer draußen', tipp: 'Leuchtende Felder: Hier könnte das Meer oder die Elbe in eine Stadt laufen.' },
+    deich: { name: 'Deich', knopf: 'Deich', kosten: { geld: 45 }, kurz: 'hält das Meer draußen', tipp: 'Leuchtende Felder: Hier könnte das Meer oder die Elbe in eine Stadt laufen.' },
     sonne: { name: 'Solarpark', knopf: 'Sonne', kosten: { geld: 40, wissen: 15 }, kurz: 'Strom ohne Rauch', tipp: 'Tippe auf ein freies Feld. Auf einem trockenen Moor ist auch Platz.' },
   },
   /** Land am Meer: An der Küste weht mehr Wind, und Deiche schützen vor Sturmfluten */

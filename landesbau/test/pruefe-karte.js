@@ -38,10 +38,19 @@ test('Einwohnerzahlen passen zur Epoche', () => {
 test('Seen entstehen erst mit der Zeit', () => {
   const da = (n, e) => K.seen(ep(e)).some(s => s.n === n); if (P.see) assert.ok(!da(P.see, 'd') && da(P.see, 'g')); if (P.talsperre) assert.ok(!da(P.talsperre, 'i') && da(P.talsperre, 'd')); const n = E.map(e => K.seen(e).length); assert.ok(n.every((v, i) => !i || v >= n[i - 1]), n.join());
 });
-test(P.tagebau ? 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nur in DDR und Gegenwart' : 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nie', () => {
-  const z = (e, c) => K.decke[e].filter(x => x === c).length; assert.ok(z('f', 'w') > z('m', 'w') && z('m', 'w') > z('i', 'w')); assert.deepEqual(['f', 'm', 'i'].map(e => z(e, 't')), [0, 0, 0]); P.tagebau ? assert.ok(z('d', 't') > z('g', 't') && z('g', 't') >= P.tagebau) : assert.deepEqual([z('d', 't'), z('g', 't')], [0, 0]);
+test(P.tagebau !== false ? 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nur in DDR und Gegenwart' : 'Wald schwindet nach der Frühzeit, Tagebaue gibt es nie', () => {
+  const z = (e, c) => K.decke[e].filter(x => x === c).length; assert.ok(z('f', 'w') > z('m', 'w') && z('m', 'w') > z('i', 'w')); assert.deepEqual(['f', 'm', 'i'].map(e => z(e, 't')), [0, 0, 0]); P.tagebau !== false ? assert.ok(z('d', 't') > z('g', 't') && z('g', 't') >= P.tagebau) : assert.deepEqual([z('d', 't'), z('g', 't')], [0, 0]);
 });
 if (P.innen) test('Das Land in der Mitte hat eine eigene Grenze', () => { const u = D.innen, [x, y] = feld(...P.innen); let o = false; for (let i = 0, j = u.length - 2; i < u.length; j = i, i += 2) if (u[i + 1] > y !== u[j + 1] > y && x < (u[j] - u[i]) * (y - u[i + 1]) / (u[j + 1] - u[i + 1]) + u[i]) o = !o; assert.ok(o); for (let i = 0; i < u.length; i += 2) assert.ok(K.innen(u[i], u[i + 1])); });
 if (P.kanal) test('Kanäle gibt es erst, wenn sie gegraben sind', () => { for (const [n, j] of P.kanal) { const l = D.kanal.filter(k => k.n === n); assert.ok(l.length && l.every(k => k.j === j && k.l.length >= 4), n); } });
 test('Verkehr passt zur Epoche', () => { assert.deepEqual(Object.keys(D.wege).sort(), ['f', 'm']); assert.deepEqual([...new Set(D.wege.m.map(w => w.n))], P.wege); const lang = L => L.reduce((s, l) => { for (let i = 0; i + 3 < l.length; i += 2) s += Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); return s; }, 0); assert.ok(lang(D.autobahn.g) > lang(D.autobahn.d) * (P.mehr ?? 1.3)); assert.ok(P.luecke === false ? !D.autobahn.zu.length : lang(D.autobahn.zu) * 2.5 > 5); });
 }
+/** Jedes Gebiet ist eine Fläche. Inseln im Meer zählen nicht. */
+export const zusammen = land => test('Jedes Gebiet hängt zusammen: Kein Ort steht in der Liste eines fremden Gebiets', async () => {
+  const lies = f => JSON.parse(fs.readFileSync(new URL(`../client/karte/${land}/${f}`, import.meta.url), 'utf8')), k = new Karte(lies('karte.json'), lies('orte.json')), E = lies('epochen.json');
+  for (const [i, o] of ['fruehzeit', 'mittelalter', 'industrie', 'ddr', 'gegenwart'].entries()) {
+    const R = await import(`../client/js/${o}/regeln.js`), { GEBIETE } = await import(`../client/js/${o}/inhalt.js`), L = new R.Land(k, E[i]), W = L.W, da = new Uint8Array(L.drin.length), teile = GEBIETE.map(() => []);
+    for (let f = 0; f < da.length; f++) { if (!L.drin[f] || da[f] || L.gebiet[f] < 0) continue; const g = L.gebiet[f], offen = [f]; let n = 0; da[f] = 1; while (offen.length) { const a = offen.pop(); n++; for (const b of [a - 1, a + 1, a - W, a + W]) if (L.drin[b] && !da[b] && L.gebiet[b] === g && Math.abs(b % W - a % W) < 2) { da[b] = 1; offen.push(b); } } teile[g].push(n); }
+    for (const [g, t] of teile.entries()) assert.ok(t.sort((a, b) => b - a).slice(1).every(n => n < 4), `${o}, ${GEBIETE[g].name}: ${t}`);
+  }
+});

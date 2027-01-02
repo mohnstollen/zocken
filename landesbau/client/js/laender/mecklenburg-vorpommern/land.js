@@ -4,7 +4,7 @@ export const LAND = {
   /** UTM-Zone und linke obere Ecke der Karte in Metern, wie in werkzeug/laender.py */
   netz: { meridian: 15, ost: 202500, nord: 6070000 },
   /** Das Land ist breit: So viel weiter weg steht die Kamera beim Blick auf die ganze Karte */
-  weit: 1.1,
+  weit: 1.17,
   /** Meer und Bodden liegen auf Höhe null, ein paar Wiesen sogar darunter */
   sockel: -5,
   /** So viele Jahre darf eine Einwohnerzahl neben 1910, 1990 und 2024 liegen */
@@ -16,7 +16,7 @@ export const LAND = {
   /** Auf diesen Linien fahren Schiffe über das Meer [Länge, Breite] */
   seeweg: [[11.38, 53.94], [11.32, 54.02], [11.56, 54.17], [11.95, 54.22], [12.17, 54.27], [12.32, 54.35], [12.38, 54.44], [12.54, 54.52], [12.78, 54.5], [12.98, 54.53], [13.01, 54.61], [13.14, 54.66], [13.28, 54.72], [13.45, 54.71], [13.55, 54.62], [13.72, 54.58], [13.7, 54.5], [13.74, 54.4]],
   /** Wo die Namen der Nachbarn neben der Karte stehen */
-  nachbarn: { s: [44, 77], o: [110, 50], n: [36, 2], w: [-5, 34] },
+  nachbarn: { s: [44, 77], o: [114, 46], n: [36, 2], w: [-7, 25] },
   /** Kiefern wachsen im Sand: in der Griesen Gegend, an der Müritz, am Haff und in den Dünen; sonst stehen Buchen */
   kiefern: (x, y) => x < 32 && y > 47 || x > 50 && x < 74 && y > 47 || x > 90 && y > 32 || x > 42 && x < 62 && y < 20,
   /** Ab dieser Höhe stehen heute Windräder ohne Namen auf den Feldern */
