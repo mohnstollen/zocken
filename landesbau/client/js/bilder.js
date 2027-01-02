@@ -120,6 +120,11 @@ if (LAND.id === 'mecklenburg-vorpommern') {
   Object.assign(WERK.i, {
     sturm, hafen: allein('kohlenhafen', I, 1.35, 0.78, 2), werft: allein('werft', I, 1.35, 0.78, 2), bad: allein('seebad', I, 1.35, 0.78, 2), zeche: allein('torfstich', I, 1.35, 0.74, 4), ziegelei: allein('ringofen', I, 1.4, 0.72), zucker: allein('zucker', I, 1.85, 0.74, 2, -0.05), talsperre: allein('wasserwerk', I, 1.4, 0.7, 5), schloss: allein('schwerinschloss', '#9fbe58', 1.35, 0.78, 3), gleiter: allein('gleiter', '#a3b05a', 1.35, 0.74, 2), troja: allein('schliemannhaus', I, 1.4, 0.72), molli: allein('molli', I, 1.35, 0.76, 2), trajekt: allein('trajekt', I, 1.35, 0.78, 2), gutshaus: allein('gutshaus', '#9fbe58', 1.35, 0.74), reuter: allein('reuterhaus', I, 1.4, 0.72), kreide: allein('kreide', I, 1.25, 0.78, 3), kutter: allein('kutter', I, 1.35, 0.78, 2),
   });
+  const D = '#a8a866';
+  Object.assign(WERK.d, {
+    hafen: allein('ueberseehafen', D, 1.35, 0.78, 2), stahl: allein('kabelkran', D, 1.3, 0.78, 2), werft: allein('kabelkran', D, 1.3, 0.78, 2), chemie: allein('fischkombinat', D, 1.35, 0.78, 2), fisch: allein('fischkombinat', D, 1.35, 0.78, 2), talsperre: allein('ferienheim', '#a3b25a', 1.35, 0.76, 2), ferien: allein('zeltplatz', '#a3b25a', 1.3, 0.74, 3), strandhotel: allein('baedervilla', '#a3b25a', 1.35, 0.76, 2), mole: allein('mole', D, 1.35, 0.78, 1), strandwache: allein('strandwache', '#6d7a58', 1.35, 0.78, 2), schnee: allein('schneepanzer', '#dfe8ea', 1.4, 0.76, 2), fussball: allein('fussball', D, 1.35, 0.78, 1), circus: allein('circus', '#a3b25a', 1.3, 0.76, 3), akw: allein('kkwnord', D, 1.25, 0.78, 4), faehre: allein('eisenbahnfaehre', D, 1.25, 0.78, 1), panzer: allein('sperrzone', D, 1.3, 0.76, 6), kreuzfahrt: allein('kreuzfahrt', D, 1.25, 0.78, 1), teepott: allein('teepott', D, 1.35, 0.76, 1),
+  });
+  EPOCHEN.i.l[1] = ['windmuehle', 0, 0.5, -0.45, 0.2, 1.1]; EPOCHEN.d.l[1] = ['kabelkran', 0, -0.4, -0.28, 0.2, 0.72];
   EPOCHEN.f.l[0] = ['arkona', 0, -0.15, 0, 0.35, 0.95]; EPOCHEN.m.l[0] = ['rostmarien', 0, -0.3, -0.36, 0.25, 1.05]; EPOCHEN.i.l[0] = ['kohlenhafen', 0, -0.3, -0.3, 0.2, 0.85];
 }
 export const szenen = id => id ? WERK[id] : EPOCHEN;
